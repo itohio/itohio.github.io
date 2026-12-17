@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" role="img" aria-labelledby="t1 d1">
+<title id="t1">Diagram: the tinygui stack from the display up to main, with the hello example's button path</title>
+<desc id="d1">Six layers from the bottom: the display (a PNG on the host, an M5StickC ST7735 LCD on the board); fb, the framebuffers and the Canvas interface; draw, stateless drawing helpers, not used directly by the hello example; the ui root package with Context, Theme, Widget and Navigator; widget, layout and container; and the app's main and screen function, 20 lines. On the right, the button path of the example: the board button goes to press, which is Button.Activate, which counts a press, and the next Draw reads the count through the value label.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .gui { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .gry { fill: #f4f4f4; stroke: #9aa3ab; stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .app { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.6; }
+  .sig { stroke: #1a8a4a; stroke-width: 2.4; fill: none; }
+</style>
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker></defs>
+<rect x="1" y="1" width="1098" height="558" rx="10" fill="#ffffff" stroke="#cfd6dc"/>
+<text x="24" y="34" class="t">Diagram: the tinygui stack, display to main</text>
+<text x="24" y="54" class="n">Layers, bottom to top. Dashed grey = available, not used by the hello example. Green = the path of one button press.</text>
+
+<rect x="24" y="450" width="560" height="84" rx="8" class="hw"/>
+<text x="40" y="476" class="h">Display</text>
+<text x="40" y="498" class="s">host: a PNG written from an image.RGBA (128 × 64 frame, drawn 3 times larger)</text>
+<text x="40" y="518" class="s">board: the M5StickC's ST7735 LCD, 80 × 160, no frame buffer in RAM</text>
+<rect x="24" y="360" width="560" height="78" rx="8" class="gui"/>
+<text x="40" y="386" class="h">fb</text>
+<text x="40" y="408" class="s">frame stores and the Canvas interface: fb.NewRGB565 on the host,</text>
+<text x="40" y="426" class="s">the display adapter acts as the canvas on the board</text>
+<rect x="24" y="274" width="560" height="74" rx="8" class="gry"/>
+<text x="40" y="300" class="h">draw</text>
+<text x="40" y="322" class="s">stateless drawing helpers: knob, bitmaps, scaled font</text>
+<text x="40" y="338" class="n">not imported by the hello example</text>
+<rect x="24" y="186" width="560" height="76" rx="8" class="gui"/>
+<text x="40" y="212" class="h">ui  (the root package)</text>
+<text x="40" y="234" class="s">Context, Theme, Widget, Navigator, DrawText, FillRect</text>
+<text x="40" y="250" class="n">the hello example passes a nil theme, the default, and ui.DefaultFont</text>
+<rect x="24" y="108" width="560" height="66" rx="8" class="gui"/>
+<text x="40" y="134" class="h">widget, layout, container</text>
+<text x="40" y="156" class="s">Label, Button, ValueLabel;  VList;  container.New</text>
+<rect x="24" y="70" width="560" height="26" rx="6" class="app"/>
+<text x="40" y="88" class="h">your main and screen(w, h): 20 lines of UI</text>
+
+<text x="640" y="100" class="h">One button press in the hello example</text>
+<rect x="640" y="114" width="200" height="50" rx="6" class="hw"/><text x="740" y="144" class="s" text-anchor="middle">board button</text>
+<path d="M740,164 L740,190" class="sig" marker-end="url(#m)"/>
+<rect x="640" y="192" width="200" height="50" rx="6" class="app"/><text x="740" y="214" class="s" text-anchor="middle">press()</text><text x="740" y="232" class="n" text-anchor="middle">= Button.Activate</text>
+<path d="M740,242 L740,268" class="sig" marker-end="url(#m)"/>
+<rect x="640" y="270" width="200" height="50" rx="6" class="gui"/><text x="740" y="292" class="s" text-anchor="middle">button callback</text><text x="740" y="310" class="n" text-anchor="middle">presses++</text>
+<path d="M740,320 L740,346" class="sig" marker-end="url(#m)"/>
+<rect x="640" y="348" width="200" height="50" rx="6" class="gui"/><text x="740" y="370" class="s" text-anchor="middle">next root.Draw</text><text x="740" y="388" class="n" text-anchor="middle">ValueLabel reads the count</text>
+<rect x="640" y="430" width="436" height="104" rx="8" fill="#fafbfc" stroke="#cfd6dc" stroke-width="1.2"/>
+<text x="656" y="454" class="h">The widget tree on the screen</text>
+<text x="656" y="476" class="s">container.Base, padding 4, 2, vertical list with gap 3:</text>
+<text x="656" y="496" class="s">Label "Hello, tinygui"  ·  Button "Press me"</text>
+<text x="656" y="514" class="s">ValueLabel "Pressed: N"</text>
+</svg>
