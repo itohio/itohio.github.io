@@ -5,6 +5,7 @@ draft: false
 slug: tinygui-tufty-badge
 description: "A Pimoroni Tufty 2040 badge running a 320x240 UI in TinyGo with tinygui: 13 pages and live demos, drawn in three bands, built from a fresh clone."
 thumbnail: "thumbnail.png"
+codeMaxLines: 35
 author: admin
 categories:
  - Technology
@@ -179,9 +180,15 @@ The firmware has a test, `TestFramesKeepTheirPixels`, that draws 29 frames, thre
 I built it from a fresh clone at the commit above:
 
 ```sh
-git clone https://github.com/itohio/tinytufty2040 && cd tinytufty2040
-git checkout 770ea040b1168894fb457492548f9337a51e9f32
-GOWORK=off GOFLAGS=-mod=readonly tinygo build -target=tufty2040 -stack-size=6KB -size short -o tufty.uf2 .
+git clone \
+https://github.com/itohio/tinytufty2040
+cd tinytufty2040
+git checkout \
+770ea040b1168894fb457492548f9337a51e9f32
+GOWORK=off GOFLAGS=-mod=readonly \
+  tinygo build -target=tufty2040 \
+  -stack-size=6KB -size short \
+  -o tufty.uf2 .
 ```
 
 TinyGo reported this:
@@ -194,6 +201,15 @@ TinyGo reported this:
 That is 386,244 bytes of flash, about 377 KiB, and 61,592 bytes of RAM, about 60 KiB, of the 264 KB the README gives for the chip. The `.uf2` file is 772,608 bytes, with the MD5 `2dd05d137e86d46c707649e05d2a9f22`. It needs no sibling checkouts of tinygui or EasyRobot: `go.mod` points at the published tinygui.
 
 To get it onto the badge, the usual RP2040 way works: hold BOOTSEL, plug it in, and copy the `.uf2` to the drive that appears.
+
+If you have no badge, the same checkout runs the UI on a computer. This writes PNG frames of a scripted tour of the pages into `shots/`:
+
+```sh
+GOWORK=off GOFLAGS=-mod=readonly \
+  go run ./sim -out shots
+```
+
+In a fresh clone at this commit it ran without errors and wrote 50 frames, each 320 × 240.
 
 ## What tinygui did, and what it did not
 
