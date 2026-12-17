@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" role="img" aria-labelledby="t1 d1">
+<title id="t1">Signal path of the lofi pedal: ADC, I2S in, effects on core 1, I2S out, DAC</title>
+<desc id="d1">Line in goes to a PCM1802 ADC, over I2S (PIO and DMA, 64-frame blocks, 48 kHz, 24-bit) to core 1 of the RP2040. Core 1 applies the input gain, the optional input low-pass, adds pops with cracks, dust, scratch and hiss, applies the optional global low-pass and the global volume, then sends the result over I2S to a PCM5102A DAC and the line out. The RP2040-Zero makes BCK on GP10, LRCK on GP11 and MCLK on GP14.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .box { fill: #ffffff; stroke: #1a1a1a; stroke-width: 1.6; }
+  .adc { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .io { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .core { fill: #f7fbfe; stroke: #0077b8; stroke-width: 2.4; }
+  .fx { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.4; }
+  .aud { stroke: #b81f5c; stroke-width: 2.6; fill: none; }
+  .dat { stroke: #1a8a4a; stroke-width: 2.6; fill: none; }
+  .clk { stroke: #1f4fcf; stroke-width: 2; fill: none; }
+</style>
+<defs>
+  <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b81f5c"/></marker>
+  <marker id="md" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker>
+  <marker id="mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f4fcf"/></marker>
+  <marker id="mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker>
+</defs>
+<rect x="1" y="1" width="1098" height="598" rx="10" fill="#ffffff" stroke="#cfd6dc"/>
+<text x="24" y="34" class="t">Lofi pedal: the signal path</text>
+<text x="24" y="54" class="n">48 kHz, 24-bit, I2S, 64-frame blocks. Pink = audio, green = I2S data, blue = I2S clocks. Boxes in the middle run on core 1 of the RP2040.</text>
+
+<!-- line in, ADC -->
+<rect x="24" y="250" width="86" height="56" rx="6" class="box"/><text x="67" y="275" class="h" text-anchor="middle">Line in</text><text x="67" y="292" class="s" text-anchor="middle">3 V p-p max</text>
+<path d="M110,278 L134,278" class="aud" marker-end="url(#ma)"/>
+<rect x="136" y="196" width="122" height="164" rx="8" class="adc"/>
+<text x="197" y="222" class="h" text-anchor="middle">PCM1802</text><text x="197" y="240" class="h" text-anchor="middle">ADC</text>
+<text x="197" y="264" class="s" text-anchor="middle">I2S slave: gets</text><text x="197" y="280" class="s" text-anchor="middle">BCK, LRCK and</text><text x="197" y="296" class="s" text-anchor="middle">SCKI (= MCLK)</text><text x="197" y="320" class="s" text-anchor="middle">24-bit, I2S format</text>
+
+<!-- I2S in -->
+<path d="M260,278 L300,278" class="dat" marker-end="url(#md)"/>
+<text x="280" y="266" class="n" text-anchor="middle">GP13</text>
+<rect x="302" y="206" width="116" height="144" rx="8" class="io"/>
+<text x="360" y="232" class="h" text-anchor="middle">I2S in</text>
+<text x="360" y="254" class="s" text-anchor="middle">PIO shifts the data</text><text x="360" y="272" class="s" text-anchor="middle">DMA channels 2, 3</text><text x="360" y="290" class="s" text-anchor="middle">ping-pong</text><text x="360" y="308" class="s" text-anchor="middle">64-frame blocks</text><text x="360" y="326" class="s" text-anchor="middle">(1.33 ms)</text>
+<path d="M418,278 L446,278" class="aud" marker-end="url(#ma)"/>
+
+<!-- core 1 -->
+<rect x="448" y="70" width="304" height="470" rx="10" class="core"/>
+<text x="600" y="94" class="h" text-anchor="middle">Core 1: the audio loop</text>
+<text x="600" y="110" class="n" text-anchor="middle">fixed point, nothing allocated</text>
+<rect x="476" y="124" width="248" height="38" rx="6" class="box"/><text x="600" y="148" class="s" text-anchor="middle">input gain  -24 to +12 dB</text>
+<path d="M600,162 L600,180" class="aud" marker-end="url(#ma)"/>
+<rect x="476" y="182" width="248" height="38" rx="6" class="box"/><text x="600" y="198" class="s" text-anchor="middle">low-pass, if set to INPUT</text><text x="600" y="213" class="n" text-anchor="middle">100 Hz to 20 kHz, 2nd order</text>
+<path d="M600,220 L600,238" class="aud" marker-end="url(#ma)"/>
+<rect x="468" y="240" width="264" height="150" rx="8" class="fx"/>
+<text x="600" y="258" class="h" text-anchor="middle">effects, added with their own gains</text>
+<rect x="482" y="268" width="112" height="32" rx="5" class="box"/><text x="538" y="288" class="s" text-anchor="middle">pops + cracks</text>
+<rect x="606" y="268" width="112" height="32" rx="5" class="box"/><text x="662" y="288" class="s" text-anchor="middle">dust</text>
+<rect x="482" y="308" width="112" height="32" rx="5" class="box"/><text x="538" y="328" class="s" text-anchor="middle">scratch</text>
+<rect x="606" y="308" width="112" height="32" rx="5" class="box"/><text x="662" y="328" class="s" text-anchor="middle">hiss</text>
+<text x="600" y="360" class="n" text-anchor="middle">warp ON: the record's wave dips these four</text>
+<text x="600" y="376" class="n" text-anchor="middle">bypass: their gains go to 0</text>
+<path d="M600,390 L600,408" class="aud" marker-end="url(#ma)"/>
+<rect x="476" y="410" width="248" height="38" rx="6" class="box"/><text x="600" y="426" class="s" text-anchor="middle">low-pass, if set to GLOBAL</text><text x="600" y="441" class="n" text-anchor="middle">same filter, after the effects</text>
+<path d="M600,448 L600,466" class="aud" marker-end="url(#ma)"/>
+<rect x="476" y="468" width="248" height="38" rx="6" class="box"/><text x="600" y="492" class="s" text-anchor="middle">global volume</text>
+<text x="600" y="526" class="n" text-anchor="middle">bypass keeps input gain and global volume</text>
+
+<!-- I2S out, DAC -->
+<path d="M752,278 L774,278" class="aud" marker-end="url(#ma)"/>
+<rect x="776" y="206" width="116" height="144" rx="8" class="io"/>
+<text x="834" y="232" class="h" text-anchor="middle">I2S out</text>
+<text x="834" y="254" class="s" text-anchor="middle">PIO shifts the data</text><text x="834" y="272" class="s" text-anchor="middle">DMA channels 0, 1</text><text x="834" y="290" class="s" text-anchor="middle">ping-pong</text><text x="834" y="308" class="s" text-anchor="middle">64-frame blocks</text><text x="834" y="326" class="s" text-anchor="middle">(1.33 ms)</text>
+<path d="M892,278 L938,278" class="dat" marker-end="url(#md)"/>
+<text x="915" y="266" class="n" text-anchor="middle">GP12</text>
+<rect x="940" y="206" width="128" height="144" rx="8" class="adc"/>
+<text x="1004" y="232" class="h" text-anchor="middle">PCM5102A</text><text x="1004" y="250" class="h" text-anchor="middle">DAC</text>
+<text x="1004" y="276" class="s" text-anchor="middle">makes its clock</text><text x="1004" y="292" class="s" text-anchor="middle">from BCK (SCK</text><text x="1004" y="308" class="s" text-anchor="middle">to ground): no MCLK</text>
+<path d="M1026,350 L1026,392" class="aud" marker-end="url(#ma)"/>
+<rect x="984" y="394" width="84" height="44" rx="6" class="box"/><text x="1026" y="414" class="h" text-anchor="middle">Line out</text><text x="1026" y="430" class="s" text-anchor="middle">board jack</text>
+
+<!-- clocks -->
+<rect x="24" y="554" width="1044" height="42" rx="6" fill="#f1f4ff" stroke="#1f4fcf" stroke-width="1.4"/>
+<text x="546" y="572" class="s" text-anchor="middle">The RP2040-Zero is the clock master: BCK on GP10 and LRCK on GP11 (64 BCK per frame) to both boards</text>
+<text x="546" y="589" class="s" text-anchor="middle">MCLK on GP14 to the ADC only: 256 x 48 kHz = 12.288 MHz nominal, 12.3 MHz on this build</text>
+<path d="M201,554 L201,362" class="clk" marker-end="url(#mc)"/>
+<path d="M960,554 L960,362" class="clk" marker-end="url(#mc)"/>
+<text x="222" y="440" class="n">BCK, LRCK, MCLK</text>
+<text x="950" y="440" class="n" text-anchor="end">BCK, LRCK</text>
+</svg>

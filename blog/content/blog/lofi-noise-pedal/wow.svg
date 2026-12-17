@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="580" viewBox="0 0 1100 580" role="img" aria-labelledby="t3 d3">
+<title id="t3">Wow and flutter on the signal: a delay line whose read point is moved by a slow wave and an 8 Hz wave</title>
+<desc id="d3">Your signal is written into a delay line of 512 samples per channel at the write point. A read point a delay d behind it is read with linear interpolation, and d is moved by the sum of a slow wow wave, which follows the record speed and the MODE, and a fixed 8 Hz flutter wave. A moving read point changes the pitch. The AMP gain then dips with the same slow wave, and the result goes on to the effects.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .box { fill: #ffffff; stroke: #1a1a1a; stroke-width: 1.6; }
+  .ring { fill: #f7fbfe; stroke: #0077b8; stroke-width: 2.4; }
+  .fx { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.4; }
+  .aud { stroke: #b81f5c; stroke-width: 2.6; fill: none; }
+  .ctl { stroke: #1f4fcf; stroke-width: 2.2; fill: none; }
+  .rd { stroke: #1f4fcf; stroke-width: 3; }
+  .wr { stroke: #b81f5c; stroke-width: 3; }
+  .wave { stroke: #1f4fcf; stroke-width: 2; fill: none; }
+  .panel { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.4; }
+</style>
+<defs>
+  <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b81f5c"/></marker>
+  <marker id="mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f4fcf"/></marker>
+</defs>
+<text x="30" y="30" class="t">Wow and flutter: a delay line with a moving read point</text>
+<text x="30" y="50" class="n">48 kHz audio, left and right alike. Pink = audio, blue = what moves the read point. Nothing here is measured: design constants and arithmetic.</text>
+
+<rect x="30" y="140" width="130" height="60" rx="8" class="box"/>
+<text x="95" y="166" class="h" text-anchor="middle">your signal</text><text x="95" y="184" class="s" text-anchor="middle">left and right</text>
+<path d="M160,170 L198,170" class="aud" marker-end="url(#ma)"/>
+
+<text x="510" y="100" class="h" text-anchor="middle">the delay line: the last 512 samples of each channel (10.7 ms)</text>
+<rect x="200" y="130" width="600" height="80" class="ring"/>
+<path d="M220,130 L220,210" stroke="#999" stroke-width="1"/><path d="M240,130 L240,210" stroke="#999" stroke-width="1"/><path d="M260,130 L260,210" stroke="#999" stroke-width="1"/><path d="M280,130 L280,210" stroke="#999" stroke-width="1"/><path d="M300,130 L300,210" stroke="#999" stroke-width="1"/><path d="M320,130 L320,210" stroke="#999" stroke-width="1"/><path d="M340,130 L340,210" stroke="#999" stroke-width="1"/><path d="M360,130 L360,210" stroke="#999" stroke-width="1"/><path d="M380,130 L380,210" stroke="#999" stroke-width="1"/><path d="M400,130 L400,210" stroke="#999" stroke-width="1"/><path d="M420,130 L420,210" stroke="#999" stroke-width="1"/><path d="M440,130 L440,210" stroke="#999" stroke-width="1"/><path d="M460,130 L460,210" stroke="#999" stroke-width="1"/><path d="M480,130 L480,210" stroke="#999" stroke-width="1"/><path d="M500,130 L500,210" stroke="#999" stroke-width="1"/><path d="M520,130 L520,210" stroke="#999" stroke-width="1"/><path d="M540,130 L540,210" stroke="#999" stroke-width="1"/><path d="M560,130 L560,210" stroke="#999" stroke-width="1"/><path d="M580,130 L580,210" stroke="#999" stroke-width="1"/><path d="M600,130 L600,210" stroke="#999" stroke-width="1"/><path d="M620,130 L620,210" stroke="#999" stroke-width="1"/><path d="M640,130 L640,210" stroke="#999" stroke-width="1"/><path d="M660,130 L660,210" stroke="#999" stroke-width="1"/><path d="M680,130 L680,210" stroke="#999" stroke-width="1"/><path d="M700,130 L700,210" stroke="#999" stroke-width="1"/><path d="M720,130 L720,210" stroke="#999" stroke-width="1"/><path d="M740,130 L740,210" stroke="#999" stroke-width="1"/><path d="M760,130 L760,210" stroke="#999" stroke-width="1"/><path d="M780,130 L780,210" stroke="#999" stroke-width="1"/>
+<path d="M200,118 L200,222" class="wr"/>
+<text x="200" y="244" class="s" text-anchor="middle">write point</text>
+<text x="200" y="260" class="n" text-anchor="middle">each new sample goes here</text>
+<path d="M560,118 L560,222" class="rd"/>
+<text x="560" y="244" class="s" text-anchor="middle">read point</text>
+<path d="M470,122 L650,122" class="ctl" marker-start="url(#mc)" marker-end="url(#mc)"/>
+<text x="560" y="114" class="n" text-anchor="middle">it swings back and forth</text>
+<path d="M206,196 L554,196" class="ctl" marker-start="url(#mc)" marker-end="url(#mc)"/>
+<text x="380" y="190" class="s" text-anchor="middle">delay d</text>
+<text x="810" y="164" class="n">older samples</text>
+<text x="810" y="180" class="n">to the right</text>
+
+<path d="M560,260 L560,296" class="aud" marker-end="url(#ma)"/>
+<rect x="470" y="298" width="200" height="56" rx="6" class="box"/>
+<text x="570" y="322" class="s" text-anchor="middle">read, with interpolation</text><text x="570" y="340" class="n" text-anchor="middle">between the two nearest samples</text>
+<path d="M670,326 L718,326" class="aud" marker-end="url(#ma)"/>
+<rect x="720" y="298" width="170" height="56" rx="6" class="box"/>
+<text x="805" y="322" class="s" text-anchor="middle">AMP: gain dips</text><text x="805" y="340" class="n" text-anchor="middle">with the slow wave</text>
+<path d="M890,326 L938,326" class="aud" marker-end="url(#ma)"/>
+<rect x="940" y="298" width="130" height="56" rx="6" class="fx"/>
+<text x="1005" y="322" class="s" text-anchor="middle">on to the</text><text x="1005" y="340" class="s" text-anchor="middle">effects</text>
+<text x="900" y="372" class="n" text-anchor="middle">a read point moving away plays slower,</text>
+<text x="900" y="388" class="n" text-anchor="middle">one coming closer plays faster: the pitch</text>
+
+<circle cx="300" cy="326" r="15" class="box"/><text x="300" y="332" class="h" text-anchor="middle">+</text>
+<path d="M300,311 L300,272 L380,272 L380,203" class="ctl" marker-end="url(#mc)"/>
+<path d="M200,396 L292,339" class="ctl" marker-end="url(#mc)"/>
+<path d="M660,396 L312,339" class="ctl" marker-end="url(#mc)"/>
+
+<rect x="30" y="396" width="400" height="160" rx="8" class="panel"/>
+<text x="230" y="418" class="h" text-anchor="middle">wow: the slow wave (PITCH, and AMP too)</text>
+<text x="230" y="436" class="n" text-anchor="middle">rate = MODE x the record's turns a second</text>
+<polyline points="50.0,468.0 52.2,468.0 54.4,468.2 56.6,468.3 58.8,468.6 60.9,468.9 63.1,469.4 65.3,469.8 67.5,470.4 69.7,471.0 71.9,471.7 74.1,472.5 76.2,473.3 78.4,474.1 80.6,475.1 82.8,476.0 85.0,477.1 87.2,478.1 89.4,479.3 91.6,480.4 93.8,481.6 95.9,482.8 98.1,484.0 100.3,485.3 102.5,486.6 104.7,487.8 106.9,489.1 109.1,490.4 111.2,491.7 113.4,493.0 115.6,494.3 117.8,495.6 120.0,496.8 122.2,498.0 124.4,499.2 126.6,500.4 128.8,501.5 130.9,502.6 133.1,503.6 135.3,504.6 137.5,505.6 139.7,506.4 141.9,507.3 144.1,508.0 146.2,508.8 148.4,509.4 150.6,510.0 152.8,510.5 155.0,510.9 157.2,511.3 159.4,511.6 161.6,511.8 163.8,511.9 165.9,512.0 168.1,512.0 170.3,511.9 172.5,511.7 174.7,511.5 176.9,511.2 179.1,510.8 181.2,510.3 183.4,509.8 185.6,509.2 187.8,508.5 190.0,507.8 192.2,507.0 194.4,506.2 196.6,505.2 198.8,504.3 200.9,503.3 203.1,502.2 205.3,501.1 207.5,500.0 209.7,498.8 211.9,497.6 214.1,496.4 216.2,495.1 218.4,493.9 220.6,492.6 222.8,491.3 225.0,490.0 227.2,488.7 229.4,487.4 231.6,486.1 233.8,484.9 235.9,483.6 238.1,482.4 240.3,481.2 242.5,480.0 244.7,478.9 246.9,477.8 249.1,476.7 251.2,475.7 253.4,474.8 255.6,473.8 257.8,473.0 260.0,472.2 262.2,471.5 264.4,470.8 266.6,470.2 268.8,469.7 270.9,469.2 273.1,468.8 275.3,468.5 277.5,468.3 279.7,468.1 281.9,468.0 284.1,468.0 286.2,468.1 288.4,468.2 290.6,468.4 292.8,468.7 295.0,469.1 297.2,469.5 299.4,470.0 301.6,470.6 303.8,471.2 305.9,472.0 308.1,472.7 310.3,473.6 312.5,474.4 314.7,475.4 316.9,476.4 319.1,477.4 321.2,478.5 323.4,479.6 325.6,480.8 327.8,482.0 330.0,483.2 332.2,484.4 334.4,485.7 336.6,487.0 338.8,488.3 340.9,489.6 343.1,490.9 345.3,492.2 347.5,493.4 349.7,494.7 351.9,496.0 354.1,497.2 356.2,498.4 358.4,499.6 360.6,500.7 362.8,501.9 365.0,502.9 367.2,504.0 369.4,504.9 371.6,505.9 373.8,506.7 375.9,507.5 378.1,508.3 380.3,509.0 382.5,509.6 384.7,510.2 386.9,510.6 389.1,511.1 391.2,511.4 393.4,511.7 395.6,511.8 397.8,512.0 400.0,512.0" class="wave"/>
+<text x="230" y="528" class="n" text-anchor="middle">0.56 Hz at 33 1/3 rpm and MODE 1, 4.4 Hz at MODE 8</text>
+<text x="230" y="546" class="n" text-anchor="middle">PITCH 0 to 1.6 % speed, AMP 0 to 12 dB</text>
+
+<rect x="460" y="396" width="400" height="160" rx="8" class="panel"/>
+<text x="660" y="418" class="h" text-anchor="middle">flutter: the fast wave, always 8 Hz</text>
+<text x="660" y="436" class="n" text-anchor="middle">its own clock: not tied to the rpm or the MODE</text>
+<polyline points="480.0,468.0 482.2,469.1 484.4,472.2 486.6,477.1 488.8,483.2 490.9,490.0 493.1,496.8 495.3,502.9 497.5,507.8 499.7,510.9 501.9,512.0 504.1,510.9 506.2,507.8 508.4,502.9 510.6,496.8 512.8,490.0 515.0,483.2 517.2,477.1 519.4,472.2 521.6,469.1 523.8,468.0 525.9,469.1 528.1,472.2 530.3,477.1 532.5,483.2 534.7,490.0 536.9,496.8 539.1,502.9 541.2,507.8 543.4,510.9 545.6,512.0 547.8,510.9 550.0,507.8 552.2,502.9 554.4,496.8 556.6,490.0 558.8,483.2 560.9,477.1 563.1,472.2 565.3,469.1 567.5,468.0 569.7,469.1 571.9,472.2 574.1,477.1 576.2,483.2 578.4,490.0 580.6,496.8 582.8,502.9 585.0,507.8 587.2,510.9 589.4,512.0 591.6,510.9 593.8,507.8 595.9,502.9 598.1,496.8 600.3,490.0 602.5,483.2 604.7,477.1 606.9,472.2 609.1,469.1 611.2,468.0 613.4,469.1 615.6,472.2 617.8,477.1 620.0,483.2 622.2,490.0 624.4,496.8 626.6,502.9 628.8,507.8 630.9,510.9 633.1,512.0 635.3,510.9 637.5,507.8 639.7,502.9 641.9,496.8 644.1,490.0 646.2,483.2 648.4,477.1 650.6,472.2 652.8,469.1 655.0,468.0 657.2,469.1 659.4,472.2 661.6,477.1 663.8,483.2 665.9,490.0 668.1,496.8 670.3,502.9 672.5,507.8 674.7,510.9 676.9,512.0 679.1,510.9 681.2,507.8 683.4,502.9 685.6,496.8 687.8,490.0 690.0,483.2 692.2,477.1 694.4,472.2 696.6,469.1 698.8,468.0 700.9,469.1 703.1,472.2 705.3,477.1 707.5,483.2 709.7,490.0 711.9,496.8 714.1,502.9 716.2,507.8 718.4,510.9 720.6,512.0 722.8,510.9 725.0,507.8 727.2,502.9 729.4,496.8 731.6,490.0 733.8,483.2 735.9,477.1 738.1,472.2 740.3,469.1 742.5,468.0 744.7,469.1 746.9,472.2 749.1,477.1 751.2,483.2 753.4,490.0 755.6,496.8 757.8,502.9 760.0,507.8 762.2,510.9 764.4,512.0 766.6,510.9 768.8,507.8 770.9,502.9 773.1,496.8 775.3,490.0 777.5,483.2 779.7,477.1 781.9,472.2 784.1,469.1 786.2,468.0 788.4,469.1 790.6,472.2 792.8,477.1 795.0,483.2 797.2,490.0 799.4,496.8 801.6,502.9 803.8,507.8 805.9,510.9 808.1,512.0 810.3,510.9 812.5,507.8 814.7,502.9 816.9,496.8 819.1,490.0 821.2,483.2 823.4,477.1 825.6,472.2 827.8,469.1 830.0,468.0" class="wave"/>
+<text x="660" y="528" class="n" text-anchor="middle">FLUTTER 0 to 0.6 % speed</text>
+
+<rect x="880" y="396" width="190" height="160" rx="8" class="box"/>
+<text x="975" y="420" class="h" text-anchor="middle">when it runs</text>
+<text x="975" y="442" class="n" text-anchor="middle">only with MODULATION ON</text>
+<text x="975" y="460" class="n" text-anchor="middle">all depths 0: skipped,</text><text x="975" y="476" class="n" text-anchor="middle">your signal untouched</text>
+<text x="975" y="498" class="n" text-anchor="middle">footswitch bypass:</text><text x="975" y="514" class="n" text-anchor="middle">clean pass-through</text>
+</svg>

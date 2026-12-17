@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640" role="img" aria-labelledby="t2 d2">
+<title id="t2">The two cores of the lofi pedal and how they talk</title>
+<desc id="d2">Core 0 runs the USB serial port, the OLED screens drawn with tinygui, the encoder and footswitch, and the flash saves. Core 1 runs only the audio loop: it takes a DMA block, applies new settings, mixes the effects in fixed point without allocating, and hands the block back. Core 0 hands settings to core 1 through volatile words (a sequence-counted parameter block, a low-pass block and the mix words), and asks it to park in RAM before a flash write. Core 1 hands the output blocks to core 0 for the waveform strip through a scope ring.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 16px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .c0 { fill: #f6f1ff; stroke: #7a3fd1; stroke-width: 2.4; }
+  .c1 { fill: #f7fbfe; stroke: #0077b8; stroke-width: 2.4; }
+  .b0 { fill: #ffffff; stroke: #7a3fd1; stroke-width: 1.4; }
+  .b1 { fill: #ffffff; stroke: #0077b8; stroke-width: 1.4; }
+  .to1 { stroke: #7a3fd1; stroke-width: 2.4; fill: none; }
+  .to0 { stroke: #b81f5c; stroke-width: 2.4; fill: none; }
+  .nt { fill: #fffbe9; stroke: #c2a000; stroke-width: 1.2; }
+</style>
+<defs>
+  <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a3fd1"/></marker>
+  <marker id="m0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b81f5c"/></marker>
+</defs>
+<rect x="1" y="1" width="1098" height="638" rx="10" fill="#ffffff" stroke="#cfd6dc"/>
+<text x="24" y="34" class="t">Lofi pedal: two cores, one rule each</text>
+<text x="24" y="54" class="n">Purple arrows go from core 0 to core 1, the pink one back. Nothing else crosses: every word that crosses has one writer.</text>
+
+<!-- core 0 -->
+<rect x="24" y="76" width="360" height="530" rx="10" class="c0"/>
+<text x="204" y="104" class="h" text-anchor="middle">Core 0: the control side</text>
+<text x="204" y="122" class="n" text-anchor="middle">controls, screen, serial and flash</text>
+<rect x="48" y="140" width="312" height="62" rx="6" class="b0"/><text x="204" y="164" class="s" text-anchor="middle" font-weight="700">Encoder, push and footswitch</text><text x="204" y="184" class="s" text-anchor="middle">GP6, GP7, GP8 and GP15, debounced</text>
+<rect x="48" y="216" width="312" height="62" rx="6" class="b0"/><text x="204" y="240" class="s" text-anchor="middle" font-weight="700">The screens (OLED, I2C0)</text><text x="204" y="260" class="s" text-anchor="middle">drawn with tinygui, 128x64, one chunk a pass</text>
+<rect x="48" y="292" width="312" height="62" rx="6" class="b0"/><text x="204" y="316" class="s" text-anchor="middle" font-weight="700">USB serial</text><text x="204" y="336" class="s" text-anchor="middle">commands in, a health line out every second</text>
+<rect x="48" y="368" width="312" height="62" rx="6" class="b0"/><text x="204" y="392" class="s" text-anchor="middle" font-weight="700">Settings in flash</text><text x="204" y="412" class="s" text-anchor="middle">saved 2 s after the last change</text>
+<rect x="48" y="444" width="312" height="62" rx="6" class="b0"/><text x="204" y="468" class="s" text-anchor="middle" font-weight="700">The model</text><text x="204" y="488" class="s" text-anchor="middle">every setting; the only writer of what core 1 reads</text>
+<text x="204" y="540" class="n" text-anchor="middle">starts core 1 with the bootrom's FIFO handshake</text>
+<text x="204" y="558" class="n" text-anchor="middle">(EasyRobot x/devices/core1)</text>
+
+<!-- core 1 -->
+<rect x="716" y="76" width="360" height="530" rx="10" class="c1"/>
+<text x="896" y="104" class="h" text-anchor="middle">Core 1: the audio side</text>
+<text x="896" y="122" class="n" text-anchor="middle">fixed point, no allocation, no scheduler</text>
+<rect x="740" y="140" width="312" height="62" rx="6" class="b1"/><text x="896" y="164" class="s" text-anchor="middle" font-weight="700">Take the next DMA block</text><text x="896" y="184" class="s" text-anchor="middle">64 frames of the ADC, and its output twin</text>
+<rect x="740" y="216" width="312" height="62" rx="6" class="b1"/><text x="896" y="240" class="s" text-anchor="middle" font-weight="700">Fetch new settings</text><text x="896" y="260" class="s" text-anchor="middle">a copy caught mid-write is dropped, never applied</text>
+<rect x="740" y="292" width="312" height="62" rx="6" class="b1"/><text x="896" y="316" class="s" text-anchor="middle" font-weight="700">Generators and mixer</text><text x="896" y="336" class="s" text-anchor="middle">pops, dust, scratch, hiss, low-pass, volume</text>
+<rect x="740" y="368" width="312" height="62" rx="6" class="b1"/><text x="896" y="392" class="s" text-anchor="middle" font-weight="700">Hand the block back</text><text x="896" y="412" class="s" text-anchor="middle">and feed the scope ring with what it sent</text>
+<rect x="740" y="444" width="312" height="62" rx="6" class="b1"/><text x="896" y="468" class="s" text-anchor="middle" font-weight="700">Park in RAM when asked</text><text x="896" y="488" class="s" text-anchor="middle">the I2S DMA keeps streaming, dry signal passes</text>
+<text x="896" y="540" class="n" text-anchor="middle">never touches the heap: a script walks the</text>
+<text x="896" y="558" class="n" text-anchor="middle">audio function's call graph and fails on any allocation</text>
+
+<!-- arrows core0 -> core1 -->
+<path d="M384,247 L714,247" class="to1" marker-end="url(#m1)"/>
+<rect x="392" y="150" width="316" height="84" rx="6" class="nt"/>
+<text x="550" y="170" class="s" text-anchor="middle" font-weight="700">Settings hand-over</text>
+<text x="550" y="188" class="n" text-anchor="middle">parameter block: a counter, odd while core 0 writes,</text>
+<text x="550" y="203" class="n" text-anchor="middle">even when done; the low-pass has its own block;</text>
+<text x="550" y="218" class="n" text-anchor="middle">the mix (levels, mutes, volumes, bypass) is plain words</text>
+<path d="M384,330 L714,330" class="to1" marker-end="url(#m1)"/>
+<rect x="392" y="342" width="316" height="104" rx="6" class="nt"/>
+<text x="550" y="362" class="s" text-anchor="middle" font-weight="700">Before a flash write</text>
+<text x="550" y="380" class="n" text-anchor="middle">1. a word says: ramp the effects out (one block)</text>
+<text x="550" y="395" class="n" text-anchor="middle">2. a word asks core 1 to park in RAM</text>
+<text x="550" y="410" class="n" text-anchor="middle">3. core 0 writes the flash (gives up after 50 ms)</text>
+<text x="550" y="425" class="n" text-anchor="middle">4. a word releases core 1 and the effects return</text>
+<text x="550" y="440" class="n" text-anchor="middle">(the audio core runs from flash: this keeps it off it)</text>
+
+<!-- arrow core1 -> core0 -->
+<path d="M714,500 L386,500" class="to0" marker-end="url(#m0)"/>
+<rect x="392" y="512" width="316" height="70" rx="6" class="nt"/>
+<text x="550" y="532" class="s" text-anchor="middle" font-weight="700">Scope ring and health words</text>
+<text x="550" y="550" class="n" text-anchor="middle">core 1 writes the output into a ring; core 0 reads</text>
+<text x="550" y="565" class="n" text-anchor="middle">it to draw the waveform strip. Cycle counters go</text>
+<text x="550" y="580" class="n" text-anchor="middle">to the once-a-second health line the same way</text>
+</svg>
