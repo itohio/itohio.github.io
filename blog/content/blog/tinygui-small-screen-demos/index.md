@@ -5,6 +5,7 @@ draft: false
 slug: tinygui-small-screen-demos
 description: "A hello screen in 20 lines of tinygui, a fire effect on an LED-matrix grid and a real waterer app: what a small TinyGo UI costs in lines, flash and allocations."
 thumbnail: "hello.png"
+codeMaxLines: 30
 author: admin
 categories:
  - Technology
@@ -69,13 +70,23 @@ The screen is built once, in `screen`, and nothing is allocated after that. Draw
 **Run it on a computer.** This works with no board and no checkout, and writes a 384 × 192 PNG of 1,983 bytes, the same file, byte for byte, as the picture in the repository:
 
 ```sh
-go run github.com/itohio/tinygui/examples/hellobutton@v0.2.0 -out hello.png
+go run \
+  github.com/itohio/tinygui/examples/hellobutton@v0.2.0 \
+  -out hello.png
 ```
 
 **Build it for the M5StickC** (an 80 × 160 LCD; the big button presses):
 
 ```sh
-tinygo build -target=m5stick-c -tags=m5stickc -size short ./examples/hellobutton
+git clone \
+https://github.com/itohio/tinygui
+cd tinygui
+git checkout v0.2.0
+tinygo build \
+  -target=m5stick-c \
+  -tags=m5stickc \
+  -size short \
+  ./examples/hellobutton
 ```
 
 TinyGo reported `code 86640, data 3028, bss 4712`, which is 89,668 bytes of flash and 7,740 bytes of RAM. In the full size report, tinygui's own packages are about 5.2 KB of the 89.7 KB: `ui` 2,348 bytes, `widget` 1,727, `container` 980, `layout` 98 and the example's board helper 80. I did not itemise the rest. I have built this for the M5StickC and I have not flashed it, so the claim here is that it builds.
@@ -112,7 +123,9 @@ func step(cells []uint8) {
 It needs no board either:
 
 ```sh
-go run github.com/itohio/tinygui/examples/fire@v0.2.0 -out fire.gif
+go run \
+  github.com/itohio/tinygui/examples/fire@v0.2.0 \
+  -out fire.gif
 ```
 
 That writes 60 frames, 320 × 240, in about 3 seconds, the build included. The random numbers are not seeded, so every run draws a different fire; the GIF above is the one in the README. The same grid widget drives the badge demos in [tinytufty2040](https://github.com/itohio/tinytufty2040).
@@ -121,7 +134,7 @@ That writes 60 frames, 320 × 240, in about 3 seconds, the build included. The r
 
 The third demo is a real app: my waterer, [tinywater](https://github.com/itohio/tinywater), ported to tinygui, at [commit 756a3e1](https://github.com/itohio/tinywater/tree/756a3e14293abd14d28f055a977d5c22bb35c581). It does not require v0.2.0 yet, only a pushed tinygui commit, with no `replace` directive in `go.mod`.
 
-![One of the waterer's six screens drawn by its own screen code: four horizontal bars, each with tick marks for low and high levels, and under them a status line of three numbers in brackets, 0.520, 0.700 and 0.650](waterer-screen.png "One of the waterer's six screens, drawn on a computer by the app's own code.")
+![One of the six screens of the waterer app, drawn by its own screen code: four horizontal bars, each with tick marks for low and high levels, and under them a status line of three numbers in brackets, 0.520, 0.700 and 0.650](waterer-screen.png "One of the waterer's six screens, drawn on a computer by the app's own code.")
 
 The honest result is in lines. I count the non-blank, non-comment lines of its two UI files, `internal/app/ui.go` and `internal/app/buttons.go`. They went from 179 after the first pass of the port to 156 after the second and 142 after the third, which is 37 lines fewer, 21 percent. There is a wider count that I must not mix with that one. Before the port the UI was 188 lines across `ui.go`, part of `waterer.go`, `main.go` and some constants, and after the first pass it was about 190: the port made the UI no shorter, and two more small tinygui pieces, a row of fit labels and `ui.Shift`, were needed to get to 142.
 
@@ -139,20 +152,34 @@ tinygui keeps a harness, `internal/overhead`, that pairs each abstraction with a
 
 These are the flash costs of 12 of the 17 pairs on an RP2040, the abstraction's program minus the hand-written one, with the empty program's 16,712 bytes taken off both:
 
-| Pair | What it compares | Flash |
-|---|---|---|
-| `fill` | an interface call on `fb.Canvas` against a concrete `*fb.Mono` | +64 B |
-| `label` | `ValueLabel` against hand-placed `strconv` | −16 B |
-| `hold` | `gesture.HoldTiers` | +80 B |
-| `knob` | | +336 B |
-| `bar` | `ThresholdBar` | +480 B |
-| `button` | | +848 B |
-| `theme` | colours from `ui.Theme.Colors` against constants | +976 B |
-| `row` | | +1,840 B |
-| `shift` | `ui.Shift` | +2,272 B |
-| `fit` | a container with a fit label and buttons | +2,384 B |
-| `page` | `valuepage` | +2,400 B |
-| `banded` | `fb.PaintPages`, which links `fmt` | +44,064 B |
+Each row is one pair: the abstraction's program against the hand-written one.
+
+| Pair | Flash |
+|---|---|
+| `fill` | +64 B |
+| `label` | −16 B |
+| `hold` | +80 B |
+| `knob` | +336 B |
+| `bar` | +480 B |
+| `button` | +848 B |
+| `theme` | +976 B |
+| `row` | +1,840 B |
+| `shift` | +2,272 B |
+| `fit` | +2,384 B |
+| `page` | +2,400 B |
+| `banded` | +44,064 B |
+
+What the pairs compare, where I can say it plainly:
+
+- `fill`: an interface call on `fb.Canvas` against a concrete `*fb.Mono`;
+- `label`: `ValueLabel` against hand-placed `strconv`;
+- `hold`: `gesture.HoldTiers`;
+- `bar`: `ThresholdBar`;
+- `theme`: colours from `ui.Theme.Colors` against constants;
+- `shift`: `ui.Shift`;
+- `fit`: a container with a fit label and buttons;
+- `page`: `valuepage`;
+- `banded`: `fb.PaintPages`, which links `fmt`.
 
 Of these 12, the label is the only one smaller than the hand-written version. RAM is the same with and without the abstraction in every pair but `banded`, which is 1,336 bytes against none. The pairs also have times, from the host's benchmark on a laptop; they move with the machine and I did not run them on the chip, so I do not quote any.
 
@@ -162,4 +189,19 @@ Next to LVGL and Fyne, tinygui covers 34 of the 38 features on my own list of wi
 
 ## Try it
 
-The two examples run with the commands above, and the waterer is on GitHub. If you only want to see the idea, run the hello example and then change the title in line 18.
+The two examples run with the commands above. The waterer needs its Pico to run: I have built it for the Pico but not flashed it. To build it:
+
+```sh
+git clone \
+https://github.com/itohio/tinywater
+cd tinywater
+git checkout \
+756a3e14293abd14d28f055a977d5c22bb35c581
+tinygo build \
+  -target=pico \
+  -size short .
+```
+
+TinyGo reports 397,500 bytes of flash and 6,732 bytes of RAM, the figures above.
+
+If you only want to see the idea, run the hello example from the clone of tinygui in the M5StickC step, change the `title` string in line 18 of `examples/hellobutton/main.go`, and run `go run ./examples/hellobutton -out hello.png` again.
