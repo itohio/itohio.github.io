@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" role="img" aria-labelledby="t1 d1">
+<title id="t1">Diagram: how the Tufty badge firmware is put together, from the buttons and the screen up to the tinygui pages</title>
+<desc id="d1">Two lanes. Input: the five buttons are polled by the board code, a hold of 500 ms or more is a long press, UP and DOWN repeat every 120 ms, and each press reaches App.Press, which moves focus or activates a widget on the current page. The USB serial console reaches the same Press. Output: container.Pages holds 13 pages, 15 with the IMU; the widgets draw into a 320 by 80 RGB565 band framebuffer of 51,200 bytes; its flush calls panel.Push, and board/lcd.go sends the pixels to the ST7789 over an 8-bit bus with PIO0 state machine 0 and DMA channel 10.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .box { fill: #ffffff; stroke: #1a1a1a; stroke-width: 1.6; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .gui { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .app { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.6; }
+  .lane { fill: #fafbfc; stroke: #cfd6dc; stroke-width: 1.2; }
+  .in { stroke: #1a8a4a; stroke-width: 2.6; fill: none; }
+  .out { stroke: #b81f5c; stroke-width: 2.6; fill: none; }
+</style>
+<defs>
+  <marker id="mi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker>
+  <marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b81f5c"/></marker>
+</defs>
+<rect x="1" y="1" width="1098" height="598" rx="10" fill="#ffffff" stroke="#cfd6dc"/>
+<text x="24" y="34" class="t">Diagram: the badge firmware, input and output</text>
+<text x="24" y="54" class="n">Green = presses going in, pink = pixels going out. Blue boxes are tinygui, orange is the badge's own app, light blue is the board.</text>
+
+<!-- input lane -->
+<rect x="16" y="72" width="1068" height="200" rx="10" class="lane"/>
+<text x="32" y="96" class="h">Input</text>
+<rect x="32" y="112" width="150" height="100" rx="8" class="hw"/>
+<text x="107" y="138" class="h" text-anchor="middle">Buttons</text>
+<text x="107" y="158" class="s" text-anchor="middle">five buttons,</text><text x="107" y="174" class="s" text-anchor="middle">active high</text>
+<rect x="32" y="224" width="150" height="36" rx="8" class="hw"/>
+<text x="107" y="247" class="s" text-anchor="middle">USB serial console</text>
+<path d="M182,160 L226,160" class="in" marker-end="url(#mi)"/>
+<rect x="228" y="112" width="190" height="100" rx="8" class="hw"/>
+<text x="323" y="138" class="h" text-anchor="middle">button.poll</text>
+<text x="323" y="158" class="s" text-anchor="middle">held 500 ms or more</text><text x="323" y="174" class="s" text-anchor="middle">is a long press;</text><text x="323" y="190" class="s" text-anchor="middle">UP and DOWN repeat</text><text x="323" y="206" class="s" text-anchor="middle">every 120 ms</text>
+<path d="M418,160 L462,160" class="in" marker-end="url(#mi)"/>
+<path d="M182,242 L300,242 L300,232 L560,232 L560,212" class="in" marker-end="url(#mi)"/>
+<text x="430" y="226" class="n" text-anchor="middle">CommandStreamMux, same Press</text>
+<rect x="464" y="112" width="190" height="100" rx="8" class="app"/>
+<text x="559" y="138" class="h" text-anchor="middle">App.Press(id, long)</text>
+<text x="559" y="160" class="s" text-anchor="middle">logged as a line</text><text x="559" y="176" class="s" text-anchor="middle">on the Log page,</text><text x="559" y="192" class="s" text-anchor="middle">then handed on</text>
+<path d="M654,160 L698,160" class="in" marker-end="url(#mi)"/>
+<rect x="700" y="112" width="190" height="100" rx="8" class="gui"/>
+<text x="795" y="138" class="h" text-anchor="middle">ui.Navigator</text>
+<text x="795" y="160" class="s" text-anchor="middle">one per page, over</text><text x="795" y="176" class="s" text-anchor="middle">the page's root</text><text x="795" y="192" class="s" text-anchor="middle">widget: focus, activate</text>
+
+<!-- output lane -->
+<rect x="16" y="290" width="1068" height="300" rx="10" class="lane"/>
+<text x="32" y="314" class="h">Output, once per frame</text>
+<rect x="32" y="332" width="188" height="140" rx="8" class="gui"/>
+<text x="126" y="358" class="h" text-anchor="middle">container.Pages</text>
+<text x="126" y="380" class="s" text-anchor="middle">13 pages, 15 with</text><text x="126" y="396" class="s" text-anchor="middle">the motion sensor;</text><text x="126" y="412" class="s" text-anchor="middle">widget, layout and</text><text x="126" y="428" class="s" text-anchor="middle">container trees</text><text x="126" y="450" class="n" text-anchor="middle">draw.ScaledFont for text</text>
+<path d="M220,402 L262,402" class="out" marker-end="url(#mo)"/>
+<rect x="264" y="332" width="206" height="140" rx="8" class="gui"/>
+<text x="367" y="358" class="h" text-anchor="middle">fb band framebuffer</text>
+<text x="367" y="380" class="s" text-anchor="middle">RGB565, 320 × 80 rows</text><text x="367" y="396" class="s" text-anchor="middle">51,200 bytes: a third</text><text x="367" y="412" class="s" text-anchor="middle">of the 320 × 240 screen</text><text x="367" y="434" class="n" text-anchor="middle">flush = panel.Push</text>
+<path d="M470,402 L512,402" class="out" marker-end="url(#mo)"/>
+<rect x="514" y="332" width="226" height="140" rx="8" class="hw"/>
+<text x="627" y="358" class="h" text-anchor="middle">board/lcd.go</text>
+<text x="627" y="380" class="s" text-anchor="middle">pixels: PIO0 state</text><text x="627" y="396" class="s" text-anchor="middle">machine 0, fed by</text><text x="627" y="412" class="s" text-anchor="middle">DMA channel 10</text><text x="627" y="434" class="s" text-anchor="middle">commands: bit-banged</text><text x="627" y="450" class="n" text-anchor="middle">8 data lines GP14 to GP21</text>
+<path d="M740,402 L782,402" class="out" marker-end="url(#mo)"/>
+<rect x="784" y="332" width="150" height="140" rx="8" class="hw"/>
+<text x="859" y="358" class="h" text-anchor="middle">ST7789</text>
+<text x="859" y="380" class="s" text-anchor="middle">320 × 240 panel,</text><text x="859" y="396" class="s" text-anchor="middle">8-bit parallel bus,</text><text x="859" y="412" class="s" text-anchor="middle">mounted upside</text><text x="859" y="428" class="s" text-anchor="middle">down, so the</text><text x="859" y="444" class="s" text-anchor="middle">driver rotates it</text>
+<rect x="32" y="496" width="902" height="80" rx="6" fill="#fff7ee" stroke="#c2650a" stroke-width="1.4"/>
+<text x="48" y="518" class="h">App.Update, App.Draw</text>
+<text x="48" y="538" class="s">Every 33 ms the main loop calls Update, then, for each of the three bands, Draw into the band buffer and Display, which calls the flush.</text>
+<text x="48" y="558" class="s">The app package has no board code in it, so the same pages run in the simulator on a computer.</text>
+</svg>
