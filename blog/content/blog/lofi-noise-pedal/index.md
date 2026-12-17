@@ -183,6 +183,8 @@ The OLED is 128×64 pixels and one bit deep, so there is no room for a panel of 
 
 These are real frames from the pedal's drawing code, enlarged four times, not mock-ups. The low-pass screen draws the waveform that is actually going out, which is why it has a strip: core 1 writes what it sends into a ring, and core 0 reads it to draw.
 
+**Against burn-in.** The main screen and the low-pass screen are the two that stay lit while I play, so they move now and then: once a minute the picture is drawn at its place or one pixel to the right, down, or both, at random, and it may stay where it was. The sequence is the same at every power-up, because the board has no clock to seed it from. The menus, the lists and the value pages stay where they are. The BYPASS badge and the low-pass strip's box sit one pixel in from the right and bottom edge, so a move never takes a lit pixel off the panel.
+
 The toggle is the bypass. In bypass the clean signal passes unchanged; at an input gain of 0 dB it is the input, bit for bit.
 
 ## TinyGo, and the bugs worth telling
@@ -202,7 +204,5 @@ The hard part of TinyGo was the audio core. One allocation on core 1 ends with t
 The pedal is TinyGo firmware for the RP2040-Zero (TinyGo 0.43.0), on top of EasyRobot and tinygui, with the wiring tables above. The code is not published yet.
 
 ## What is next
-
-Coming next: a small shift of the OLED picture so the screen does not burn in.
 
 From the same bench: I also built a few small tools for making music, in my ITOHI Tools toolbox. [Sketch Builder](https://itohio.sintra.site/sketch-builder/index) composes, rehearses and performs ambient/lofi/post-rock sketches in the browser, with a steel drum, Plinky and Koala among its instruments, and tabs and notation; it runs client-side and saves in your browser. [Rhythm & Melody Generator](https://itohio.sintra.site/rhythm-melody/index) generates rhythms and melodies from music-theory constraints, lets you rate them, and exports MIDI. [Retrieval Trainer](https://itohio.sintra.site/retrieval-trainer/index) trains memory retrieval with rhythm and pitch.
