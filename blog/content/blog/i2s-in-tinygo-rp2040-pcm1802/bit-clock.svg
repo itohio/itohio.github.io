@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="450" viewBox="0 0 1100 450" role="img" aria-labelledby="t1 d1">
+<title id="t1">Diagram: one bit clock period, in nanoseconds, with the point where the port reads DOUT</title>
+<desc id="d1">Drawn from the code and the datasheet, not a capture. One BCK period is 325.2 ns: low for 162.6 ns, then high for 162.6 ns. The master clock MCLK has four periods of 81.3 ns in it. The chip changes DOUT between 10 ns before and 20 ns after the BCK falling edge. The RP2040 reads DOUT in the third state machine cycle of the high phase, 81 ns after BCK rises, 244 ns after the falling edge that launched the bit. The sample point is derived, not measured.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .w { fill: none; stroke: #1f4fcf; stroke-width: 2; }
+  .l { fill: none; stroke: #c2650a; stroke-width: 2; }
+  .d { fill: none; stroke: #1a8a4a; stroke-width: 2; }
+  .g { stroke: #c9ced3; stroke-width: 1; }
+  .bx { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 1.4; }
+  .un { fill: url(#hat); stroke: #9aa3ab; stroke-width: 1.2; }
+  .mk { stroke: #b81f5c; stroke-width: 2; }
+  .mt { fill: #b81f5c; font-size: 13px; font-weight: 700; }
+  .bgbox { fill: #ffffff; stroke: #d5dade; stroke-width: 1; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .gui { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .app { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.6; }
+  .sig { stroke: #1a8a4a; stroke-width: 2.4; fill: none; }
+</style>
+<defs>
+  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b7bec6" stroke-width="2"/></pattern>
+  <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker>
+</defs>
+<rect class="bgbox" x="8" y="8" width="1084" height="434" rx="12"/>
+<text class="t" x="28" y="42">Diagram: one bit clock period, in nanoseconds</text>
+<text class="n" x="28" y="62">Drawn from the code and the datasheet, not a capture. The sample point is derived from the PIO program, not measured.</text>
+<line class="g" x1="190.0" y1="92" x2="190.0" y2="370"/>
+<text class="n" x="190.0" y="86" text-anchor="middle">0 ns: BCK falls</text>
+<line class="g" x1="590.0" y1="92" x2="590.0" y2="370"/>
+<text class="n" x="590.0" y="86" text-anchor="middle">162.6 ns: BCK rises</text>
+<line class="g" x1="990.0" y1="92" x2="990.0" y2="370"/>
+<text class="n" x="990.0" y="86" text-anchor="middle">325.2 ns: next fall</text>
+<text class="h" x="28" y="130">MCLK</text><text class="n" x="28" y="146">12.3 MHz</text>
+<path class="w" d="M190.0,150 L190.0,110 L290.0,110 L290.0,150 L390.0,150 L390.0,110 L490.0,110 L490.0,150 L590.0,150 L590.0,110 L690.0,110 L690.0,150 L790.0,150 L790.0,110 L890.0,110 L890.0,150 L990.0,150"/>
+<text class="n" x="290.0" y="170" text-anchor="middle">81.3 ns per MCLK period</text>
+<text class="h" x="28" y="230">BCK</text><text class="n" x="28" y="246">3.075 MHz</text>
+<path class="w" d="M190.0,210 L190.0,250 L590.0,250 L590.0,210 L990.0,210 L990.0,250"/>
+<text class="n" x="390.0" y="270" text-anchor="middle">low 162.6 ns (4 cycles)</text>
+<text class="n" x="768.1" y="200" text-anchor="end">high 162.6 ns (4 cycles)</text>
+<text class="h" x="28" y="330">DOUT</text><text class="n" x="28" y="346">from the PCM1802</text>
+<rect class="un" x="165.4" y="310" width="73.8" height="36"/>
+<rect class="bx" x="239.2" y="310" width="726.2" height="36"/>
+<text class="s" x="583.6" y="333" text-anchor="middle">bit valid</text>
+<text class="n" x="202.3" y="364" text-anchor="middle">changes -10 to +20 ns after the fall (datasheet)</text>
+<line class="mk" x1="790.0" y1="190" x2="790.0" y2="372"/>
+<text class="mt" x="790.0" y="392" text-anchor="middle">read here: 81 ns after BCK rises, 244 ns after the fall</text>
+<text class="n" x="790.0" y="408" text-anchor="middle">(derived from the PIO program, not measured)</text>
+<text class="n" x="28" y="432">One state machine cycle is 40.65 ns (24.6 MHz). The chip needs a BCK period of at least 150 ns; this one is 325.2 ns.</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="430" viewBox="0 0 1100 430" role="img" aria-labelledby="t1 d1">
+<title id="t1">Diagram: from the PCM1802 pin to a signed sample in TinyGo</title>
+<desc id="d1">Drawn from the code, not a capture. The PCM1802 DOUT goes to a PIO state machine that shifts bits in, most significant first, and pushes a 32-bit word every 32 bits. Words go through the receive FIFO and, by two DMA channels in turn, into a 128-word block in RAM. The program calls Take, reads the words in b.RX, which are left word then right word, and turns each word into a signed 24-bit sample by shifting it right by 8.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .w { fill: none; stroke: #1f4fcf; stroke-width: 2; }
+  .l { fill: none; stroke: #c2650a; stroke-width: 2; }
+  .d { fill: none; stroke: #1a8a4a; stroke-width: 2; }
+  .g { stroke: #c9ced3; stroke-width: 1; }
+  .bx { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 1.4; }
+  .un { fill: url(#hat); stroke: #9aa3ab; stroke-width: 1.2; }
+  .mk { stroke: #b81f5c; stroke-width: 2; }
+  .mt { fill: #b81f5c; font-size: 13px; font-weight: 700; }
+  .bgbox { fill: #ffffff; stroke: #d5dade; stroke-width: 1; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .gui { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .app { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.6; }
+  .sig { stroke: #1a8a4a; stroke-width: 2.4; fill: none; }
+</style>
+<defs>
+  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b7bec6" stroke-width="2"/></pattern>
+  <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker>
+</defs>
+<rect class="bgbox" x="8" y="8" width="1084" height="414" rx="12"/>
+<text class="t" x="28" y="42">Diagram: from the pin to a signed sample</text>
+<text class="n" x="28" y="62">Drawn from the code, not a capture. Blue is the chip and the PIO, green is the data, orange is the program.</text>
+<rect class="hw" x="28" y="100" width="170" height="86" rx="8"/><text class="h" x="113.0" y="124" text-anchor="middle">PCM1802</text><text class="s" x="113.0" y="144" text-anchor="middle">DOUT on GP13</text><text class="n" x="113.0" y="162" text-anchor="middle">drives the data</text>
+<rect class="gui" x="248" y="100" width="200" height="86" rx="8"/><text class="h" x="348.0" y="124" text-anchor="middle">PIO0, state machine 0</text><text class="s" x="348.0" y="144" text-anchor="middle">shifts bits in, MSB first</text><text class="n" x="348.0" y="162" text-anchor="middle">pushes a word every 32 bits</text>
+<rect class="gui" x="498" y="100" width="170" height="86" rx="8"/><text class="h" x="583.0" y="124" text-anchor="middle">RX FIFO</text><text class="s" x="583.0" y="144" text-anchor="middle">4 words deep</text><text class="n" x="583.0" y="162" text-anchor="middle">DMA channels 2 and 3</text>
+<rect class="hw" x="718" y="100" width="170" height="86" rx="8"/><text class="h" x="803.0" y="124" text-anchor="middle">block in RAM</text><text class="s" x="803.0" y="144" text-anchor="middle">rx [2][128]uint32</text><text class="n" x="803.0" y="162" text-anchor="middle">64 frames per half</text>
+<rect class="app" x="938" y="100" width="134" height="86" rx="8"/><text class="h" x="1005.0" y="124" text-anchor="middle">Take</text><text class="s" x="1005.0" y="144" text-anchor="middle">gives b.RX</text><text class="n" x="1005.0" y="162" text-anchor="middle">then Release</text>
+<line class="sig" x1="198" y1="143" x2="246" y2="143" marker-end="url(#m)"/>
+<line class="sig" x1="448" y1="143" x2="496" y2="143" marker-end="url(#m)"/>
+<line class="sig" x1="668" y1="143" x2="716" y2="143" marker-end="url(#m)"/>
+<line class="sig" x1="888" y1="143" x2="936" y2="143" marker-end="url(#m)"/>
+<text class="h" x="28" y="250">One word in b.RX (a uint32)</text>
+<rect class="bx" x="28" y="262" width="720" height="44" rx="4"/>
+<rect class="un" x="748" y="262" width="240" height="44" rx="4"/>
+<text class="s" x="40" y="289">bit 31 = bit 1 of the sample (MSB) ... top 24 bits: a two&#8217;s-complement sample</text>
+<text class="s" x="868" y="289" text-anchor="middle">low 8 bits: ignored</text>
+<text class="n" x="28" y="326">b.RX holds left word, right word, left word, ... so 64 frames are 128 words.</text>
+<line class="sig" x1="388" y1="308" x2="388" y2="352" marker-end="url(#m)"/>
+<rect class="app" x="248" y="356" width="280" height="60" rx="8"/><text class="h" x="388.0" y="380" text-anchor="middle">int32(word) &gt;&gt; 8</text>
+<text class="s" x="548" y="392">a signed sample, sign-extended from 24 bits (this is what i2s.Unpack does)</text>
+</svg>
