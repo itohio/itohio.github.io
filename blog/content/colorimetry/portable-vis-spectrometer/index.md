@@ -42,7 +42,7 @@ Inspired by projects like [PySpectrometer2](https://github.com/leswright1977/PyS
 
 Of course, professional compact units exist from Ocean Optics, Thor Labs, and others—complete with proper SMA fiber optic terminations, assorted wavelength ranges, proper calibration, and optical breadboard compatibility. But even the lowest-priced UV-VIS-NIR units start around a couple thousand Euros, which puts them out of reach for hobbyists and small labs.
 
-I'm giving away all the print designs and source code. The Go software version is being developed in the [github.com/itohio/EasyRobot](https://github.com/itohio/EasyRobot) repository. However, you'll have to find your own compact prism. I got mine on AliExpress - they advertise it for gem quality inspection.
+I'm giving away all the print designs and source code. The Go software version is being developed in [EasyRobot](https://github.com/itohio/EasyRobot), a Go robotics and embedded library: devices, DSP and estimation that build for desktop and, where they avoid the heap and cgo, TinyGo, and install with `go get github.com/itohio/EasyRobot@latest`. However, you'll have to find your own compact prism. I got mine on AliExpress - they advertise it for gem quality inspection.
 
 ## Prism vs. Diffraction Grating: Choosing the Right Optic
 
@@ -310,7 +310,7 @@ The software works for basic measurements, but I've been procrastinating on sett
 - Fyne provides a nice cross-platform UI
 - Single binary deployment (once I solve the build issues)
 - Good OpenCV bindings via GoCV
-- I've already invested in porting most of my CV and ML libraries to Go in my EasyRobot mega-library, so I just want to continue on the Go path :)
+- I've already invested in porting most of my CV and ML libraries to Go in my [EasyRobot](https://github.com/itohio/EasyRobot) mega-library, so I just want to continue on the Go path :)
 
 ## Spectrometer Calibration and Wavelength Performance
 

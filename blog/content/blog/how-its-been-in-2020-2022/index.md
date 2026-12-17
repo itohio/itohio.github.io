@@ -55,9 +55,9 @@ actually measure rain fall by using this:
 
 ![ESPWeather2 Testbed](espweather2.jpg)
 
-# EasyRobot
+# [EasyRobot](https://github.com/itohio/EasyRobot)
 The purpose of this project is to be able to quickly spin up an autonomous modular robot, that could have its brains literally scattered around the world.
-In other words, it implements a decentralized robotics framework that uses NATS for communication between modules.
+In other words, it implements a decentralized robotics framework that uses NATS for communication between modules. (2020–2022 design; the current library is EasyRobot, a Go robotics and embedded library: devices, DSP and estimation that install with `go get github.com/itohio/EasyRobot@latest`.)
 
 The testbed for this platform is:
 ![This](tank-front.jpg)

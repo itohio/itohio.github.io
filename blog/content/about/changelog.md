@@ -27,7 +27,7 @@ showShare: false
 - Rebuilt the server
 - Transitioned to containerized infrastructure
 - Moved code to https://github.com/itohio repo
-- Started working on EasyRobot framework
+- Started working on [EasyRobot](https://github.com/itohio/EasyRobot) framework
 - Started working on Collective project
 - Started working on Phingo project
 

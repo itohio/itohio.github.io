@@ -26,7 +26,7 @@ showShare: false
 - Visiškai perdariau ITOHI serverį
 - Perėjau prie konteinerizuotos infrastruktūros
 - Atskyriau ITOHI projektus nuo asmeninių ir perkėliau į https://github.com/itohio
-- Pradėjau dirbti ties EasyRobot
+- Pradėjau dirbti ties [EasyRobot](https://github.com/itohio/EasyRobot)
 - Pradėjau dirbti ties Collective
 - Pradėjau dirbti ties Phingo
 
