@@ -21,7 +21,7 @@ series:
  - tinygui
 ---
 
-**TinyGo is Go for tiny spaces. tinygui is UI for tiny spaces.** This post is about what it takes to put a screen on a small chip with [tinygui](https://github.com/itohio/tinygui), my UI library: a hello screen, a fire effect and a real app, and for each one what it costs. The code is tinygui at its tag [v0.2.0](https://github.com/itohio/tinygui/tree/v0.2.0), commit 344168b.
+**TinyGo is Go for tiny spaces. tinygui is UI for tiny spaces.** This post is about what it takes to put a screen on a small chip with [tinygui](https://github.com/itohio/tinygui), my UI library: a hello screen, a fire effect and a real app, and for each one what it costs. The code is tinygui at its tag [v0.3.0](https://github.com/itohio/tinygui/tree/v0.3.0), commit 3ba705d.
 
 <div>
 <a href="stack.svg"><img src="stack.svg" width="1100" height="560" loading="lazy" title="Diagram: the tinygui stack, display to main. Tap for full size." alt="Diagram of the tinygui stack from the bottom: the display, fb framebuffers, draw helpers, the ui root package, widget and layout and container, and the application's own main and screen function; beside it, the path of one button press from the board button to press, the button callback and the next draw of the value label"></a>
@@ -29,7 +29,7 @@ series:
 
 ## The smallest screen: hellobutton
 
-The smallest screen with a control is in `examples/hellobutton`: a title, a button that counts its presses, and the count. This is the whole file ([main.go at v0.2.0](https://github.com/itohio/tinygui/blob/v0.2.0/examples/hellobutton/main.go)):
+The smallest screen with a control is in `examples/hellobutton`: a title, a button that counts its presses, and the count. This is the whole file ([main.go at v0.3.0](https://github.com/itohio/tinygui/blob/v0.3.0/examples/hellobutton/main.go)):
 
 ```go
 // Command hellobutton is the smallest tinygui screen with a control: a title,
@@ -71,7 +71,7 @@ The screen is built once, in `screen`, and nothing is allocated after that. Draw
 
 ```sh
 go run \
-  github.com/itohio/tinygui/examples/hellobutton@v0.2.0 \
+  github.com/itohio/tinygui/examples/hellobutton@v0.3.0 \
   -out hello.png
 ```
 
@@ -81,7 +81,7 @@ go run \
 git clone \
 https://github.com/itohio/tinygui
 cd tinygui
-git checkout v0.2.0
+git checkout v0.3.0
 tinygo build \
   -target=m5stick-c \
   -tags=m5stickc \
@@ -89,25 +89,25 @@ tinygo build \
   ./examples/hellobutton
 ```
 
-TinyGo reported `code 86640, data 3028, bss 4712`, which is 89,668 bytes of flash and 7,740 bytes of RAM. In the full size report, tinygui's own packages are about 5.2 KB of the 89.7 KB: `ui` 2,348 bytes, `widget` 1,727, `container` 980, `layout` 98 and the example's board helper 80. I did not itemise the rest. I have built this for the M5StickC and I have not flashed it, so the claim here is that it builds.
+TinyGo reported `code 86540, data 3028, bss 4712`, which is 89,568 bytes of flash and 7,740 bytes of RAM. I have built this for the M5StickC and I have not flashed it, so the claim here is that it builds.
 
 ## Fire on a grid of dots
 
-The second example is the classic Doom fire, in `examples/fire`: 89 lines of code that draw a 64 × 48 grid of round dots, like an LED matrix, with tinygui's `CellGrid` widget, 5 pixels to a dot, so the picture is 320 × 240. The palette has 37 colours. The heat spreads up from a burning bottom row, and each cell takes the heat of the cell below it, drifted sideways by one at most and cooled by 0 to 2 ([fire/main.go, lines 46-65](https://github.com/itohio/tinygui/blob/v0.2.0/examples/fire/main.go#L46-L65)):
+The second example is the classic Doom fire, in `examples/fire`: 95 lines of code that draw a 64 × 48 grid of round dots, like an LED matrix, with tinygui's `CellGrid` widget, 5 pixels to a dot, so the picture is 320 × 240. The palette has 37 colours. The heat spreads up from a burning bottom row, and each cell takes the heat of the cell below it, drifted sideways by one at most and cooled by 0 to 2 ([fire/main.go, lines 47-66](https://github.com/itohio/tinygui/blob/v0.3.0/examples/fire/main.go#L47-L66)):
 
 ```go
 // step spreads heat up from the burning bottom row: each cell takes the
 // heat of the cell below, drifted sideways and cooled by 0-2 at random
 // (on average 1 per row: flames about 36 of the 48 rows tall).
-func step(cells []uint8) {
+func step(rng *rand.Rand, cells []uint8) {
 	for x := range w {
 		cells[(h-1)*w+x] = hot
 	}
 	for y := 1; y < h; y++ {
 		for x := range w {
 			v := cells[y*w+x]
-			nx := min(max(x+rand.IntN(3)-1, 0), w-1)
-			if cool := uint8(rand.IntN(3)); v > cool {
+			nx := min(max(x+rng.IntN(3)-1, 0), w-1)
+			if cool := uint8(rng.IntN(3)); v > cool {
 				v -= cool
 			} else {
 				v = 0
@@ -124,19 +124,19 @@ It needs no board either:
 
 ```sh
 go run \
-  github.com/itohio/tinygui/examples/fire@v0.2.0 \
+  github.com/itohio/tinygui/examples/fire@v0.3.0 \
   -out fire.gif
 ```
 
-That writes 60 frames, 320 × 240, in about 3 seconds, the build included. The random numbers are not seeded, so every run draws a different fire; the GIF above is the one in the README. The same grid widget drives the badge demos in [tinytufty2040](https://github.com/itohio/tinytufty2040).
+That writes 60 frames, 320 × 240, in a few seconds, the build and the downloads included. With the default seed every run draws the same fire, and it is the GIF above, the one in the README, byte for byte; `-seed N` draws another. The same grid widget drives the badge demos in [tinytufty2040](https://github.com/itohio/tinytufty2040).
 
 ## A real app: the waterer
 
-The third demo is a real app: my waterer, [tinywater](https://github.com/itohio/tinywater), ported to tinygui, at [commit 756a3e1](https://github.com/itohio/tinywater/tree/756a3e14293abd14d28f055a977d5c22bb35c581). It does not require v0.2.0 yet, only a pushed tinygui commit, with no `replace` directive in `go.mod`.
+The third demo is a real app: my waterer, [tinywater](https://github.com/itohio/tinywater), ported to tinygui, at [commit 756a3e1](https://github.com/itohio/tinywater/tree/756a3e14293abd14d28f055a977d5c22bb35c581). It does not require v0.3.0, only an earlier pushed tinygui commit, with no `replace` directive in `go.mod`.
 
 ![One of the six screens of the waterer app, drawn by its own screen code: four horizontal bars, each with tick marks for low and high levels, and under them a status line of three numbers in brackets, 0.520, 0.700 and 0.650](waterer-screen.png "One of the waterer's six screens, drawn on a computer by the app's own code.")
 
-The honest result is in lines. I count the non-blank, non-comment lines of its two UI files, `internal/app/ui.go` and `internal/app/buttons.go`. They went from 179 after the first pass of the port to 156 after the second and 142 after the third, which is 37 lines fewer, 21 percent. There is a wider count that I must not mix with that one. Before the port the UI was 188 lines across `ui.go`, part of `waterer.go`, `main.go` and some constants, and after the first pass it was about 190: the port made the UI no shorter, and two more small tinygui pieces, a row of fit labels and `ui.Shift`, were needed to get to 142.
+The honest result is in lines. I count the non-blank, non-comment lines of its two UI files, `internal/app/ui.go` and `internal/app/buttons.go`. They went from 179 after the first pass of the port to 156 after the second and 142 after the third, which is 37 lines fewer, 21 percent. There is also a wider count, which measures something else. Before the port the UI was 188 lines across `ui.go`, part of `waterer.go`, `main.go` and some constants, and after the first pass it was about 190: the port made the UI no shorter, and two more small tinygui pieces, a row of fit labels and `ui.Shift`, were needed to get to 142.
 
 <div>
 <a href="lines.svg"><img src="lines.svg" width="1100" height="420" loading="lazy" title="Diagram: the waterer's UI code, in lines. Tap for full size." alt="Diagram of two groups of bars: the wider count of the waterer's UI code, 188 lines before the port and about 190 after the first pass, and the count of two files, 179 lines after the first pass, 156 after the second and 142 after the third, with the flash change as a note underneath"></a>
@@ -148,7 +148,7 @@ What did not change is what you see. After the first pass the six screens are by
 
 ## What the abstractions cost
 
-tinygui keeps a harness, `internal/overhead`, that pairs each abstraction with a hand-written version that draws the same bytes with the same allocations, none, and measures the difference. At v0.2.0 there are 17 pairs, and a release check fails when one of them costs more than 32 bytes over its recorded baseline, allocates, or disappears. It passed: `ohcheck: ok, 17 pairs within 32 B of the baseline main, no allocations`.
+tinygui keeps a harness, `internal/overhead`, that pairs each abstraction with a hand-written version that draws the same bytes with the same allocations, none, and measures the difference. At v0.3.0 there are 17 pairs, and a release check fails when one of them costs more than 32 bytes over its recorded baseline, allocates, or disappears. It passed: `ohcheck: ok, 17 pairs within 32 B of the baseline main, no allocations`.
 
 These are the flash costs of 12 of the 17 pairs on an RP2040, the abstraction's program minus the hand-written one, with the empty program's 16,712 bytes taken off both:
 
@@ -157,13 +157,13 @@ Each row is one pair: the abstraction's program against the hand-written one.
 | Pair | Flash |
 |---|---|
 | `fill` | +64 B |
-| `label` | −16 B |
+| `label` | −144 B |
 | `hold` | +80 B |
 | `knob` | +336 B |
 | `bar` | +480 B |
-| `button` | +848 B |
+| `button` | +880 B |
 | `theme` | +976 B |
-| `row` | +1,840 B |
+| `row` | +1,776 B |
 | `shift` | +2,272 B |
 | `fit` | +2,384 B |
 | `page` | +2,400 B |
