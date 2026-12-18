@@ -193,7 +193,7 @@ TinyGo's I2S there is interrupt-driven, with no polled mode. Its ping-pong is a 
 
 ## What TinyGo gives you on the RP2040
 
-TinyGo 0.43.0 has no public DMA API for the RP2040. Its only user is SPI write, which starts a transfer and then busy-waits on the channel's BUSY bit, with a TODO from its author to add an API that starts the transfer without waiting. It has no PIO driver and no I2S driver for the RP2040.
+TinyGo 0.43.0 has no public DMA API for the RP2040. Its only user is SPI write, which starts a transfer and then busy-waits on the channel's BUSY bit, with a note from its author to add an API that starts the transfer without waiting. It has no PIO driver and no I2S driver for the RP2040.
 
 ## Build it yourself
 
