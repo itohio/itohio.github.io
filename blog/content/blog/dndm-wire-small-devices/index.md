@@ -69,9 +69,9 @@ The header is a protobuf message, [header.proto:24-31](https://github.com/itohio
 
 The example payload is the arm's `ManipulatorState` ([manipulator.proto:87-91](https://github.com/itohio/EasyRobot/blob/a44a3ac6/proto/types/control/manipulator.proto#L87-L91) in EasyRobot at a44a3ac6): `joint_angles` = 1 and `joint_velocities` = 2, both repeated floats, and `timestamp` = 3, an int64.
 
-<div><a href="frame.svg"><img src="frame.svg" width="1100" height="450" loading="lazy" title="Diagram: one DNDM frame, byte by byte. Tap for full size." alt="Diagram of an example DNDM frame of 119 bytes, drawn from the codec layout. A 4-byte magic number, a 4-byte body length of 111 and a 4-byte header length of 69 come first. The 69-byte header holds a 6-byte timestamp, a 2-byte type, a 2-byte route tag and length, and 59 bytes of route text. A 4-byte message length of 34 and the 34-byte message follow, two float fields and a timestamp."></a></div>
+<div><a href="frame.svg"><img src="frame.svg" width="1100" height="450" loading="lazy" title="Diagram: one DNDM frame, byte by byte. Tap for full size." alt="Diagram of an example DNDM frame of 119 bytes, drawn from the bytes of the test that pins it, with the header timestamp fixed. A 4-byte magic number, a 4-byte body length of 111 and a 4-byte header length of 69 come first. The 69-byte header holds a 6-byte timestamp, a 2-byte type, a 2-byte route tag and length, and 59 bytes of route text. A 4-byte message length of 34 and the 34-byte message follow, two float fields and a timestamp."></a></div>
 
-*Diagram: the 119-byte example frame. Drawn from the layout above, not a capture. The first bar is to scale and the two zoomed rows are not. Tap for full size.*
+*Diagram: the 119-byte example frame, with its header timestamp fixed at 1234567890. Drawn from the bytes of the golden test, not a capture; a frame the arm sends is 123 bytes. The first bar is to scale and the two zoomed rows are not. Tap for full size.*
 
 | Bytes | Field | Value |
 |---|---|---|
@@ -85,7 +85,24 @@ The example payload is the arm's `ManipulatorState` ([manipulator.proto:87-91](h
 | 81..84 | message length | `0x22` = 34 |
 | 85..118 | `ManipulatorState` | 34 B |
 
-The body length, 111, is 4 + 69 + 4 + 34. I assembled this frame by hand, the way `codec.EncodeMessage` lays it out, so it is not codec output. To check it, I fed its bytes to `codec.ReadMessage` at 455b147: it read back a 111-byte body, a header of 69 bytes with timestamp 1234567890, type `MESSAGE` and the route below, and a message length of 34. I did that in a throwaway program that is not in the repository, so there is no command for it in the repo. The host test's own frame is 120 bytes, because its timestamp varint is one byte longer.
+The body length, 111, is 4 + 69 + 4 + 34. A test in EasyRobot pins this frame: `TestManipulatorStateGoldenFrame` ([drivers/manipulator/link/golden_test.go:68](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L68)). Its bytes are in `goldenSections` ([lines 32-44](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L32-L44)), one hex row per field. The test encodes a `ManipulatorState` with `codec.AppendMessageTo`, the encoder the arm's send path ends in, from dndm 455b147 (EasyRobot's `go.mod` requires it), with a fixed header: timestamp 1234567890, type `MESSAGE` and the route `easyrobot.manipulator.planar`. It compares the result with those rows.
+
+The example fixes the header timestamp. The arm stamps each frame it sends with the time in nanoseconds, which is a 9-byte varint where the example's 1234567890 takes 5. So a real frame is 123 bytes, with header length 73 and body length 115, and it differs on every send. Every other byte is the same. A second test, `TestTheArmSendsTheGoldenFrame` ([line 107](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L107)), sends the same state through the arm's `link.Open` and checks that the real frame is 123 bytes ([lines 133-135](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L133-L135)), that its header timestamp field is 10 bytes ([lines 136-138](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L136-L138)), and that it equals the golden frame once the header timestamp is masked ([lines 151-153](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L151-L153)). The arm does not send exactly these 119 bytes, then: it sends this frame with a different timestamp.
+
+To run both tests from a clean clone:
+
+```sh
+git clone \
+  https://github.com/itohio/EasyRobot
+cd EasyRobot
+git checkout \
+  176a2dace31a09641c6a79b3c0051448f8c7e73e
+go test -count=1 -v \
+  -run GoldenFrame \
+  ./drivers/manipulator/link
+```
+
+Both print `--- PASS`.
 
 The route is `MessageName@path`, written by `routeString` ([route.go:71-73](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/route.go#L71-L73)): `types.control.ManipulatorState@easyrobot.manipulator.planar`. That is an example route; the arm firmware uses `easyrobot.manipulator.raw`. The route text is 59 of the 119 bytes, and a hashed route, `prefix#hash`, is the shorter id. The hasher is handed in since [05a8152](https://github.com/itohio/dndm/commit/05a81521f8f5c2cf9e1c9602c6d7716d6b1b6de2).
 
