@@ -20,7 +20,7 @@ tags:
 
 DNDM stands for Decentralized Named Data Messaging. It is a Go library, a framework for seamless decentralised, distributed and modular architectures, primarily for robotic applications. It is inspired by LibP2P, Named Data Networks, Pub/Sub architectures and ROS. The code is on GitHub: [itohio/dndm](https://github.com/itohio/dndm). This post is its story in four eras, told from the commit log and from my own account of it.
 
-<div><a href="timeline.svg"><img src="timeline.svg" width="1100" height="430" loading="lazy" title="Diagram: DNDM in four eras. Tap for full size." alt="Timeline diagram of the DNDM repository, drawn from the commit log. A Python first iteration is outside the repository. The Go draft ran in April 2024 with 57 commits, then there are no commits until November 2025, then 8 commits, then 45 commits in November 2026, and 11 more in December 2026."></a></div>
+<div><a href="timeline.svg"><img src="timeline.svg" width="1100" height="430" loading="lazy" title="Diagram: DNDM in four eras. Tap for full size." alt="Timeline diagram of the DNDM repository, drawn from the commit log. A Python first iteration is outside the repository. The Go draft ran from April 2024 with 57 commits, then there are no commits until November 2025, then 8 commits, then 45 commits in November 2026, and 11 more in December 2026."></a></div>
 
 *Diagram: the eras on a timeline. Drawn from the commit log, not a capture. Tap for full size.*
 
@@ -32,13 +32,13 @@ The README says the same in its own words, and it has said it from its first dra
 
 ## Era 1: a Python first iteration
 
-The first iteration was in Python. It worked very well, but slowly. That code is not in the repository: the repository's first commit is already Go, so the Python version has no commits here and I link nothing for it.
+The first iteration was in Python. It worked very well, but slowly. That code is not in the repository: the repository's first code commit, [a437b49](https://github.com/itohio/dndm/commit/a437b49134fc649bc3de5fa689731b91d10835ec) on 2024-04-08, is already Go, so the Python version has no commits here and I link nothing for it.
 
-After that I ported it to Go. The port is not in the history either: the repository starts in Go, and the log cannot say when the port happened.
+After that I ported it to Go. The port is not in the history either: the code in the repository is Go from its first code commit, and the log cannot say when the port happened.
 
 ## Era 2: the first Go draft, April 2024
 
-The repository begins on 2024-04-07 with [31aef64](https://github.com/itohio/dndm/commit/31aef64dacf3585f3022f6d501f05728948fba76), an "Initial commit" that holds a README and a licence. The next day, [a437b49](https://github.com/itohio/dndm/commit/a437b49134fc649bc3de5fa689731b91d10835ec) adds the first code: `dndm.go` with 170 lines, `options.go` and `proto/message.proto` with 75 lines. Its README already names the four inspirations, and it describes the scope of that version: efficient delivery within the same process, between processes over sockets, and on a LAN over UDP and TCP.
+The repository begins on 2024-04-07 with [31aef64](https://github.com/itohio/dndm/commit/31aef64dacf3585f3022f6d501f05728948fba76), an "Initial commit" that holds a .gitignore, a licence and a one-line README, and no code. The next day, [a437b49](https://github.com/itohio/dndm/commit/a437b49134fc649bc3de5fa689731b91d10835ec) adds the first code: `dndm.go` with 170 lines, `options.go` and `proto/message.proto` with 75 lines. Its README already names the four inspirations, and it describes the scope of that version: efficient delivery within the same process, between processes over sockets, and on a LAN over UDP and TCP.
 
 Later commits of the draft add:
 
