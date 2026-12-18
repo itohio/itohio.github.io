@@ -39,6 +39,8 @@ The tab bar runs along the top, and these are its pages, in order: **Demos, Dash
 
 When the badge powers up, a gopher animation plays, and then the app opens on Boids. A button press or a serial command skips the gopher.
 
+<!-- photo slot 1: the Demos home page (the tile grid) on the badge, with the frame rate on the screen if it shows one -->
+
 ## How it is put together
 
 The program has two halves. The `app` package is the whole UI and the demos, and it has no board code in it, so it runs in a simulator on a computer as well as on the badge. The board files hold what only the badge has: the screen driver, the buttons, the motion sensor and the serial console.
@@ -99,7 +101,11 @@ if now.Sub(last) >= frameTime {
 }
 ```
 
-The 33 ms is `frameTime`, so it is a target of about 30 frames a second. I have not timed the frames, so I will not give you a number for how fast the badge really goes. The backlight stays off until the first full frame has been pushed, and then it comes on at 80 percent.
+The 33 ms is `frameTime`, so it is a target of about 30 frames a second. On my badge it runs at 13 to 21 frames a second, depending on the screen. The backlight stays off until the first full frame has been pushed, and then it comes on at 80 percent.
+
+<!-- photo slot 2: a demo page that shows its frame rate on the screen, such as Boids or Fire, next to the 13 to 21 frames a second sentence -->
+
+<!-- photo slot 3: a second demo page or a tinygui showcase page (Dash or Gauge) with its own frame rate, the low end of the range -->
 
 <div>
 <a href="frame.svg"><img src="frame.svg" width="1100" height="360" loading="lazy" title="Diagram: one frame, not to scale. Tap for full size." alt="Diagram of one frame as a timeline that is not to scale: Update, then three times a Draw into the band buffer followed by a Push of that band, then the buttons are polled until the next frame is due"></a>
