@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="t1 d1">
+<title id="t1">Diagram: who owns what when DMA is a device of its own</title>
+<desc id="d1">Drawn from the code, not a capture. The program claims DMA channels and PIO state machines from their devices and hands them to the I2S port. The I2S port reaches the channels only through the DMA device's methods. A script checks that no file outside the DMA device names a DMA register.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .w { fill: none; stroke: #1f4fcf; stroke-width: 2; }
+  .l { fill: none; stroke: #c2650a; stroke-width: 2; }
+  .d { fill: none; stroke: #1a8a4a; stroke-width: 2; }
+  .g { stroke: #c9ced3; stroke-width: 1; }
+  .bx { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 1.4; }
+  .un { fill: url(#hat); stroke: #9aa3ab; stroke-width: 1.2; }
+  .mk { stroke: #b81f5c; stroke-width: 2; }
+  .mt { fill: #b81f5c; font-size: 13px; font-weight: 700; }
+  .bgbox { fill: #ffffff; stroke: #d5dade; stroke-width: 1; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .gui { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .app { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.6; }
+  .sig { stroke: #1a8a4a; stroke-width: 2.4; fill: none; }
+  .chA { fill: #bcd0f7; stroke: #1f4fcf; stroke-width: 1.4; }
+  .chB { fill: #d6efe0; stroke: #1a8a4a; stroke-width: 1.4; }
+  .gry { fill: #f4f4f4; stroke: #9aa3ab; stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .cpu { fill: #ffe9cf; stroke: #c2650a; stroke-width: 1.4; }
+</style>
+<defs>
+  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b7bec6" stroke-width="2"/></pattern>
+  <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker>
+</defs>
+<rect class="bgbox" x="8" y="8" width="1084" height="454" rx="12"/>
+<text class="t" x="28" y="42">Diagram: DMA as its own device, handed to the device that needs it</text>
+<text class="n" x="28" y="62">Drawn from the code, not a capture. RP2040 only: the ESP32-S3 port has no DMA device of its own.</text>
+<rect class="app" x="28" y="100" width="210" height="100" rx="8"/><text class="h" x="133.0" y="124" text-anchor="middle">Your program</text><text class="s" x="133.0" y="144" text-anchor="middle">main.go</text><text class="n" x="133.0" y="162" text-anchor="middle">claims, then hands in</text>
+<rect class="hw" x="330" y="90" width="230" height="60" rx="8"/><text class="h" x="445.0" y="114" text-anchor="middle">dma.Chip</text><text class="s" x="445.0" y="134" text-anchor="middle">12 channels, one allocator</text>
+<rect class="hw" x="330" y="170" width="230" height="60" rx="8"/><text class="h" x="445.0" y="194" text-anchor="middle">pio.PIO0</text><text class="s" x="445.0" y="214" text-anchor="middle">state machines and slots</text>
+<line class="sig" x1="238" y1="125" x2="328" y2="120" marker-end="url(#m)"/><line class="sig" x1="238" y1="175" x2="328" y2="200" marker-end="url(#m)"/>
+<text class="n" x="248" y="112">claim</text>
+<rect class="gui" x="660" y="120" width="230" height="100" rx="8"/><text class="h" x="775.0" y="144" text-anchor="middle">i2s.New(...)</text><text class="s" x="775.0" y="164" text-anchor="middle">gets the TX pair 0,1, the RX</text><text class="n" x="775.0" y="182" text-anchor="middle">pair 2,3 and the PIO claim</text>
+<path class="sig" d="M133,200 C 133,276 600,276 658,196" marker-end="url(#m)"/>
+<text class="n" x="360" y="272">hands in</text>
+<rect class="hw" x="950" y="120" width="126" height="100" rx="8"/><text class="h" x="1013.0" y="144" text-anchor="middle">i2s port</text><text class="s" x="1013.0" y="164" text-anchor="middle">owns the</text><text class="n" x="1013.0" y="182" text-anchor="middle">buffers</text>
+<line class="sig" x1="890" y1="170" x2="948" y2="170" marker-end="url(#m)"/>
+<rect class="gui" x="660" y="300" width="230" height="70" rx="8"/><text class="h" x="775.0" y="324" text-anchor="middle">DMA methods</text><text class="s" x="775.0" y="344" text-anchor="middle">Setup, Trigger, SetRead ...</text>
+<line class="sig" x1="775" y1="220" x2="775" y2="298" marker-end="url(#m)"/>
+<text class="n" x="785" y="262">only through these</text>
+<rect class="gry" x="28" y="320" width="540" height="90" rx="8"/><text class="h" x="298.0" y="344" text-anchor="middle">The gate: scripts/check-dma-owner.sh</text><text class="s" x="298.0" y="364" text-anchor="middle">fails when a file outside x/devices/dma names a DMA register,</text><text class="n" x="298.0" y="382" text-anchor="middle">an IRQ_DMA constant or the DMA base address</text>
+<text class="n" x="28" y="440">On a clean copy of 83bb5b27 the gate said: ok, 1609 Go files outside x/devices/dma name no DMA register. The same check exists for PIO.</text>
+</svg>

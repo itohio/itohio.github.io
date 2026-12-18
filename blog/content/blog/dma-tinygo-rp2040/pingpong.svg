@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="t1 d1">
+<title id="t1">Diagram: the ping-pong of channels, and when the CPU re-arms them</title>
+<desc id="d1">Drawn from the code, not a capture. Two channels of a pair are chained: when one finishes, the other starts. The CPU re-arms the finished channel before the other one finishes, which gives it one block time, 1.33 ms at this sample rate. That figure is derived from the code, not measured.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .w { fill: none; stroke: #1f4fcf; stroke-width: 2; }
+  .l { fill: none; stroke: #c2650a; stroke-width: 2; }
+  .d { fill: none; stroke: #1a8a4a; stroke-width: 2; }
+  .g { stroke: #c9ced3; stroke-width: 1; }
+  .bx { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 1.4; }
+  .un { fill: url(#hat); stroke: #9aa3ab; stroke-width: 1.2; }
+  .mk { stroke: #b81f5c; stroke-width: 2; }
+  .mt { fill: #b81f5c; font-size: 13px; font-weight: 700; }
+  .bgbox { fill: #ffffff; stroke: #d5dade; stroke-width: 1; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .gui { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .app { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.6; }
+  .sig { stroke: #1a8a4a; stroke-width: 2.4; fill: none; }
+  .chA { fill: #bcd0f7; stroke: #1f4fcf; stroke-width: 1.4; }
+  .chB { fill: #d6efe0; stroke: #1a8a4a; stroke-width: 1.4; }
+  .gry { fill: #f4f4f4; stroke: #9aa3ab; stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .cpu { fill: #ffe9cf; stroke: #c2650a; stroke-width: 1.4; }
+</style>
+<defs>
+  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b7bec6" stroke-width="2"/></pattern>
+  <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker>
+</defs>
+<rect class="bgbox" x="8" y="8" width="1084" height="454" rx="12"/>
+<text class="t" x="28" y="42">Diagram: the ping-pong and the CPU's deadline</text>
+<text class="n" x="28" y="62">Drawn from the code, not a capture. The 1.33 ms block time is derived, not measured.</text>
+<line class="g" x1="200" y1="90" x2="200" y2="372"/>
+<text class="n" x="295.0" y="84" text-anchor="middle">block 0</text>
+<line class="g" x1="390" y1="90" x2="390" y2="372"/>
+<text class="n" x="485.0" y="84" text-anchor="middle">block 1</text>
+<line class="g" x1="580" y1="90" x2="580" y2="372"/>
+<text class="n" x="675.0" y="84" text-anchor="middle">block 2</text>
+<line class="g" x1="770" y1="90" x2="770" y2="372"/>
+<text class="n" x="865.0" y="84" text-anchor="middle">block 3</text>
+<line class="g" x1="960" y1="90" x2="960" y2="372"/>
+<text class="s" x="188" y="122" text-anchor="end">RX channel 2</text>
+<rect class="chA" x="202" y="100" width="186" height="32" rx="4"/><text class="s" x="295.0" y="121" text-anchor="middle">half 0 moves</text>
+<rect class="chA" x="582" y="100" width="186" height="32" rx="4"/><text class="s" x="675.0" y="121" text-anchor="middle">half 0 moves</text>
+<text class="s" x="188" y="172" text-anchor="end">RX channel 3</text>
+<rect class="chB" x="392" y="150" width="186" height="32" rx="4"/><text class="s" x="485.0" y="171" text-anchor="middle">half 1 moves</text>
+<rect class="chB" x="772" y="150" width="186" height="32" rx="4"/><text class="s" x="865.0" y="171" text-anchor="middle">half 1 moves</text>
+<text class="s" x="188" y="222" text-anchor="end">TX channel 0</text>
+<rect class="chA" x="202" y="200" width="186" height="32" rx="4"/><text class="s" x="295.0" y="221" text-anchor="middle">half 0 moves</text>
+<rect class="chA" x="582" y="200" width="186" height="32" rx="4"/><text class="s" x="675.0" y="221" text-anchor="middle">half 0 moves</text>
+<text class="s" x="188" y="272" text-anchor="end">TX channel 1</text>
+<rect class="chB" x="392" y="250" width="186" height="32" rx="4"/><text class="s" x="485.0" y="271" text-anchor="middle">half 1 moves</text>
+<rect class="chB" x="772" y="250" width="186" height="32" rx="4"/><text class="s" x="865.0" y="271" text-anchor="middle">half 1 moves</text>
+<text class="s" x="188" y="330" text-anchor="end">CPU</text>
+<rect class="cpu" x="392" y="308" width="186" height="32" rx="4"/><text class="s" x="485.0" y="329" text-anchor="middle">re-arm half 0</text>
+<rect class="cpu" x="582" y="308" width="186" height="32" rx="4"/><text class="s" x="675.0" y="329" text-anchor="middle">re-arm half 1</text>
+<rect class="cpu" x="772" y="308" width="186" height="32" rx="4"/><text class="s" x="865.0" y="329" text-anchor="middle">re-arm half 0</text>
+<text class="n" x="28" y="412">When a half finishes, the chain starts the other at once. The CPU must write the finished half back (addresses and counts) before the other half finishes.</text>
+<text class="n" x="28" y="432">If it is late, the chain starts a channel whose count ran down to 0: it moves nothing and the block is lost. The port counts that, and it must read 0 on a healthy port.</text>
+</svg>
