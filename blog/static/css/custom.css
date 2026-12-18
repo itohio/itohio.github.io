@@ -113,3 +113,15 @@
   width: 1em;
   height: 1em;
 }
+
+/* Phones: wrap long code lines and show the code block buttons without hover (a touch screen has none). Desktops keep the theme look. */
+@media screen and (max-width: 769px) {
+  .highlight pre,
+  .highlight code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .highlight_wrap .panel_box {
+    opacity: 1;
+  }
+}
