@@ -124,7 +124,7 @@ for {
 }
 ```
 
-It is a documentation example, not a tested program: `handleConfig`, `handleTarget` and `updateMotion` are placeholders. The arm firmware, `drivers/manipulator` in [EasyRobot](https://github.com/itohio/EasyRobot) at a44a3ac6, does not use `dndm/edge` yet. A probe program of the same shape, kept outside the repository, builds with TinyGo; its sizes are the third series below.
+It is a documentation example, not a tested program: `handleConfig`, `handleTarget` and `updateMotion` are placeholders. The arm firmware, `drivers/manipulator` in [EasyRobot](https://github.com/itohio/EasyRobot), does run on `dndm/edge` at [f6077097](https://github.com/itohio/EasyRobot/commit/f60770979f680fec20df58aa8dd35ee1bb743701), and that one is a real program. `Open` ([drivers/manipulator/link/open.go:24-39](https://github.com/itohio/EasyRobot/blob/f60770979f680fec20df58aa8dd35ee1bb743701/drivers/manipulator/link/open.go#L24-L39)) calls `edge.New`, `edge.Publish` for `ManipulatorState` on the path, and `edge.Subscribe` for the path plus `.config` and the path plus `.target`. `main.go` calls it over `devices.NewBlockingSerial(uart)` ([line 123](https://github.com/itohio/EasyRobot/blob/f60770979f680fec20df58aa8dd35ee1bb743701/drivers/manipulator/main.go#L123)) and sends the state at [line 163](https://github.com/itohio/EasyRobot/blob/f60770979f680fec20df58aa8dd35ee1bb743701/drivers/manipulator/main.go#L163), ignoring `edge.ErrNoInterest`. There is no Router in it: `tinygo list -target=xiao-rp2040 -deps ./drivers/manipulator` lists, of dndm, only `errors`, the root package, `types/core`, `network`, `types/p2p`, `endpoint/remote`, `codec`, `network/stream` and `edge`, and no `x/bus`. Its build size is the first of the size tables below.
 
 What the package exports, in short ([edge/edge.go](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/edge/edge.go), 191 lines):
 
@@ -148,11 +148,29 @@ So only `Out.Send` allocates nothing; receiving costs 4 allocations, and the edg
 
 ## How big it is
 
-There are three size series below, and each is a different program on a different target. Do not compare rows across series. The sizes are what TinyGo 0.43.0 (Go 1.27.2) prints with `-size`: flash, and static RAM (data and bss), with no heap or stacks.
+There are four size tables below, and each is a different program or target. Do not compare rows across tables. The sizes are what TinyGo 0.43.0 (Go 1.27.2) prints with `-size`: flash, and static RAM (data and bss), with no heap or stacks. The first table is the arm as pushed, and you can rebuild it. The other three are history: scratch builds of pushed dndm commits.
 
-### The arm on an RP2040, one dndm step at a time
+### The arm as pushed, from a clean clone
 
-The program is EasyRobot's `drivers/manipulator`, built for `waveshare-rp2040-zero` with `-size full`. That board is a stand-in for the XIAO RP2040, not the arm's own target. Only dndm changes between rows.
+The arm firmware at EasyRobot f6077097, which requires dndm 455b147 in its `go.mod`, built for `xiao-rp2040`:
+
+```sh
+git clone \
+  https://github.com/itohio/EasyRobot
+cd EasyRobot
+git checkout \
+  f60770979f680fec20df58aa8dd35ee1bb743701
+GOWORK=off tinygo build \
+  -target=xiao-rp2040 \
+  -size short -o arm.uf2 \
+  ./drivers/manipulator
+```
+
+With TinyGo 0.43.0 (Go 1.27.2, LLVM 22.1.4) on darwin/arm64 the build prints `code 451044 data 8728 bss 25028 | flash 459772 ram 33756`, and the `.uf2` has the MD5 `f9be50f17bfc315b67cac687cd76c1a7`. There is no `go.work` in the clone, and a second build gave the same sizes and the same MD5. This is an image size: the arm has not run on a board, and there is no SAMD21 build of it. The rows below are not comparable with this one, because they are other EasyRobot trees and other dndm commits.
+
+### History: the arm stand-in on an RP2040, one dndm step at a time
+
+The program is EasyRobot's `drivers/manipulator`, built for `waveshare-rp2040-zero` with `-size full`, through a scratch `go.work` in a copy of EasyRobot. That board is a stand-in for the XIAO RP2040, not the arm's own target. Only dndm changes between rows. These are builds over pushed dndm commits, not builds of a pushed EasyRobot tree.
 
 <div><a href="sizes.svg"><img src="sizes.svg" width="1100" height="400" loading="lazy" title="Diagram: the arm image on an RP2040 after each dndm change. Tap for full size." alt="Bar chart drawn from TinyGo size output. Flash falls from 894.6 KB to 790.3, 536.7 and 486.5 KB over four dndm commits, and static RAM falls from 115.3 KB to 58.8, 35.9 and 35.9 KB. One program, one target; only dndm changes."></a></div>
 
@@ -182,7 +200,7 @@ The arithmetic is mine, on the rows above. Why was the start so big? An analysis
 
 The weight came in one commit, [c5f0ffa](https://github.com/itohio/dndm/commit/c5f0ffaee1ee4a6efad0e2f0127902b6884a36b1) on 2024-04-22, "add: more tests.", which put the mocks into the main package: +154 KB of flash and +57 KB of RAM, by the same analysis. And dndm did not compile for a 32-bit chip until [5e2532a](https://github.com/itohio/dndm/commit/5e2532a9dfbf3c3f306d1dd4cd6cbc45c39648ae) on 2026-11-09: `codec/codec.go:96` overflowed `int` with `MagicNumber`.
 
-### The real arm firmware, per-message steps
+### History: the real arm firmware, per-message steps
 
 For these, the program is the real arm firmware for `xiao-rp2040`, `-size full ./drivers/manipulator`, from EasyRobot a44a3ac6 through a scratch `go.work`. Each step makes the per-message path cheaper on the host and the image a little bigger:
 
@@ -194,7 +212,7 @@ For these, the program is the real arm firmware for `xiao-rp2040`, `-size full .
 
 The host numbers behind them come from the commit subjects. H2: `handleMsg` allocated 7 per received message and must allocate none when the channel has room (test [a41e788](https://github.com/itohio/dndm/commit/a41e788cdfb28008a736e15dda3de640909cd7a4), fix [159f8eb](https://github.com/itohio/dndm/commit/159f8eb031ae1f2408ca54e88c8a9a139f94599a)). H4: `EncodeMessage` allocated 1 per frame, the header, and must allocate none (test [a51783c](https://github.com/itohio/dndm/commit/a51783ccf23c1771288639d6dd8f58d556dc7234), fix [9d4af27](https://github.com/itohio/dndm/commit/9d4af2732fb44c0483cbf7e872045b16eae7a1d1)). H7: `FanOutIntent.Send` with one intent allocated 4 and ran it on a new goroutine, and must do neither (test [c1e5d52](https://github.com/itohio/dndm/commit/c1e5d52888ecdf39474128956fa737e962f8022a), fix [3eeb931](https://github.com/itohio/dndm/commit/3eeb9311ad30955a989c47a7813f34f681c1b717)). The image grew 428 B of flash and 20 B of RAM from the H2 row to the H7 row. The arm firmware was not measured for resync, TTL, the init guard or the narrower `x/bus`.
 
-### The edge, with no Router
+### History: the edge, with no Router
 
 These are probe programs: one link, a state route out, and a config and a target route in. There are no servos and no motion code. The target is `xiao-rp2040` or `waveshare-rp2040-zero`, `-size short`.
 
@@ -205,7 +223,7 @@ These are probe programs: one link, a state route out, and a config and a target
 
 Three readings. On the same dndm and target, the edge package costs +196 B of flash and +4 B of RAM over the hand assembly. `edgep4` grew by 6,580 B of flash and 108 B of RAM from 05a8152 to 3e72789, which covers resync, TTL renewal, the init guard, the narrow `x/bus`, H2, H4, H7 and the two close fixes; I did not split it per change. And `edgep4` is the same size, 426,900 and 32,760, on both RP2040 targets.
 
-These builds are not something you can rerun from EasyRobot yet. EasyRobot's `main`, at d0824c40, still requires dndm `d4f96ce`, which is before TTL, the per-message steps and the edge.
+These probes are scratch programs kept outside the repositories, and so are the builds of the two history tables above: none of them has a command here. The pushed arm above is the build you can rerun.
 
 ## The SAMD21 attempt
 
@@ -289,8 +307,8 @@ go test -count=1 \
   ./network/stream
 ```
 
-The first run fails and the second passes. There is no command for the size tables: the arm builds need a scratch copy of EasyRobot that points at these dndm commits, and EasyRobot's own `main` does not yet pin them.
+The first run fails and the second passes. The arm's size is the build in "How big it is", from a clean clone of EasyRobot. The history tables have no command.
 
 ## What is next
 
-Not built yet: `Poll()` for boards with 32 KiB of RAM, the arm firmware using `dndm/edge`, and the open hashed-route bug. The code is in [itohio/dndm](https://github.com/itohio/dndm) and the arm is in [EasyRobot](https://github.com/itohio/EasyRobot).
+Not built yet: `Poll()` for boards with 32 KiB of RAM, and the open hashed-route bug. The arm runs on `dndm/edge` in the source, and it has not run on a board. The code is in [itohio/dndm](https://github.com/itohio/dndm) and the arm is in [EasyRobot](https://github.com/itohio/EasyRobot).
