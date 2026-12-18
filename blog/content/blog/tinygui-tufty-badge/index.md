@@ -180,8 +180,8 @@ The firmware has a test, `TestFramesKeepTheirPixels`, that draws 29 frames, thre
 I built it from a fresh clone at the commit above:
 
 ```sh
-git clone \
-https://github.com/itohio/tinytufty2040
+ORG=https://github.com/itohio
+git clone $ORG/tinytufty2040
 cd tinytufty2040
 git checkout \
 770ea040b1168894fb457492548f9337a51e9f32
