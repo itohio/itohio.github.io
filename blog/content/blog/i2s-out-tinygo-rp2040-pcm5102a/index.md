@@ -192,9 +192,9 @@ What I have not measured: the output voltage, noise, THD, the BCK frequency (the
 
 ## And on the ESP32-S3
 
-The ESP32-S3 port in EasyRobot, `esp32i2s`, implements the same `i2s.Port` interface over TinyGo's I2S. It is full duplex like the RP2040 port, and the CPU copies every word into TinyGo's ring, where the RP2040 hands out the DMA's own buffers. An underrun on the S3 plays silence, with no error and no counter. A 24-bit sample goes in the top of a 32-bit slot, and one standard serves both directions.
+The ESP32-S3 port in EasyRobot, `esp32i2s`, implements the same `i2s.Port` interface over TinyGo's I2S. It is full duplex like the RP2040 port, and the CPU copies every word into TinyGo's ring, where the RP2040 hands out the DMA's own buffers. An underrun on the S3 plays silence, with no error and no counter. A 24-bit sample goes in the top of a 32-bit slot, and TinyGo's I2S takes one standard for both directions.
 
-The example, `drivers/esp-i2spass`, builds, but as written it does not configure: it declares the ADC left-justified and the DAC I2S, and the port refuses mixed formats. On the host the test prints `esp32i2s: receive format left-justified and transmit format I2S: TinyGo's I2S has one standard for both`. Its README says it has not run on a board yet. So I do not show an ESP32-S3 example here.
+The example, `drivers/esp-i2spass`, builds, and its configuration is fixed in [d0824c40](https://github.com/itohio/EasyRobot/commit/d0824c40467bcdd37712b6a7c8767a50ab4ed964), together with the commit before it, [1a136e7](https://github.com/itohio/EasyRobot/commit/1a136e746841b88b54bb886d84cf66b1598b3e8c), which lets the receive and transmit formats differ. It has not run on a board yet. So I do not show an ESP32-S3 example here.
 
 ## Build it yourself
 
