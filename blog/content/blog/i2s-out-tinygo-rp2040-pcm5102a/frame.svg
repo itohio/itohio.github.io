@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="t1 d1">
+<title id="t1">Diagram: one frame of I2S sent by the RP2040 to the PCM5102A</title>
+<desc id="d1">Drawn from the code and the datasheet, not a capture. Bit clock BCK, word clock LRCK and the data DIN as the PIO program makes them: LRCK is low for the left word and high for the right, DIN and LRCK change together on the falling edge of BCK, and each word's first bit comes one BCK after the LRCK edge. Each word is 24 data bits followed by 8 zero bits. The point where the DAC samples is inferred, not measured.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .w { fill: none; stroke: #1f4fcf; stroke-width: 2; }
+  .l { fill: none; stroke: #c2650a; stroke-width: 2; }
+  .d { fill: none; stroke: #1a8a4a; stroke-width: 2; }
+  .g { stroke: #c9ced3; stroke-width: 1; }
+  .bx { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 1.4; }
+  .un { fill: url(#hat); stroke: #9aa3ab; stroke-width: 1.2; }
+  .mk { stroke: #b81f5c; stroke-width: 2; }
+  .mt { fill: #b81f5c; font-size: 13px; font-weight: 700; }
+  .bgbox { fill: #ffffff; stroke: #d5dade; stroke-width: 1; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .gui { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .app { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.6; }
+  .sig { stroke: #1a8a4a; stroke-width: 2.4; fill: none; }
+</style>
+<defs>
+  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b7bec6" stroke-width="2"/></pattern>
+  <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker>
+</defs>
+<rect class="bgbox" x="8" y="8" width="1084" height="454" rx="12"/>
+<text class="t" x="28" y="42">Diagram: one frame sent to the PCM5102A</text>
+<text class="n" x="28" y="62">Drawn from the code and the datasheet, not a capture. 64 bit clocks make a frame; DIN and LRCK change together on the falling edge of BCK.</text>
+<line class="g" x1="163.6" y1="92" x2="163.6" y2="390"/>
+<text class="n" x="163.6" y="86" text-anchor="middle">BCK period 0: left word starts</text>
+<line class="g" x1="600.0" y1="92" x2="600.0" y2="390"/>
+<text class="n" x="600.0" y="86" text-anchor="middle">32: right word starts</text>
+<line class="g" x1="1036.4" y1="92" x2="1036.4" y2="390"/>
+<text class="n" x="1036.4" y="86" text-anchor="middle">64: next left word</text>
+<text class="h" x="28" y="136">BCK</text><text class="n" x="28" y="152">3.075 MHz</text>
+<path class="w" d="M150.0,116 L150.0,146 L156.8,146 L156.8,116 L163.6,116 L163.6,146 L170.5,146 L170.5,116 L177.3,116 L177.3,146 L184.1,146 L184.1,116 L190.9,116 L190.9,146 L197.7,146 L197.7,116 L204.5,116 L204.5,146 L211.4,146 L211.4,116 L218.2,116 L218.2,146 L225.0,146 L225.0,116 L231.8,116 L231.8,146 L238.6,146 L238.6,116 L245.5,116 L245.5,146 L252.3,146 L252.3,116 L259.1,116 L259.1,146 L265.9,146 L265.9,116 L272.7,116 L272.7,146 L279.5,146 L279.5,116 L286.4,116 L286.4,146 L293.2,146 L293.2,116 L300.0,116 L300.0,146 L306.8,146 L306.8,116 L313.6,116 L313.6,146 L320.5,146 L320.5,116 L327.3,116 L327.3,146 L334.1,146 L334.1,116 L340.9,116 L340.9,146 L347.7,146 L347.7,116 L354.5,116 L354.5,146 L361.4,146 L361.4,116 L368.2,116 L368.2,146 L375.0,146 L375.0,116 L381.8,116 L381.8,146 L388.6,146 L388.6,116 L395.5,116 L395.5,146 L402.3,146 L402.3,116 L409.1,116 L409.1,146 L415.9,146 L415.9,116 L422.7,116 L422.7,146 L429.5,146 L429.5,116 L436.4,116 L436.4,146 L443.2,146 L443.2,116 L450.0,116 L450.0,146 L456.8,146 L456.8,116 L463.6,116 L463.6,146 L470.5,146 L470.5,116 L477.3,116 L477.3,146 L484.1,146 L484.1,116 L490.9,116 L490.9,146 L497.7,146 L497.7,116 L504.5,116 L504.5,146 L511.4,146 L511.4,116 L518.2,116 L518.2,146 L525.0,146 L525.0,116 L531.8,116 L531.8,146 L538.6,146 L538.6,116 L545.5,116 L545.5,146 L552.3,146 L552.3,116 L559.1,116 L559.1,146 L565.9,146 L565.9,116 L572.7,116 L572.7,146 L579.5,146 L579.5,116 L586.4,116 L586.4,146 L593.2,146 L593.2,116 L600.0,116 L600.0,146 L606.8,146 L606.8,116 L613.6,116 L613.6,146 L620.5,146 L620.5,116 L627.3,116 L627.3,146 L634.1,146 L634.1,116 L640.9,116 L640.9,146 L647.7,146 L647.7,116 L654.5,116 L654.5,146 L661.4,146 L661.4,116 L668.2,116 L668.2,146 L675.0,146 L675.0,116 L681.8,116 L681.8,146 L688.6,146 L688.6,116 L695.5,116 L695.5,146 L702.3,146 L702.3,116 L709.1,116 L709.1,146 L715.9,146 L715.9,116 L722.7,116 L722.7,146 L729.5,146 L729.5,116 L736.4,116 L736.4,146 L743.2,146 L743.2,116 L750.0,116 L750.0,146 L756.8,146 L756.8,116 L763.6,116 L763.6,146 L770.5,146 L770.5,116 L777.3,116 L777.3,146 L784.1,146 L784.1,116 L790.9,116 L790.9,146 L797.7,146 L797.7,116 L804.5,116 L804.5,146 L811.4,146 L811.4,116 L818.2,116 L818.2,146 L825.0,146 L825.0,116 L831.8,116 L831.8,146 L838.6,146 L838.6,116 L845.5,116 L845.5,146 L852.3,146 L852.3,116 L859.1,116 L859.1,146 L865.9,146 L865.9,116 L872.7,116 L872.7,146 L879.5,146 L879.5,116 L886.4,116 L886.4,146 L893.2,146 L893.2,116 L900.0,116 L900.0,146 L906.8,146 L906.8,116 L913.6,116 L913.6,146 L920.5,146 L920.5,116 L927.3,116 L927.3,146 L934.1,146 L934.1,116 L940.9,116 L940.9,146 L947.7,146 L947.7,116 L954.5,116 L954.5,146 L961.4,146 L961.4,116 L968.2,116 L968.2,146 L975.0,146 L975.0,116 L981.8,116 L981.8,146 L988.6,146 L988.6,116 L995.5,116 L995.5,146 L1002.3,146 L1002.3,116 L1009.1,116 L1009.1,146 L1015.9,146 L1015.9,116 L1022.7,116 L1022.7,146 L1029.5,146 L1029.5,116 L1036.4,116"/>
+<text class="h" x="28" y="212">LRCK</text><text class="n" x="28" y="228">48,046.875 Hz</text>
+<path class="l" d="M150.0,222 L586.4,222 L586.4,192 L1022.7,192 L1022.7,222 L1036.4,222"/>
+<text class="s" x="368.2" y="244" text-anchor="middle">low = left word</text>
+<text class="s" x="804.5" y="184" text-anchor="middle">high = right word</text>
+<text class="h" x="28" y="300">DIN</text><text class="n" x="28" y="316">I2S (FMT low)</text>
+<rect class="bx" x="163.6" y="282" width="327.3" height="34" rx="3"/>
+<rect class="un" x="490.9" y="282" width="109.1" height="34" rx="3"/>
+<text class="s" x="169.6" y="304">bit 1 (MSB)</text><text class="s" x="484.9" y="304" text-anchor="end">bit 24</text>
+<text class="n" x="545.5" y="334" text-anchor="middle">8 zero bits</text>
+<rect class="bx" x="600.0" y="282" width="327.3" height="34" rx="3"/>
+<rect class="un" x="927.3" y="282" width="109.1" height="34" rx="3"/>
+<text class="s" x="606.0" y="304">bit 1 (MSB)</text><text class="s" x="921.3" y="304" text-anchor="end">bit 24</text>
+<text class="n" x="981.8" y="334" text-anchor="middle">8 zero bits</text>
+<text class="n" x="327.3" y="334" text-anchor="middle">left: 24 data bits, MSB first</text>
+<text class="n" x="763.6" y="334" text-anchor="middle">right: 24 data bits, MSB first</text>
+<line class="mk" x1="163.6" y1="270" x2="163.6" y2="320"/>
+<text class="mt" x="169.6" y="268">first bit: one BCK after LRCK falls</text>
+<text class="n" x="28" y="372">DIN and LRCK change together on each falling edge of BCK. The datasheet gives no setup and hold table for BCK, LRCK and DIN, so where the DAC samples is inferred (the rising edge).</text>
+<text class="n" x="28" y="392">The first block after Start is silence on the wire. The chip needs no MCLK: SCK is tied low and its PLL locks to BCK.</text>
+</svg>

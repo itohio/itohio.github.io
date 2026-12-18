@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="440" viewBox="0 0 1100 440" role="img" aria-labelledby="t1 d1">
+<title id="t1">Diagram: from a block of samples to the PCM5102A pins</title>
+<desc id="d1">Drawn from the code, not a capture. A block of 128 words in RAM is moved by DMA into the PIO transmit FIFO, the PIO state machine shifts the words out on GP12 and makes BCK on GP10 and LRCK on GP11, and the PCM5102A turns them into the analog output. One sample, 4204263, becomes the slot word 0x4026E700.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .w { fill: none; stroke: #1f4fcf; stroke-width: 2; }
+  .l { fill: none; stroke: #c2650a; stroke-width: 2; }
+  .d { fill: none; stroke: #1a8a4a; stroke-width: 2; }
+  .g { stroke: #c9ced3; stroke-width: 1; }
+  .bx { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 1.4; }
+  .un { fill: url(#hat); stroke: #9aa3ab; stroke-width: 1.2; }
+  .mk { stroke: #b81f5c; stroke-width: 2; }
+  .mt { fill: #b81f5c; font-size: 13px; font-weight: 700; }
+  .bgbox { fill: #ffffff; stroke: #d5dade; stroke-width: 1; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .gui { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .app { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.6; }
+  .sig { stroke: #1a8a4a; stroke-width: 2.4; fill: none; }
+</style>
+<defs>
+  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b7bec6" stroke-width="2"/></pattern>
+  <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker>
+</defs>
+<rect class="bgbox" x="8" y="8" width="1084" height="424" rx="12"/>
+<text class="t" x="28" y="42">Diagram: from a block of samples to the pins</text>
+<text class="n" x="28" y="62">Drawn from the code, not a capture. Blue is the RP2040 side, green the data, orange the program.</text>
+<rect class="app" x="28" y="96" width="170" height="86" rx="8"/><text class="h" x="113.0" y="120" text-anchor="middle">Your program</text><text class="s" x="113.0" y="140" text-anchor="middle">Take, fill b.TX, Release</text><text class="n" x="113.0" y="158" text-anchor="middle">128 words = 64 frames</text>
+<rect class="hw" x="244" y="96" width="170" height="86" rx="8"/><text class="h" x="329.0" y="120" text-anchor="middle">Block in RAM</text><text class="s" x="329.0" y="140" text-anchor="middle">tx [2][128]uint32</text><text class="n" x="329.0" y="158" text-anchor="middle">the DMA reads it as is</text>
+<rect class="gui" x="460" y="96" width="170" height="86" rx="8"/><text class="h" x="545.0" y="120" text-anchor="middle">DMA channels 0 and 1</text><text class="s" x="545.0" y="140" text-anchor="middle">ping-pong, chained</text><text class="n" x="545.0" y="158" text-anchor="middle">paced by the TX FIFO</text>
+<rect class="gui" x="676" y="96" width="170" height="86" rx="8"/><text class="h" x="761.0" y="120" text-anchor="middle">PIO0 TX FIFO</text><text class="s" x="761.0" y="140" text-anchor="middle">4 words deep</text><text class="n" x="761.0" y="158" text-anchor="middle">autopull at 32 bits</text>
+<rect class="gui" x="892" y="96" width="180" height="86" rx="8"/><text class="h" x="982.0" y="120" text-anchor="middle">PIO0, state machine 0</text><text class="s" x="982.0" y="140" text-anchor="middle">out pins, 1 (MSB first)</text><text class="n" x="982.0" y="158" text-anchor="middle">side-set: BCK, LRCK</text>
+<line class="sig" x1="198" y1="139" x2="242" y2="139" marker-end="url(#m)"/>
+<line class="sig" x1="414" y1="139" x2="458" y2="139" marker-end="url(#m)"/>
+<line class="sig" x1="630" y1="139" x2="674" y2="139" marker-end="url(#m)"/>
+<line class="sig" x1="846" y1="139" x2="890" y2="139" marker-end="url(#m)"/>
+<rect class="hw" x="892" y="250" width="180" height="100" rx="8"/><text class="h" x="982.0" y="274" text-anchor="middle">PCM5102A</text><text class="s" x="982.0" y="294" text-anchor="middle">SCK low: PLL from BCK</text><text class="n" x="982.0" y="312" text-anchor="middle">pins GP10, GP11, GP12</text>
+<line class="sig" x1="982" y1="182" x2="982" y2="248" marker-end="url(#m)"/>
+<text class="h" x="28" y="250">One sample on its way</text>
+<rect class="bx" x="28" y="264" width="560" height="44" rx="4"/><rect class="un" x="588" y="264" width="150" height="44" rx="4"/>
+<text class="s" x="40" y="291">sample 4204263 = 0x4026E7 (24 bits, sign bit 0)</text>
+<text class="s" x="663" y="291" text-anchor="middle">low byte 00</text>
+<text class="n" x="28" y="334">The slot word is the sample shifted left by 8: 0x4026E700. That is the tone table's peak, -6 dBFS.</text>
+<text class="n" x="28" y="366">The first block after Start is silence on the wire; the example takes it and releases it without writing.</text>
+<text class="n" x="28" y="398">The same state machine also reads the receive pin, so an output-only program still runs the receive path.</text>
+</svg>
