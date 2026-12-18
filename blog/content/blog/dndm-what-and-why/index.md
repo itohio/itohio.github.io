@@ -18,7 +18,7 @@ tags:
  - Named Data Networking
 ---
 
-DNDM stands for Decentralized Named Data Messaging. It is a Go library, a framework for seamless decentralised, distributed and modular architectures, primarily for robotic applications. It is inspired by LibP2P, Named Data Networks, Pub/Sub architectures and ROS. The code is on GitHub: [itohio/dndm](https://github.com/itohio/dndm). This post is its story in four eras, told from the commit log and from my own account of it.
+DNDM stands for Decentralized Named Data Messaging. It is a Go library, a framework for seamless decentralised, distributed and modular architectures, primarily for robotic applications. It is inspired by LibP2P, Named Data Networks, Pub/Sub architectures and ROS. The code is on GitHub: [itohio/dndm](https://github.com/itohio/dndm). This post tells its story in four eras.
 
 <div><a href="timeline.svg"><img src="timeline.svg" width="1100" height="430" loading="lazy" title="Diagram: DNDM in four eras. Tap for full size." alt="Timeline diagram of the DNDM repository, drawn from the commit log. A Python first iteration is outside the repository. The Go draft ran from April 2024 with 57 commits, then there are no commits until November 2025, then 8 commits, then 45 commits in November 2026, and 11 more in December 2026."></a></div>
 
@@ -60,7 +60,7 @@ The third era is short: 8 commits between 2025-11-02 and 2025-11-15. It starts w
 
 ## Era 4: November 2026
 
-The fourth era is the busiest, 45 commits in a week: 37 on 2026-11-09, 6 on 2026-11-10 and 2 on 2026-11-15. It starts with [5e2532a](https://github.com/itohio/dndm/commit/5e2532a9dfbf3c3f306d1dd4cd6cbc45c39648ae), on 2026-11-09, which makes the codec read whole frames with a cap on the body, so that malformed input is reported as a bad frame. No commit in the era has an author date of 2026-11-08.
+The fourth era is the busiest, 45 commits in a week: 37 on 2026-11-09, 6 on 2026-11-10 and 2 on 2026-11-15. It starts with [5e2532a](https://github.com/itohio/dndm/commit/5e2532a9dfbf3c3f306d1dd4cd6cbc45c39648ae), on 2026-11-09, which makes the codec read whole frames with a cap on the body, so that malformed input is reported as a bad frame.
 
 What the log shows in that week:
 
@@ -75,8 +75,8 @@ After the port I redesigned DNDM with named data network ideas in mind. I wanted
 
 ## And since
 
-The last two days of the log, 2026-12-17 and 2026-12-18, hold 11 more commits, from [b4652ed](https://github.com/itohio/dndm/commit/b4652ed72599acc2c99850a9f8c1c7deef8581b8) to [2262b05](https://github.com/itohio/dndm/commit/2262b0536b64d444d48ddd36655aff320c0dc1b4). They are about opt-ins and the wire: the route hasher is handed in, with the SHA-1 and FNV hashers as opt-in adapters ([05a8152](https://github.com/itohio/dndm/commit/05a81521f8f5c2cf9e1c9602c6d7716d6b1b6de2)); logging is an opt-in `dndm.Logger`, a no-op by default ([019b651](https://github.com/itohio/dndm/commit/019b651871d4d87a23ca22a5c5570eb173e3183e)), and a test makes sure library packages do not link `log/slog` ([e95a6d8](https://github.com/itohio/dndm/commit/e95a6d82f332eda44c5f48b220fed911c21438dd)); the codec resynchronises on the preamble after a bad byte instead of closing the stream ([d4f96ce](https://github.com/itohio/dndm/commit/d4f96cea442660487ff4eb4ace62067192e87bcb)); and each registration is renewed at half its time to live, so that idle routes do not expire ([575f8b9](https://github.com/itohio/dndm/commit/575f8b9e0cc457e47e7764ccc9ee51bf3bc5b398)).
+On 2026-12-17 and 2026-12-18, up to [2262b05](https://github.com/itohio/dndm/commit/2262b0536b64d444d48ddd36655aff320c0dc1b4), there are 11 more commits, from [b4652ed](https://github.com/itohio/dndm/commit/b4652ed72599acc2c99850a9f8c1c7deef8581b8) on. They are about opt-ins and the wire: the route hasher is handed in, with the SHA-1 and FNV hashers as opt-in adapters ([05a8152](https://github.com/itohio/dndm/commit/05a81521f8f5c2cf9e1c9602c6d7716d6b1b6de2)); logging is an opt-in `dndm.Logger`, a no-op by default ([019b651](https://github.com/itohio/dndm/commit/019b651871d4d87a23ca22a5c5570eb173e3183e)), and a test makes sure library packages do not link `log/slog` ([e95a6d8](https://github.com/itohio/dndm/commit/e95a6d82f332eda44c5f48b220fed911c21438dd)); the codec resynchronises on the preamble after a bad byte instead of closing the stream ([d4f96ce](https://github.com/itohio/dndm/commit/d4f96cea442660487ff4eb4ace62067192e87bcb)); and each registration is renewed at half its time to live, so that idle routes do not expire ([575f8b9](https://github.com/itohio/dndm/commit/575f8b9e0cc457e47e7764ccc9ee51bf3bc5b398)).
 
 ## Where it stands
 
-At [2262b05](https://github.com/itohio/dndm/commit/2262b0536b64d444d48ddd36655aff320c0dc1b4), on 2026-12-18, the repository has 121 commits: 57 in 2024, 8 in 2025 and 56 in 2026. I have not run or built any of it for this post, so I say nothing about what works. The wire format, and how small devices speak it, are for a separate post.
+At [2262b05](https://github.com/itohio/dndm/commit/2262b0536b64d444d48ddd36655aff320c0dc1b4), on 2026-12-18, the repository has 121 commits: 57 in 2024, 8 in 2025 and 56 in 2026. This post is about where DNDM came from, not about what works today. The wire format, and how small devices speak it, are for a separate post.
