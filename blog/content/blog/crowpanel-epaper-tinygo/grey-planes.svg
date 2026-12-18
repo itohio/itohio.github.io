@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="t1 d1">
 <title id="t1">Diagram: how two bit planes become four grey levels</title>
-<desc id="d1">Drawn from the code, not a capture. Two planes are sent, each pixel's pair of bits picks a table, and one refresh plays the tables. The result on the glass is not known.</desc>
+<desc id="d1">Drawn from the code, not a capture. Two planes are sent, each pixel's pair of bits picks a table, and one refresh plays the tables. The demo of 26 November ran this path and showed four grey levels on the glass.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 20px; font-weight: 700; }
@@ -20,7 +20,7 @@
 <defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker></defs>
 <rect class="bgbox" x="8" y="8" width="1084" height="454" rx="12"/>
 <text class="t" x="28" y="42">Diagram: two bit planes, four tables, one refresh</text>
-<text class="n" x="28" y="62">Drawn from the code, not a capture. What the glass shows after a four-grey refresh is not known.</text>
+<text class="n" x="28" y="62">Drawn from the code, not a capture. The demo of 26 November ran this path and showed four grey levels on the glass.</text>
 <rect class="app" x="28" y="100" width="210" height="86" rx="8"/><text class="h" x="133.0" y="124" text-anchor="middle">Grey image</text><text class="s" x="133.0" y="144" text-anchor="middle">two bits a pixel</text><text class="n" x="133.0" y="162" text-anchor="middle">white, light, dark, black</text>
 <rect class="gui" x="300" y="90" width="200" height="50" rx="8"/><text class="h" x="400.0" y="114" text-anchor="middle">old plane</text><text class="s" x="400.0" y="134" text-anchor="middle">command 0x10</text>
 <rect class="gui" x="300" y="160" width="200" height="50" rx="8"/><text class="h" x="400.0" y="184" text-anchor="middle">new plane</text><text class="s" x="400.0" y="204" text-anchor="middle">command 0x13</text>
@@ -46,5 +46,5 @@
 <text class="s" x="640" y="330">Five tables: 0x20 (VCOM) to 0x24.</text>
 <text class="s" x="640" y="352">All five play the same N frames.</text>
 <text class="s" x="640" y="374">The default drive: N = 24, D1 = 1, D2 = 3, D3 = 24.</text>
-<text class="n" x="28" y="446">The grey box is what the code sets up. How the four levels look on this panel, and how long the refresh takes, is not known: the board runs ended with a 15 s BUSY timeout.</text>
+<text class="n" x="28" y="446">The grey box is what the code sets up. The demo logged a four-grey refresh of 634 ms on 26 November.</text>
 </svg>

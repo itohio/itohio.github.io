@@ -24,9 +24,9 @@ The CrowPanel 4.2 inch e-paper is 400 by 300 pixels, **black and white**, on an 
 
 The code is in [EasyRobot](https://github.com/itohio/EasyRobot) at commit [83bb5b2](https://github.com/itohio/EasyRobot/tree/83bb5b27f17eaa4dcec161525473b37a3385a903): the device is `x/devices/epd/uc8179` and the firmware is `drivers/panel`. The controller is a UC8179.
 
-**What I have and have not seen.** Black and white full, partial and window refreshes ran on the board, once each, on 2026-11-24. The four grey levels have not appeared on the glass: both board runs ended with a 15 s BUSY timeout, so that part of the post is about what the code does, not about what the panel shows.
+**What I have and have not seen.** Black and white full, partial and window refreshes ran on the board, once each, on 2026-11-24. On 26 November I saw the four-grey demo on the panel, and it renders four grey levels. That was the demo built from `c36bee4c`; its fix, `9fb5356f`, was flashed twice that evening, at 18:22 and 18:55. Those two commits are on a local branch, not pushed; the same source went into main as one squashed commit, [18a923a](https://github.com/itohio/EasyRobot/tree/18a923ae). The demo ran the panel firmware's copy of the four-grey path. The `uc8179` code this post quotes is that path moved into the device package, with the same drive values, so the lines I quote below are the moved copy and not the code I saw flashed. The early four-grey runs on the board that ended with a 15 s BUSY timeout used a wrong table header byte; that is fixed. The fast modes have not been run on the glass.
 
-<div><a href="grey-planes.svg"><img src="grey-planes.svg" width="1100" height="470" loading="lazy" title="Diagram: two bit planes, four tables, one refresh. Tap for full size." alt="Diagram of a four-grey refresh, drawn from the code. A grey image with two bits a pixel is sent as an old plane and a new plane. The controller reads the pair of bits of each pixel, picks one of four tables, and one full refresh plays them. How the levels look on the glass is not known."></a></div>
+<div><a href="grey-planes.svg"><img src="grey-planes.svg" width="1100" height="470" loading="lazy" title="Diagram: two bit planes, four tables, one refresh. Tap for full size." alt="Diagram of a four-grey refresh, drawn from the code. A grey image with two bits a pixel is sent as an old plane and a new plane. The controller reads the pair of bits of each pixel, picks one of four tables, and one full refresh plays them. The demo of 26 November ran this path and showed four grey levels on the glass."></a></div>
 
 *Diagram: a four-grey refresh, from the image to the controller. Drawn from the code, not a capture. Tap for full size.*
 
@@ -184,7 +184,9 @@ The controller reads each table as 6-byte groups: the header byte `0x01`, up to 
 
 A full four-grey refresh is `Boot.FourGrey`, in `partialframe.go` at line 355. It checks the tables, then calls `Boot.TableRefresh`, which powers the panel up, restores it, and runs the vendor's full sequence with the five tables and the two planes. `Device.GreyRefresh()` wraps it as the function the demo takes.
 
-This is the part I have not seen work. On the board, the grey runs ended `err busy low_ms=15000`. The other two records I have of four grey are replays on a computer with no board run. So I cannot tell you how long a four-grey refresh takes on the glass, how the levels look, or whether four greys show at all.
+Four grey levels render on the panel. I saw it in the demo of 26 November, whose picture scene, the Earthrise, shows four levels. The demo at `9fb5356f` logged `grey_ms=634` for the four-grey refresh and `clear_ms=1145` for the white clear before it, on every picture and every ramp refresh: ten log lines, all alike, with no error. A separate ladder firmware, which plays a table of n frames, logged a BUSY low time of 163 + 19.8 n ms, which is 638 ms at n = 24, the default. Both are from one session on 26 November, so treat them as what the board did once.
+
+The runs that ended `err busy low_ms=15000` were early ladder tests. Their table header byte was wrong: the controller read the byte as a group of about 100 frames, 1.26 s per count, so a table of 12 frames outran the 15 s BUSY limit. With the header byte `0x01`, which the code's comment documents, the ladder ran and put grey on the glass.
 
 ## Build it yourself
 
@@ -211,7 +213,7 @@ The build reports 27,447 bytes of flash and 15,576 bytes of RAM. I did not flash
 
 ## What I do not know
 
-- How the four grey levels look on this panel, and how long a four-grey refresh takes.
+- Whether the moved copy of the four-grey code in `uc8179` has run on the glass. I did not flash it for this post; the demo I saw ran the panel firmware's copy.
 - Ghosting at any mode.
 - What frame rate the panel can show. One window update took about half a second of BUSY time, measured once.
 - The window-only update order on the glass.
