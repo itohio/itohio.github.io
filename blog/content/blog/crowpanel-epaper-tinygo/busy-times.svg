@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="430" viewBox="0 0 1100 430" role="img" aria-labelledby="t1 d1">
+<title id="t1">Diagram: how long the panel's BUSY line stays low, by refresh mode</title>
+<desc id="d1">Drawn from the README's board runs of 2026-11-24, one run each, and from a model for the two dashed bars. BUSY low time, not call time.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .bgbox { fill: #ffffff; stroke: #d5dade; stroke-width: 1; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .gui { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .app { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.6; }
+  .gry { fill: #f4f4f4; stroke: #9aa3ab; stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .sig { stroke: #1a8a4a; stroke-width: 2.4; fill: none; }
+  .meas { fill: #bcd0f7; stroke: #1f4fcf; stroke-width: 1.4; }
+  .mod { fill: #ffffff; stroke: #1f4fcf; stroke-width: 1.4; stroke-dasharray: 6 4; }
+  .g { stroke: #c9ced3; stroke-width: 1; }
+</style>
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker></defs>
+<rect class="bgbox" x="8" y="8" width="1084" height="414" rx="12"/>
+<text class="t" x="28" y="42">Diagram: BUSY low time by refresh mode</text>
+<text class="n" x="28" y="62">Solid bars: one board run each (2026-11-24). Dashed bars: a model, not measured on the panel. BUSY low time, not call time.</text>
+<line class="g" x1="290.0" y1="84" x2="290.0" y2="370"/>
+<text class="n" x="290.0" y="82" text-anchor="middle">0 ms</text>
+<line class="g" x1="480.0" y1="84" x2="480.0" y2="370"/>
+<text class="n" x="480.0" y="82" text-anchor="middle">300 ms</text>
+<line class="g" x1="670.0" y1="84" x2="670.0" y2="370"/>
+<text class="n" x="670.0" y="82" text-anchor="middle">600 ms</text>
+<line class="g" x1="860.0" y1="84" x2="860.0" y2="370"/>
+<text class="n" x="860.0" y="82" text-anchor="middle">900 ms</text>
+<line class="g" x1="1050.0" y1="84" x2="1050.0" y2="370"/>
+<text class="n" x="1050.0" y="82" text-anchor="middle">1200 ms</text>
+<text class="s" x="278" y="119" text-anchor="end">full refresh</text>
+<rect class="meas" x="290" y="100" width="729.0" height="26" rx="3"/>
+<text class="s" x="1027.0" y="119">1151 ms</text>
+<text class="s" x="278" y="157" text-anchor="end">partial, count 1</text>
+<rect class="meas" x="290" y="138" width="353.4" height="26" rx="3"/>
+<text class="s" x="651.4" y="157">558 ms</text>
+<text class="s" x="278" y="195" text-anchor="end">window update</text>
+<rect class="meas" x="290" y="176" width="354.0" height="26" rx="3"/>
+<text class="s" x="652.0" y="195">559 ms</text>
+<text class="s" x="278" y="233" text-anchor="end">path step, 9 frames</text>
+<rect class="meas" x="290" y="214" width="140.6" height="26" rx="3"/>
+<text class="s" x="438.6" y="233">222 ms</text>
+<text class="s" x="278" y="271" text-anchor="end">path step, 3 frames</text>
+<rect class="meas" x="290" y="252" width="65.2" height="26" rx="3"/>
+<text class="s" x="363.2" y="271">103 ms</text>
+<text class="s" x="278" y="309" text-anchor="end">fast mode 2 (model)</text>
+<rect class="mod" x="290" y="290" width="52.6" height="26" rx="3"/>
+<text class="s" x="350.6" y="309">83 ms, model</text>
+<text class="s" x="278" y="347" text-anchor="end">fast mode 1 (model)</text>
+<rect class="mod" x="290" y="328" width="39.9" height="26" rx="3"/>
+<text class="s" x="337.9" y="347">63 ms, model</text>
+<text class="n" x="28" y="396">The call takes longer than BUSY: for example 2.31 s for the full refresh and 1.64 s for the partial one. The model bars come from 43 ms plus 19.8 ms a frame.</text>
+</svg>
