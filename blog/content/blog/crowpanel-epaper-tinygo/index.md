@@ -3,7 +3,7 @@ title: "Driving a CrowPanel e-paper from TinyGo"
 date: 2026-12-18T02:45:00+02:00
 draft: false
 slug: crowpanel-epaper-tinygo
-description: "How an ESP32-S3 drives a 400 by 300 black and white CrowPanel e-paper in TinyGo: full and partial refresh, a changed-box update and four grey levels from two planes."
+description: "How an ESP32-S3 drives a black and white 400 by 300 CrowPanel e-paper in TinyGo: full and partial refresh, a changed-box update and four grey levels."
 thumbnail: "thumbnail.png"
 codeMaxLines: 40
 author: admin
