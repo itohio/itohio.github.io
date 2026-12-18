@@ -190,7 +190,9 @@ What I have not measured: the latency of the input, the jitter and the THD+N of 
 
 ## And on the ESP32-S3
 
-`esp32i2s.Port` implements the same `i2s.Port` interface over TinyGo's `machine.I2S0`, so the PCM1802 device and the example differ only in the constructor and the pins: BCK GPIO4, LRCK GPIO5, MCLK GPIO6, the PCM1802's data GPIO7 and the DAC GPIO8. The example is `drivers/esp-i2spass`. Its README says it builds for `esp32s3-generic` and that it has not run on a board yet. TinyGo's I2S on the ESP32-S3 takes 16-bit and 32-bit slots only and rejects 24-bit, `I2SStandardLSB` silently behaves as MSB, and an overrun drops samples without telling you.
+The ESP32-S3 port in EasyRobot, `esp32i2s`, implements the same `i2s.Port` interface over TinyGo's `machine.I2S0`. It has no runnable example for the input side. `drivers/esp-i2spass` builds, with `tinygo build -target=esp32s3-generic`, but as written it does not configure: it declares the PCM1802 left-justified and the PCM5102A in the I2S format, and `esp32i2s.Port.Configure` refuses mixed formats, because TinyGo's I2S has one standard for both directions. On the host the refusal reads `esp32i2s: receive format left-justified and transmit format I2S`. Its README says it has not run on a board yet, and I have no evidence that any ESP32 I2S input ran on a board. So I do not present an ESP32-S3 example here.
+
+Two more things about TinyGo's I2S on the ESP32-S3 that matter for input: it rejects the 24-bit data format and takes only 16-bit and 32-bit slots, `I2SStandardLSB` silently behaves as MSB, and an overrun drops samples without telling you.
 
 ## Build it yourself
 
