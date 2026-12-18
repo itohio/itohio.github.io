@@ -26,7 +26,7 @@ The code is in [EasyRobot](https://github.com/itohio/EasyRobot) at commit [83bb5
 
 **What I have and have not seen.** Black and white full, partial and window refreshes ran on the board, once each, on 2026-11-24. The four grey levels have not appeared on the glass: both board runs ended with a 15 s BUSY timeout, so that part of the post is about what the code does, not about what the panel shows.
 
-<div><a href="grey-planes.svg"><img src="grey-planes.svg" width="1100" height="470" loading="lazy" title="Diagram: two bit planes, four tables, one refresh. Tap for full size." alt="Diagram of a four-grey refresh, drawn from the code. A grey image with two bits a pixel is sent as an old plane and a new plane. The controller reads each pixel's pair of bits, picks one of four tables, and one full refresh plays them. How the levels look on the glass is not known."></a></div>
+<div><a href="grey-planes.svg"><img src="grey-planes.svg" width="1100" height="470" loading="lazy" title="Diagram: two bit planes, four tables, one refresh. Tap for full size." alt="Diagram of a four-grey refresh, drawn from the code. A grey image with two bits a pixel is sent as an old plane and a new plane. The controller reads the pair of bits of each pixel, picks one of four tables, and one full refresh plays them. How the levels look on the glass is not known."></a></div>
 
 *Diagram: a four-grey refresh, from the image to the controller. Drawn from the code, not a capture. Tap for full size.*
 
@@ -114,18 +114,24 @@ The first update after a power-up, after a failure, or after `Update` writes the
 
 ## Fast modes
 
-A mode chooses how many controller frames the drive tables play:
+A mode chooses how many controller frames the drive tables play. This is `x/devices/epd/uc8179/mode.go`, lines 15 to 26, with its own comments:
 
 ```go
 const (
-	ModeDefault Mode = iota // 12-frame clearing drive, 3-frame black drive
-	ModeFast3               // 3 frames each way
-	ModeFast2               // 2 frames each way
-	ModeFast1               // 1 frame each way
+	// ModeDefault: 12-frame clearing, 3-frame black (the e99beb3e step
+	// tables). 297 ms measured; the cleanest trace.
+	ModeDefault Mode = iota
+	// ModeFast3: 3 frames each way. About 102 ms, 9.7 updates a second.
+	ModeFast3
+	// ModeFast2: 2 frames each way. About 83 ms, 12 updates a second.
+	ModeFast2
+	// ModeFast1: 1 frame each way. About 63 ms, 16 updates a second; the
+	// faintest drive, so the most ghosting. Not tried on the glass.
+	ModeFast1
 )
 ```
 
-The code's comments give about 102, 83 and 63 ms for the three fast modes, and say they are not tried on the glass. They come from a model: 43 ms fixed plus 19.8 ms a frame. The comment on the default mode says 297 ms was measured; the run is not among the records I have, so I quote it as the code's comment. Fewer frames give a fainter drive, and the code's comments say that means more ghosting. I have not measured ghosting. A rate of ten or more updates a second is a model, not something I have seen on this panel.
+The comments give about 102, 83 and 63 ms for the three fast modes, and 9.7, 12 and 16 updates a second. Those come from a model, 43 ms fixed plus 19.8 ms a frame, not from the panel, and the comment on the last one says it is not tried on the glass. The comment on the default mode says 297 ms was measured; the run is not among the records I have, so I quote it as the code's comment. Fewer frames give a fainter drive, and the code's comments say that means more ghosting. I have not measured ghosting. A rate of ten or more updates a second is a model, not something I have seen on this panel.
 
 ## Four grey levels
 
