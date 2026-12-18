@@ -37,7 +37,7 @@ The numbers come out of the system clock. I run it at 196.8 MHz (the PLL multipl
 - BCK 3,075,000 Hz;
 - MCLK 12,300,000 Hz.
 
-That is 0.098 % (976.6 ppm) above 48 kHz. Asking for exactly 48 kHz at 200 MHz needs a divider of 8, which gives 48,828.125 Hz and is refused by the port's default limit of 2,000 ppm. I decided that 0.1 % off is fine in return for an integer divider, because a fractional PIO divider stretches some periods from n to n+1 cycles and the jitter is worse for small n. The consequence is that anything you design from 48 kHz, a tone or a filter cutoff, is 0.098 % off, so `SampleRate()` returns the exact value as a float64.
+That is 0.098 % (976.6 ppm) above 48 kHz. At a 200 MHz system clock the nearest integer divider is 8, which gives 48,828.125 Hz, and the port's default limit of 2,000 ppm refuses that. I decided that 0.1 % off is fine in return for an integer divider, because a fractional PIO divider stretches some periods from n to n+1 cycles and the jitter is worse for small n. The consequence is that anything you design from 48 kHz, a tone or a filter cutoff, is 0.098 % off, so `SampleRate()` returns the exact value as a float64.
 
 The chip accepts this. At 256 times the sample rate its master clock may be 4.096 to 24.576 MHz and the rate 16 to 96 kHz. My 12.3 MHz and 48,046.875 Hz are inside, and so is the BCK period: the chip needs at least 150 ns, mine is 325.2 ns.
 
@@ -190,9 +190,9 @@ What I have not measured: the latency of the input, the jitter and the THD+N of 
 
 ## And on the ESP32-S3
 
-The ESP32-S3 port in EasyRobot, `esp32i2s`, implements the same `i2s.Port` interface over TinyGo's `machine.I2S0`. It has no runnable example for the input side. `drivers/esp-i2spass` builds, with `tinygo build -target=esp32s3-generic`, but as written it does not configure: it declares the PCM1802 left-justified and the PCM5102A in the I2S format, and `esp32i2s.Port.Configure` refuses mixed formats, because TinyGo's I2S has one standard for both directions. On the host the refusal reads `esp32i2s: receive format left-justified and transmit format I2S`. Its README says it has not run on a board yet, and I have no evidence that any ESP32 I2S input ran on a board. So I do not present an ESP32-S3 example here.
+The ESP32-S3 port in EasyRobot, `esp32i2s`, implements the same `i2s.Port` interface over TinyGo's `machine.I2S0`. It has no runnable example for the input side. `drivers/esp-i2spass` builds, with `tinygo build -target=esp32s3-generic`, but as written it does not configure: it declares the PCM1802 left-justified and the PCM5102A in the I2S format, and `esp32i2s.Port.Configure` refuses mixed formats, because TinyGo's I2S has one standard for both directions. On the host the refusal reads `esp32i2s: receive format left-justified and transmit format I2S`. Its README says it has not run on a board yet. So I do not present an ESP32-S3 example here.
 
-Two more things about TinyGo's I2S on the ESP32-S3 that matter for input: it rejects the 24-bit data format and takes only 16-bit and 32-bit slots, `I2SStandardLSB` silently behaves as MSB, and an overrun drops samples without telling you.
+Three more things about TinyGo's I2S on the ESP32-S3 that matter for input: it rejects the 24-bit data format and takes only 16-bit and 32-bit slots, `I2SStandardLSB` silently behaves as MSB, and an overrun drops samples without telling you.
 
 ## Build it yourself
 
