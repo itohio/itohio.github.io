@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="400" viewBox="0 0 1100 400" role="img" aria-labelledby="t2 d2">
+<title id="t2">Diagram: the arm image on an RP2040 after each DNDM change</title>
+<desc id="d2">Drawn from TinyGo size output, not a capture. Flash and static RAM of one program, the arm stand-in built for waveshare-rp2040-zero, at four dndm commits. Start adf255a: 894.6 KB flash, 115.3 KB RAM. Mocks moved out, 8febd1a: 790.3 KB and 58.8 KB. Logging opt-in, 019b651: 536.7 KB and 35.9 KB. Route hash opt-in, 05a8152: 486.5 KB and 35.9 KB.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .w { fill: none; stroke: #1f4fcf; stroke-width: 2; }
+  .l { fill: none; stroke: #c2650a; stroke-width: 2; }
+  .d { fill: none; stroke: #1a8a4a; stroke-width: 2; }
+  .g { stroke: #c9ced3; stroke-width: 1; }
+  .bx { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 1.4; }
+  .un { fill: url(#hat); stroke: #9aa3ab; stroke-width: 1.2; }
+  .mk { stroke: #b81f5c; stroke-width: 2; }
+  .mt { fill: #b81f5c; font-size: 13px; font-weight: 700; }
+  .bgbox { fill: #ffffff; stroke: #d5dade; stroke-width: 1; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .gui { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .app { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.6; }
+  .sig { stroke: #1a8a4a; stroke-width: 2.4; fill: none; }
+  .c1 { fill: #fde9d4; stroke: #c2650a; stroke-width: 1.4; }
+  .c2 { fill: #e3ecff; stroke: #1f4fcf; stroke-width: 1.4; }
+  .c3 { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 1.4; }
+  .c4 { fill: #f3e6f0; stroke: #8e3a7d; stroke-width: 1.4; }
+  .c5 { fill: #f2f4f6; stroke: #7b858f; stroke-width: 1.4; }
+  .hx { font-family: Menlo, Consolas, monospace; font-size: 12px; }
+  .ld { stroke: #7b858f; stroke-width: 1; fill: none; }
+  .bar { fill: #bcd0f7; stroke: #1f4fcf; stroke-width: 1.4; }
+  .bar2 { fill: #f7d9b5; stroke: #c2650a; stroke-width: 1.4; }
+</style>
+<defs>
+  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b7bec6" stroke-width="2"/></pattern>
+  <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker>
+</defs>
+<rect class="bgbox" x="8" y="8" width="1084" height="384" rx="12"/>
+<text class="t" x="28" y="38">Diagram: the arm image on an RP2040, one dndm change at a time</text>
+<text class="n" x="28" y="58">TinyGo 0.43.0, -size full. One program, one target: only dndm changes between rows.</text>
+<text class="h" x="290" y="92">Flash, KB (1 KB = 1000 B)</text><text class="h" x="790" y="92">RAM, KB (static)</text>
+<text class="s" x="28" y="124">start</text><text class="n" x="28" y="140">dndm adf255a</text>
+<rect class="bar" x="290" y="108" width="427.4" height="34" rx="3"/><text class="s" x="723.4" y="130">894.6</text>
+<rect class="bar2" x="790" y="108" width="249.8" height="34" rx="3"/><text class="s" x="1045.8" y="130">115.3</text>
+<text class="s" x="28" y="180">mocks out of the root package</text><text class="n" x="28" y="196">dndm 8febd1a</text>
+<rect class="bar" x="290" y="164" width="377.6" height="34" rx="3"/><text class="s" x="673.6" y="186">790.3</text>
+<rect class="bar2" x="790" y="164" width="127.4" height="34" rx="3"/><text class="s" x="923.4" y="186">58.8</text>
+<text class="s" x="28" y="236">logging opt-in</text><text class="n" x="28" y="252">dndm 019b651</text>
+<rect class="bar" x="290" y="220" width="256.4" height="34" rx="3"/><text class="s" x="552.4" y="242">536.7</text>
+<rect class="bar2" x="790" y="220" width="77.8" height="34" rx="3"/><text class="s" x="873.8" y="242">35.9</text>
+<text class="s" x="28" y="292">route hash opt-in</text><text class="n" x="28" y="308">dndm 05a8152</text>
+<rect class="bar" x="290" y="276" width="232.4" height="34" rx="3"/><text class="s" x="528.4" y="298">486.5</text>
+<rect class="bar2" x="790" y="276" width="77.8" height="34" rx="3"/><text class="s" x="873.8" y="298">35.9</text>
+<line class="g" x1="290" y1="98" x2="290" y2="330"/><line class="g" x1="790" y1="98" x2="790" y2="330"/>
+<text class="n" x="28" y="356">The stand-in is waveshare-rp2040-zero, standing in for the XIAO RP2040. RAM is data + bss, not heap or stacks.</text>
+<text class="n" x="28" y="374">The logging step is measured against the 790.2 KB re-measurement of the mocks step. These are build sizes; nothing ran on a board.</text>
+</svg>

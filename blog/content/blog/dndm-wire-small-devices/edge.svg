@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="330" viewBox="0 0 1100 330" role="img" aria-labelledby="t3 d3">
+<title id="t3">Diagram: a small device on the DNDM wire through the edge package</title>
+<desc id="d3">Drawn from the edge package documentation, not a capture. On the left a host: a Router with a remote endpoint, unchanged. In the middle a plain stream, any io.ReadWriter such as a serial line, carrying frames: the device state goes to the host, the target and config come back. On the right the device: an edge Node, which is a remote endpoint over the stream, with an Out for the state and an In for each of the target and config, and no Router, no Container and no typed-bus converters.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .w { fill: none; stroke: #1f4fcf; stroke-width: 2; }
+  .l { fill: none; stroke: #c2650a; stroke-width: 2; }
+  .d { fill: none; stroke: #1a8a4a; stroke-width: 2; }
+  .g { stroke: #c9ced3; stroke-width: 1; }
+  .bx { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 1.4; }
+  .un { fill: url(#hat); stroke: #9aa3ab; stroke-width: 1.2; }
+  .mk { stroke: #b81f5c; stroke-width: 2; }
+  .mt { fill: #b81f5c; font-size: 13px; font-weight: 700; }
+  .bgbox { fill: #ffffff; stroke: #d5dade; stroke-width: 1; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .gui { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .app { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.6; }
+  .sig { stroke: #1a8a4a; stroke-width: 2.4; fill: none; }
+  .c1 { fill: #fde9d4; stroke: #c2650a; stroke-width: 1.4; }
+  .c2 { fill: #e3ecff; stroke: #1f4fcf; stroke-width: 1.4; }
+  .c3 { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 1.4; }
+  .c4 { fill: #f3e6f0; stroke: #8e3a7d; stroke-width: 1.4; }
+  .c5 { fill: #f2f4f6; stroke: #7b858f; stroke-width: 1.4; }
+  .hx { font-family: Menlo, Consolas, monospace; font-size: 12px; }
+  .ld { stroke: #7b858f; stroke-width: 1; fill: none; }
+  .bar { fill: #bcd0f7; stroke: #1f4fcf; stroke-width: 1.4; }
+  .bar2 { fill: #f7d9b5; stroke: #c2650a; stroke-width: 1.4; }
+</style>
+<defs>
+  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b7bec6" stroke-width="2"/></pattern>
+  <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker>
+</defs>
+<rect class="bgbox" x="8" y="8" width="1084" height="314" rx="12"/>
+<text class="t" x="28" y="38">Diagram: a small device on the wire, through edge</text>
+<rect class="c5" x="30" y="70" width="300" height="200" rx="8"/><text class="h" x="46" y="96">Host (a Mac, a Linux box)</text>
+<rect class="c2" x="50" y="120" width="260" height="46" rx="5"/><text class="s" x="62" y="148">Router</text>
+<rect class="c2" x="50" y="190" width="260" height="62" rx="5"/><text class="s" x="62" y="216">remote endpoint on the line</text><text class="n" x="62" y="238">unchanged: sees the device as a remote peer</text>
+<line class="ld" x1="180" y1="166" x2="180" y2="190"/>
+<rect class="c3" x="740" y="70" width="330" height="200" rx="8"/><text class="h" x="756" y="96">Device (a TinyGo board)</text>
+<rect class="c3" x="760" y="108" width="290" height="148" rx="5" style="fill:#f6fbf7"/><text class="s" x="772" y="132">edge.Node: a remote endpoint</text><text class="n" x="772" y="150">over a plain stream, no Router, no Container</text>
+<rect class="c1" x="772" y="164" width="125" height="34" rx="4"/><text class="s" x="782" y="186">Out: state</text>
+<rect class="c4" x="906" y="164" width="130" height="34" rx="4"/><text class="s" x="916" y="186">In: target</text>
+<rect class="c4" x="906" y="208" width="130" height="34" rx="4"/><text class="s" x="916" y="230">In: config</text>
+<text class="n" x="772" y="226">Send, C(), Recv(ctx)</text>
+<rect class="c5" x="410" y="132" width="250" height="76" rx="8"/><text class="h" x="425" y="160">A plain stream</text><text class="n" x="425" y="180">any io.ReadWriter, such as a serial line</text><text class="n" x="425" y="198">DNDM frames, no checksum</text>
+<path class="w" d="M310,160 L410,160" marker-end="url(#m)"/><path class="w" d="M660,160 L740,160" marker-end="url(#m)"/>
+<text class="n" x="342" y="124">target, config</text><text class="n" x="342" y="108">host to device:</text>
+<text class="n" x="436" y="240">device to host: state</text>
+<path class="sig" d="M740,236 L660,236 M410,236 L316,236" marker-end="url(#m)" style="stroke:#c2650a"/>
+<text class="n" x="28" y="304">Not shown: the goroutines the Node starts (the link reader, the registration renewal timer, and per host route a forwarder or a watchdog).</text>
+</svg>

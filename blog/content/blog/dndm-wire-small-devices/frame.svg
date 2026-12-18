@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="450" viewBox="0 0 1100 450" role="img" aria-labelledby="t1 d1">
+<title id="t1">Diagram: one DNDM frame, 119 bytes, byte by byte</title>
+<desc id="d1">Drawn from the codec's layout, not a capture. An example frame of 119 bytes: a 4-byte magic number fa da be da, a 4-byte body length of 111, a 4-byte header length of 69, the 69-byte header, a 4-byte message length of 34 and the 34-byte message. The header holds a timestamp varint of 6 bytes, a type field of 2 bytes, a 2-byte route tag and length, and 59 bytes of route text. The message holds two repeated float fields of 14 bytes each and a 6-byte timestamp.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 20px; font-weight: 700; }
+  .h { font-size: 15px; font-weight: 700; }
+  .s { font-size: 13px; }
+  .n { font-size: 12px; fill: #444; }
+  .w { fill: none; stroke: #1f4fcf; stroke-width: 2; }
+  .l { fill: none; stroke: #c2650a; stroke-width: 2; }
+  .d { fill: none; stroke: #1a8a4a; stroke-width: 2; }
+  .g { stroke: #c9ced3; stroke-width: 1; }
+  .bx { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 1.4; }
+  .un { fill: url(#hat); stroke: #9aa3ab; stroke-width: 1.2; }
+  .mk { stroke: #b81f5c; stroke-width: 2; }
+  .mt { fill: #b81f5c; font-size: 13px; font-weight: 700; }
+  .bgbox { fill: #ffffff; stroke: #d5dade; stroke-width: 1; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 1.6; }
+  .gui { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 1.6; }
+  .app { fill: #fff7ee; stroke: #c2650a; stroke-width: 1.6; }
+  .sig { stroke: #1a8a4a; stroke-width: 2.4; fill: none; }
+  .c1 { fill: #fde9d4; stroke: #c2650a; stroke-width: 1.4; }
+  .c2 { fill: #e3ecff; stroke: #1f4fcf; stroke-width: 1.4; }
+  .c3 { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 1.4; }
+  .c4 { fill: #f3e6f0; stroke: #8e3a7d; stroke-width: 1.4; }
+  .c5 { fill: #f2f4f6; stroke: #7b858f; stroke-width: 1.4; }
+  .hx { font-family: Menlo, Consolas, monospace; font-size: 12px; }
+  .ld { stroke: #7b858f; stroke-width: 1; fill: none; }
+  .bar { fill: #bcd0f7; stroke: #1f4fcf; stroke-width: 1.4; }
+  .bar2 { fill: #f7d9b5; stroke: #c2650a; stroke-width: 1.4; }
+</style>
+<defs>
+  <pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b7bec6" stroke-width="2"/></pattern>
+  <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker>
+</defs>
+<rect class="bgbox" x="8" y="8" width="1084" height="434" rx="12"/>
+<text class="t" x="28" y="38">Diagram: one DNDM frame, 119 bytes, byte by byte</text>
+<rect class="c1" x="30.0" y="96" width="35.0" height="34"/>
+<rect class="c1" x="65.0" y="96" width="35.0" height="34"/>
+<rect class="c2" x="99.9" y="96" width="35.0" height="34"/>
+<rect class="c3" x="134.9" y="96" width="603.0" height="34"/>
+<rect class="c2" x="737.9" y="96" width="35.0" height="34"/>
+<rect class="c4" x="772.9" y="96" width="297.1" height="34"/>
+<line class="ld" x1="47.5" y1="96" x2="47.5" y2="56"/><text class="s" x="52.5" y="56">bytes 0..3: magic fa da be da</text>
+<line class="ld" x1="82.4" y1="96" x2="82.4" y2="72"/><text class="s" x="87.4" y="72">bytes 4..7: body length 0x6f = 111</text>
+<line class="ld" x1="117.4" y1="96" x2="117.4" y2="88"/><text class="s" x="122.4" y="88">bytes 8..11: header length 0x45 = 69</text>
+<line class="ld" x1="755.4" y1="96" x2="755.4" y2="72"/><text class="s" x="755.4" y="66" text-anchor="middle">bytes 81..84: message length 0x22 = 34</text>
+<text class="s" x="436.4" y="118" text-anchor="middle">bytes 12..80: Header, 69 B</text>
+<text class="s" x="921.4" y="118" text-anchor="middle">85..118: message, 34 B</text>
+<path class="ld" d="M134.9,130 L30,200 M737.9,130 L1070,200"/>
+<rect class="c3" x="30" y="200" width="190" height="52"/>
+<text class="hx" x="38" y="221">10 d2 85 d8 cc 04</text><text class="n" x="38" y="240">timestamp, field 2: 6 B (12..17)</text>
+<rect class="c3" x="220" y="200" width="185" height="52"/>
+<text class="hx" x="228" y="221">18 01</text><text class="n" x="228" y="240">type MESSAGE: 2 B (18..19)</text>
+<rect class="c3" x="405" y="200" width="185" height="52"/>
+<text class="hx" x="413" y="221">32 3b</text><text class="n" x="413" y="240">tag, length 59: 2 B (20..21)</text>
+<rect class="c3" x="590" y="200" width="480" height="52"/>
+<text class="hx" x="598" y="221">types.control.ManipulatorState@easyrobot.manipulator.planar</text><text class="n" x="598" y="240">route text: 59 B (22..80), an example route</text>
+<text class="s" x="30" y="320">The message, bytes 85..118, zoomed:</text>
+<rect class="c4" x="30" y="330" width="440" height="52"/>
+<text class="hx" x="38" y="351">0a 0c 00 00 20 41 00 00 a0 41 00 00 f0 41</text><text class="n" x="38" y="370">joint_angles, field 1: 14 B, the floats 10, 20, 30</text>
+<rect class="c4" x="470" y="330" width="440" height="52"/>
+<text class="hx" x="478" y="351">12 0c 00 00 00 00 00 00 00 00 00 00 00 00</text><text class="n" x="478" y="370">joint_velocities, field 2: 14 B, three zero floats</text>
+<rect class="c4" x="910" y="330" width="160" height="52"/>
+<text class="hx" x="918" y="351">18 d2 85 d8 cc 04</text><text class="n" x="918" y="370">timestamp, field 3: 6 B</text>
+<text class="n" x="28" y="424">The first bar is to scale. The two zoomed rows are not. All numbers are big-endian lengths and protobuf varints. The frame has no checksum.</text>
+</svg>
