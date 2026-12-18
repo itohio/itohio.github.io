@@ -188,7 +188,7 @@ These numbers come from logs of runs on my pedal. None of them is at the commit 
 - **The analog loop.** With the DAC cabled to the ADC, a -6 dBFS tone leaves the DAC and arrives at the ADC at -0.26 dBFS, a gain of +5.74 dB. Predicted from the two datasheets' full scales it is +5.9 dB, from memory. That image still reported `swap=1`; on a later image the report showed `swap=0`. This cannot give me the DAC's output voltage, because both full scales are datasheet figures, and it cannot give me its distortion, because THD+N here is an estimator dominated by the ADC and the cabling.
 - **By ear.** The output sounds clean, with no clicks. That is an ear, not an instrument.
 
-What I have not measured: the output voltage, noise, THD, the BCK frequency (the banner's figure is computed from the clock plan), and the latency of the output. No scope, logic analyser or meter capture of the DAC output exists. Reading the code, a block written during one block plays during the next, so I expect the delay from writing a sample to the pin to be roughly 1.3 to 2.7 ms plus the DAC's own latency of about 0.42 ms; that is arithmetic, not a measurement.
+What I have not measured: the output voltage, noise, THD, the BCK frequency (the banner's figure is computed from the clock plan), and the latency of the output. No scope, logic analyser or meter capture of the DAC output exists. Reading the code, a block written during one block plays during the next, so I expect the delay from writing a sample to the pin to be roughly 1.3 to 2.6 ms plus the DAC's own latency of about 0.42 ms; that is arithmetic, not a measurement.
 
 ## And on the ESP32-S3
 
