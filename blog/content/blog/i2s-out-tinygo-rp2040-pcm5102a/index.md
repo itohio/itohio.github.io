@@ -1,6 +1,6 @@
 ---
 title: "I2S out with TinyGo: a PCM5102A on an RP2040"
-date: 2026-12-18T02:50:00+02:00
+date: 2026-12-22T22:15:00+02:00
 draft: false
 slug: i2s-out-tinygo-rp2040-pcm5102a
 description: "Sending audio to a PCM5102A DAC over I2S in TinyGo on an RP2040: one PIO state machine makes the clocks and data, DMA feeds it, and a waveform shows the frame."
