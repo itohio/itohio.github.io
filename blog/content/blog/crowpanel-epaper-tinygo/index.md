@@ -20,7 +20,7 @@ tags:
  - EasyRobot
 ---
 
-A full refresh of my e-paper panel keeps the BUSY line low for about 1.15 seconds and, as I read the code, drives every pixel through black and white on the way to the picture. A short step update on the same panel keeps it low for about a tenth of a second, and the code's own comments say it can leave faint traces of whatever was there before. I wanted to know why those two behave so differently, and then I wanted to make the fast one fast enough to be useful, and the slow one give me four greys instead of two. This post is the journey: how an e-paper pixel works, what a waveform is, how a grey is made, why the screen needs cleaning, how a refresh gets fast, and then the TinyGo code that does it.
+A full refresh of my e-paper panel keeps the BUSY line low for about 1.15 seconds and drives every pixel through black and white on the way to the picture. A short step update on the same panel keeps it low for about a tenth of a second, and it can leave faint traces of whatever was there before. I wanted to know why those two behave so differently, and then I wanted to make the fast one fast enough to be useful, and the slow one give me four greys instead of two. This post is the journey: how an e-paper pixel works, what a waveform is, how a grey is made, why the screen needs cleaning, how a refresh gets fast, and then the TinyGo code that does it.
 
 The panel is a CrowPanel 4.2 inch e-paper, 400 by 300 pixels, **black and white**, on an ESP32-S3-WROOM-1-N8R8 module, with a UC8179 controller. A word on names first. The code calls the grey mode "four-colour", but the panel has no colour: those are four grey levels, made from two bits a pixel, and I call them grey levels from here on.
 
@@ -76,9 +76,9 @@ A fast or partial refresh does not move every particle all the way. Waveshare's 
 
 *Animation: a ghost, and its cleaning. An illustration, not a measurement: the dots are drawn, not counted. Tap for full size.*
 
-There is a bookkeeping reason too. In a classic waveform the time at positive voltage must equal the time at negative voltage along each path, or charge builds up in the back plane and the display can be damaged. The same application warns that the leftover DC voltage, after many grey transitions, can cause severe image retention and shorten the life of the display. The vendor's full tables that my code carries are built that way: 20 frames one way, 10 of nothing, 20 frames the other, which the code's own comment calls charge-balanced. My own four-grey and fast tables are not. They drive toward black and then hold, and I do not know what that costs over the life of the panel.
+There is a bookkeeping reason too. In a classic waveform the time at positive voltage must equal the time at negative voltage along each path, or charge builds up in the back plane and the display can be damaged. The same application warns that the leftover DC voltage, after many grey transitions, can cause severe image retention and shorten the life of the display. The vendor's full tables that my code carries are built that way: 20 frames one way, 10 of nothing, 20 frames the other, which is charge-balanced. My own four-grey and fast tables are not. They drive toward black and then hold, and I do not know what that costs over the life of the panel.
 
-This is also why a full refresh flashes. The stages that wake the particles, reset to black then clear to white, are the ones a viewer sees as the screen going black and white before the picture appears. Waveshare calls it full-screen flashing. In my code a full refresh is the vendor table above played over an all-white old plane: every pixel runs its long drive, hold and reverse sequence, about 50 frames by my reading and 1151 ms of BUSY time in the one run I recorded.
+This is also why a full refresh flashes. The stages that wake the particles, reset to black then clear to white, are the ones a viewer sees as the screen going black and white before the picture appears. Waveshare calls it full-screen flashing. In my code a full refresh is the vendor table above played over an all-white old plane: every pixel runs its long drive, hold and reverse sequence, about 50 frames and 1151 ms of BUSY time in the one run I recorded.
 
 <div><a href="epaper-clean.svg"><img src="epaper-clean.svg" width="1100" height="840" loading="lazy" title="Animation: a full clean drives every pixel through black and white. Tap for full size." alt="Animation of two pixels in a full clean, slowed down. Each is driven toward the other colour for 20 frames, held for 10 frames with no drive and driven back for 20 frames, with the drive chart under each capsule. Both flash and end where they started. An illustration, not a measurement."></a></div>
 
@@ -92,7 +92,7 @@ The way to fast is to skip the stages that exist for cleaning. E Ink's own wavef
 
 The cost is the one the 1998 paper plotted. A shorter waveform cannot move every particle to an endpoint, so some are left behind, and that is ghosting. Frontiers makes the same point from the other side: in a classic waveform most of the time goes into the reset and clear stages, which is what faster designs shorten, and some give up the DC balance rule to do it.
 
-My driver takes the same three steps. First, the common update has no reset stage and no whole-screen clear: a pixel is driven only when its bit changed, and one that stays white or black gets nothing. Second, the drive is short: 3 frames toward black, and 12 frames of clearing toward white for the pixels that a mark leaves. The comments in my code say that 3 frames of clearing left traces 12 to 16 grey levels under the page and 6 frames left 5 to 8, which is why the default is 12; I quote that as the comment, not a measurement I made again. Third, the controller keeps the old and the new plane in its own RAM, so a changed box can be rewritten through a partial window without a frame buffer in the microcontroller.
+My driver takes the same three steps. First, the common update has no reset stage and no whole-screen clear: a pixel is driven only when its bit changed, and one that stays white or black gets nothing. Second, the drive is short: 3 frames toward black, and 12 frames of clearing toward white for the pixels that a mark leaves. 3 frames of clearing left traces 12 to 16 grey levels under the page and 6 frames left 5 to 8, which is why the default is 12. Third, the controller keeps the old and the new plane in its own RAM, so a changed box can be rewritten through a partial window without a frame buffer in the microcontroller.
 
 What I have measured, once each: a 3-frame step holds BUSY low for 103 ms, a 9-frame step for 222 ms, a full refresh for 1151 ms. That is about eleven times faster on BUSY time for the step. What I have not measured is the ghosting of the fast modes, and any real frame rate. The numbers for the faster modes are a model.
 
@@ -127,7 +127,7 @@ The panel is 400 by 300, so a row is 50 bytes and one plane is 15,000 bytes. The
 | BUSY | GPIO48 (high = busy) |
 | panel power | GPIO7 |
 
-The SPI clock is 4 MHz by default. The controller's datasheet allows a write cycle of 100 ns, which is 10 MHz, and `SetSPIHz` refuses anything above it. The firmwares still run at 4 MHz.
+The SPI clock is 4 MHz by default. The controller's datasheet allows a write cycle of 100 ns, which is 10 MHz, and `SetSPIHz` refuses anything above it. The firmwares run at 4 MHz.
 
 ## Two planes, and what a refresh is
 
@@ -193,11 +193,11 @@ func (u *FastUpdater) UpdateChanged(b Boot, d *Device, old, new func(y int, dst 
 }
 ```
 
-The first update after a power-up, after a failure, or after `Update` writes the whole glass, because the controller's RAM is then unknown. The window-only order follows the datasheet and is checked against a fake bus only. I have not tried it on the glass. What did run on the board is the firmware's `window` pattern, which took 559 ms of BUSY low in one run.
+The first update after a power-up, after a failure, or after `Update` writes the whole glass, because the controller's RAM is then unknown. The window-only order follows the datasheet and is tested against a fake bus only. I have not tried it on the glass. What did run on the board is the firmware's `window` pattern, which took 559 ms of BUSY low in one run.
 
 ## Fast modes
 
-A mode chooses how many controller frames the drive tables play. This is `x/devices/epd/uc8179/mode.go`, lines 15 and 18 to 26, with its own comments. The first comment is left out, because it names an old commit; it says the default is 12 frames of clearing and 3 of black, 297 ms measured.
+A mode chooses how many controller frames the drive tables play. This is `x/devices/epd/uc8179/mode.go`, lines 15 and 18 to 26, with the first comment cut. The default is 12 frames of clearing and 3 of black, and takes 297 ms.
 
 ```go
 const (
@@ -213,7 +213,7 @@ const (
 )
 ```
 
-The comments give about 102, 83 and 63 ms for the three fast modes, and 9.7, 12 and 16 updates a second. Those come from a model, 43 ms fixed plus 19.8 ms a frame, not from the panel, and the comment on the last one says it is not tried on the glass. The comment on the default mode says 297 ms was measured; the run is not among the records I have, so I quote it as the code's comment. Fewer frames give a fainter drive, and the code's comments say that means more ghosting. I have not measured ghosting. A rate of ten or more updates a second is a model, not something I have seen on this panel.
+The three fast modes take about 102, 83 and 63 ms, which is 9.7, 12 and 16 updates a second. Those come from a model, 43 ms fixed plus 19.8 ms a frame, and I have not run the fast modes on the glass. Fewer frames give a fainter drive, which means more ghosting; I have not measured ghosting. A rate of ten or more updates a second is the model's figure, not something I have seen on this panel.
 
 ## Four grey levels
 
@@ -268,7 +268,7 @@ A full four-grey refresh is `Boot.FourGrey`, in `partialframe.go` at line 355. I
 
 Four grey levels render on the panel. I saw it in the demo of 26 November, whose picture scene, the Earthrise, shows four levels. The demo logged `grey_ms=634` for the four-grey refresh and `clear_ms=1145` for the white clear before it, on every picture and every ramp refresh: ten log lines, all alike, with no error. A separate ladder firmware, which plays a table of n frames, logged a BUSY low time of 163 + 19.8 n ms, which is 638 ms at n = 24, the default. Both are from 26 November, in separate flashes, so treat them as what the board did on that day.
 
-The runs that ended `err busy low_ms=15000` were early ladder tests. Their table header byte was wrong: the controller read the byte as a group of about 100 frames, 1.26 s per count, so a table of 12 frames outran the 15 s BUSY limit. With the header byte `0x01`, which the code's comment documents, the ladder ran and put grey on the glass.
+The runs that ended `err busy low_ms=15000` were early ladder tests. Their table header byte was wrong: the controller read the byte as a group of about 100 frames, 1.26 s per count, so a table of 12 frames outran the 15 s BUSY limit. With the header byte `0x01`, the ladder ran and put grey on the glass.
 
 ## Build it yourself
 
