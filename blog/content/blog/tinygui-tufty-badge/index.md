@@ -47,7 +47,7 @@ The tab bar runs along the top, and these are its pages, in order: **Demos, Dash
 
 When the badge powers up, a gopher animation plays, and then the app opens on Boids. A button press or a serial command skips the gopher.
 
-<!-- photo slot 1: the Demos home page (the tile grid) on the badge, with the frame rate on the screen if it shows one -->
+![Animated picture of my Tufty 2040 badge on a cutting mat: the screen is dark, then shows a gopher and the word TinyGo, then the Boids page with its tab bar, a settings list and a footer line that reads build dmaer/cb92fcf+ and 14fps](badge-boot.gif "Power-up on my badge: the gopher, then the Boids page. The footer names the build, dmaer/cb92fcf+, at 14 fps. It is a later build than the code described in this post, and it is not pushed yet.")
 
 ## How it is put together
 
@@ -111,9 +111,9 @@ if now.Sub(last) >= frameTime {
 
 The 33 ms is `frameTime`, so it is a target of about 30 frames a second. On my badge it runs at 13 to 21 frames a second, depending on the screen. The backlight stays off until the first full frame has been pushed, and then it comes on at 80 percent.
 
-<!-- photo slot 2: a demo page that shows its frame rate on the screen, such as Boids or Fire, next to the 13 to 21 frames a second sentence -->
+![Animated picture of the Boids page on the badge: a few dots flock across the dark area beside the settings list, and the footer shows the button hints and 13fps](badge-boids.gif "The Boids page running, with the frame rate in the footer: 13 fps here, on the later build above.")
 
-<!-- photo slot 3: a second demo page or a tinygui showcase page (Dash or Gauge) with its own frame rate, the low end of the range -->
+![Animated picture of the Boids page while a hand tilts the badge to one side and back: the white dots of the flock move across the screen as the badge moves](badge-tilt.gif "Boids reacting, as I tilt the badge in my hand. The footer reads 12 fps; this clip does not show which build is running.")
 
 <div>
 <a href="frame.svg"><img src="frame.svg" width="1100" height="360" loading="lazy" title="Diagram: one frame, not to scale. Tap for full size." alt="Diagram of one frame as a timeline that is not to scale: Update, then three times a Draw into the band buffer followed by a Push of that band, then the buttons are polled until the next frame is due"></a>
