@@ -24,7 +24,7 @@ series:
 **TinyGo is Go for tiny spaces. tinygui is UI for tiny spaces.** This post is about what it takes to put a screen on a small chip with [tinygui](https://github.com/itohio/tinygui), my UI library: a hello screen, a fire effect and a real app, and for each one what it costs. The code is tinygui at its tag [v0.3.0](https://github.com/itohio/tinygui/tree/v0.3.0), commit 3ba705d.
 
 <div>
-<a href="stack.svg"><img src="stack.svg" width="1100" height="560" loading="lazy" title="Diagram: the tinygui stack, display to main. Tap for full size." alt="Diagram of the tinygui stack from the bottom: the display, fb framebuffers, draw helpers, the ui root package, widget and layout and container, and the application's own main and screen function; beside it, the path of one button press from the board button to press, the button callback and the next draw of the value label"></a>
+<a href="stack.svg"><img src="stack.svg" width="1100" height="560" loading="lazy" title="Diagram: the tinygui stack, display to main. Tap for full size." alt="Diagram of the tinygui stack from the bottom: the display, fb framebuffers, draw helpers, the ui root package, widget and layout and container, and the main and screen function of the application itself; beside it, the path of one button press from the board button to press, the button callback and the next draw of the value label"></a>
 </div>
 
 ## The smallest screen: hellobutton
@@ -134,17 +134,27 @@ That writes 60 frames, 320 × 240, in a few seconds, the build and the downloads
 
 The third demo is a real app: my waterer, [tinywater](https://github.com/itohio/tinywater), ported to tinygui, at [commit 756a3e1](https://github.com/itohio/tinywater/tree/756a3e14293abd14d28f055a977d5c22bb35c581). It does not require v0.3.0, only an earlier pushed tinygui commit, with no `replace` directive in `go.mod`.
 
+It is a real device. It waters four plants with four peristaltic pumps, and it reads four capacitive soil-moisture sensors, all from one Pico. A USB-C port alone cannot supply enough current for all four pumps, so the waterer runs from 12 V: a small USB-C power-delivery sink board, which AliExpress sells as a "decoy", asks the charger for 12 V, and a 5 V DC-DC buck converter feeds the Pico from it.
+
+<div>
+<a href="waterer.svg"><img src="waterer.svg" width="640" height="640" loading="lazy" title="Diagram: how the waterer is powered and wired. Tap for full size." alt="Diagram of the waterer: a 12 volt USB-C sink board feeds a pump switching stage, which drives four peristaltic pumps, and a 5 volt DC-DC buck converter, which powers the Pico. The Pico outputs GP10 to GP13 control the pump switching, and four capacitive soil sensors feed the Pico analog inputs ADC0 to ADC3"></a>
+</div>
+
+<!-- photo slot 1: his photo of the waterer: the box, the pumps, the sensors in the soil -->
+
+What the code shows is the Pico's side. Each pump is one output pin, GP10 to GP13 (`pins_pico.go` lines 17 to 20), set high to run it and low to stop it; the stage between the pin and the pump is part of my build and the code does not name it. Each sensor is one analog input, ADC0 to ADC3 (`main.go` line 58). Every 100 ms the loop reads each sensor and mixes it into a smoothed level, a tenth new reading and nine tenths old (`internal/app/waterer.go` lines 37 to 40, `main.go` lines 87 and 109). While watering is switched on, a pump starts when its level goes above the high threshold and stops only when the level falls below the low one, so it does not flicker on and off around a single value (`waterer.go` lines 53 to 57). At night every pump is off, and night is everything after the first nine hours of each twenty-four since power-up (`waterer.go` lines 66 to 70).
+
 ![One of the six screens of the waterer app, drawn by its own screen code: four horizontal bars, each with tick marks for low and high levels, and under them a status line of three numbers in brackets, 0.520, 0.700 and 0.650](waterer-screen.png "One of the waterer's six screens, drawn on a computer by the app's own code.")
 
 The honest result is in lines. I count the non-blank, non-comment lines of its two UI files, `internal/app/ui.go` and `internal/app/buttons.go`. They went from 179 after the first pass of the port to 156 after the second and 142 after the third, which is 37 lines fewer, 21 percent. There is also a wider count, which measures something else. Before the port the UI was 188 lines across `ui.go`, part of `waterer.go`, `main.go` and some constants, and after the first pass it was about 190: the port made the UI no shorter, and two more small tinygui pieces, a row of fit labels and `ui.Shift`, were needed to get to 142.
 
 <div>
-<a href="lines.svg"><img src="lines.svg" width="1100" height="420" loading="lazy" title="Diagram: the waterer's UI code, in lines. Tap for full size." alt="Diagram of two groups of bars: the wider count of the waterer's UI code, 188 lines before the port and about 190 after the first pass, and the count of two files, 179 lines after the first pass, 156 after the second and 142 after the third, with the flash change as a note underneath"></a>
+<a href="lines.svg"><img src="lines.svg" width="1100" height="420" loading="lazy" title="Diagram: the waterer's UI code, in lines. Tap for full size." alt="Diagram of two groups of bars: the wider count of the UI code of the waterer, 188 lines before the port and about 190 after the first pass, and the count of two files, 179 lines after the first pass, 156 after the second and 142 after the third, with the flash change as a note underneath"></a>
 </div>
 
 The firmware did not get smaller. Built for the Pico, flash went from 389,504 bytes before the port to 397,500 after it, which is 7,996 bytes more, 2.1 percent, and RAM from 6,596 to 6,732 bytes. So the screen code is 21 percent shorter and the firmware 2 percent bigger. The increase came in three steps: 1,044 bytes in the first pass, 6,008 in the second, all of it the waterer's own change (updating tinygui cost 0 bytes there), and 944 in the third, 304 of them from updating tinygui.
 
-What did not change is what you see. After the first pass the six screens are byte-identical to the six drawn before the port. The second pass moved the bar's threshold marks by at most 1 pixel, and after the third the six screens equal the second pass's. The app's 24 tests pass on the computer, and when I list its allocations with `tinygo build -print-allocs=tinywater`, they are all constructors: nothing allocates while the app runs, and a test that draws a frame and counts allocations passes. I built the waterer for the Pico and have not flashed it.
+What did not change is what you see. After the first pass the six screens are byte-identical to the six drawn before the port. The second pass moved the bar's threshold marks by at most 1 pixel, and after the third the six screens equal the second pass's. The app's 24 tests pass on the computer, and when I list its allocations with `tinygo build -print-allocs=tinywater`, they are all constructors: nothing allocates while the app runs, and a test that draws a frame and counts allocations passes. I built this version for the Pico and have not flashed it to the device.
 
 ## What the abstractions cost
 

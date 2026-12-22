@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="t3 d3">
+<title id="t3">Diagram: how the waterer is powered and wired</title>
+<desc id="d3">A 12 volt USB-C power-delivery sink board feeds, at 12 volts, a pump switching stage that drives four peristaltic pumps, and a 5 volt DC-DC buck converter that powers the Pico. The Pico's outputs GP10 to GP13 control the pump switching. Four capacitive soil sensors feed the Pico's analog inputs ADC0 to ADC3.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 24px; font-weight: 700; }
+  .h { font-size: 24px; font-weight: 700; }
+  .s { font-size: 20px; }
+  .l { font-size: 20px; font-weight: 700; fill: #8a3b00; }
+  .g { font-size: 20px; font-weight: 700; fill: #146c37; }
+  .pw { fill: #fff7ee; stroke: #c2650a; stroke-width: 2.2; }
+  .mc { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 2.2; }
+  .sn { fill: #eef6fc; stroke: #0077b8; stroke-width: 2.2; }
+  .pl { stroke: #c2650a; stroke-width: 3.4; fill: none; }
+  .sg { stroke: #1a8a4a; stroke-width: 3.4; fill: none; }
+</style>
+<defs>
+<marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2650a"/></marker>
+<marker id="ms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker>
+</defs>
+<rect x="1" y="1" width="638" height="638" rx="10" fill="#ffffff" stroke="#cfd6dc"/>
+<text x="24" y="38" class="t">Diagram: power and wiring</text>
+
+<rect x="130" y="64" width="380" height="84" rx="8" class="pw"/>
+<text x="150" y="98" class="h">12 V USB-C sink board</text>
+<text x="150" y="128" class="s">sold as a decoy; asks for 12 V</text>
+
+<rect x="20" y="214" width="270" height="84" rx="8" class="pw"/>
+<text x="36" y="248" class="h">Pump switching</text>
+<text x="36" y="278" class="s">switches the 12 V</text>
+<rect x="350" y="214" width="270" height="84" rx="8" class="pw"/>
+<text x="366" y="248" class="h">5 V DC-DC buck</text>
+<text x="366" y="278" class="s">powers the Pico</text>
+
+<rect x="20" y="364" width="270" height="84" rx="8" class="pw"/>
+<text x="36" y="398" class="h">4 peristaltic pumps</text>
+<text x="36" y="428" class="s">run from 12 V</text>
+<rect x="350" y="364" width="270" height="110" rx="8" class="mc"/>
+<text x="366" y="398" class="h">Pico</text>
+<text x="366" y="428" class="s">outputs GP10 to GP13</text>
+<text x="366" y="456" class="s">inputs ADC0 to ADC3</text>
+
+<rect x="350" y="534" width="270" height="84" rx="8" class="sn"/>
+<text x="366" y="568" class="h">4 soil sensors</text>
+<text x="366" y="598" class="s">capacitive, moisture</text>
+
+<path d="M230 148 L230 180 L155 180 L155 214" class="pl" marker-end="url(#mp)"/>
+<path d="M410 148 L410 180 L485 180 L485 214" class="pl" marker-end="url(#mp)"/>
+<path d="M155 298 L155 364" class="pl" marker-end="url(#mp)"/>
+<path d="M485 298 L485 364" class="pl" marker-end="url(#mp)"/>
+<path d="M350 420 L320 420 L320 256 L292 256" class="sg" marker-end="url(#ms)"/>
+<path d="M485 534 L485 476" class="sg" marker-end="url(#ms)"/>
+<text x="168" y="172" class="l">12 V</text>
+<text x="500" y="172" class="l">12 V</text>
+<text x="168" y="338" class="l">12 V</text>
+<text x="500" y="338" class="l">5 V</text>
+<text x="500" y="512" class="g">analog</text>
+</svg>
