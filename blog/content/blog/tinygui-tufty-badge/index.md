@@ -111,7 +111,7 @@ if now.Sub(last) >= frameTime {
 }
 ```
 
-The 33 ms is `frameTime`, so it is a target of about 30 frames a second. At this commit, on my badge with the motion sensor on, its stats line read 16 frames a second on page 13. That is the only reading I have for this commit. The backlight stays off until the first full frame has been pushed, and then it comes on at 80 percent.
+The 33 ms is `frameTime`, so it is a target of about 30 frames a second. On my badge, with the motion sensor on, the stats page at this commit shows 16 frames a second. The backlight stays off until the first full frame has been pushed, and then it comes on at 80 percent.
 
 ![Animated picture of the Boids page on the badge: a few dots flock across the dark area beside the settings list, and the footer shows the button hints and 13fps](badge-boids.gif "The Boids page running, with the frame rate in the footer: 13 fps here, on the later build above.")
 
@@ -231,7 +231,7 @@ In a fresh clone at this commit it ran without errors and wrote 50 frames, each 
 
 On the badge, tinygui is the whole interface. The firmware holds no copy of its UI code any more: the scaled font and the rectangle helpers that used to be copies are gone, replaced by `draw.ScaledFont` and `ui.FillRect`. One three-line mirror remains, in the host simulator, because the function it mirrors exists only under TinyGo.
 
-The chip I kept in the badge's own repository: the screen driver, the buttons and the serial console. tinygui draws the pages and moves the focus, and the badge decides how the pixels reach the glass. Keeping the chip out of the interface code is also why the same pages run in the simulator on a computer.
+Everything that touches the chip I kept in the badge's own repository: the screen driver, the buttons and the serial console. tinygui draws the pages and moves the focus, and the badge decides how the pixels reach the glass. Keeping the chip out of the interface code is also why the same pages run in the simulator on a computer.
 
 ## What is next
 
