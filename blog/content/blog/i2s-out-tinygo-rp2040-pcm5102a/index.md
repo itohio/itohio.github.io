@@ -21,7 +21,7 @@ tags:
  - EasyRobot
 ---
 
-This is the output half of my [lofi noise pedal](/blog/lofi-noise-pedal/): how an RP2040 sends audio to a PCM5102A DAC over I2S in TinyGo. The code is the I2S device in [EasyRobot](https://github.com/itohio/EasyRobot): one PIO state machine makes the clocks and shifts the data out, and DMA keeps its FIFO full. The example is `drivers/i2sloop` at commit [83bb5b2](https://github.com/itohio/EasyRobot/tree/83bb5b27f17eaa4dcec161525473b37a3385a903/drivers/i2sloop). It sends two sine tones through the DAC, L at 1,000.98 Hz and R at 2,001.95 Hz, both at -6 dBFS, and prints a report once a second. It is a test instrument with capture buffers and an analysis, 243 lines, not a minimal DAC example, so I show only its output parts.
+This is the output half of my [lofi noise pedal](/blog/lofi-noise-pedal/): how an RP2040 sends audio to a PCM5102A DAC over I2S in TinyGo. The code is the I2S device in [EasyRobot](https://github.com/itohio/EasyRobot): one PIO state machine makes the clocks and shifts the data out, and DMA keeps its FIFO full. The example is `drivers/i2sloop`, [in the repository](https://github.com/itohio/EasyRobot/tree/83bb5b27f17eaa4dcec161525473b37a3385a903/drivers/i2sloop). It sends two sine tones through the DAC, L at 1,000.98 Hz and R at 2,001.95 Hz, both at -6 dBFS, and prints a report once a second. It is a test instrument with capture buffers and an analysis, 243 lines, not a minimal DAC example, so I show only its output parts.
 
 <div><a href="frame.svg"><img src="frame.svg" width="1100" height="470" loading="lazy" title="Diagram: one frame sent to the PCM5102A. Tap for full size." alt="Diagram of one I2S frame sent by the RP2040 to the PCM5102A, drawn from the code and the datasheet. The word clock is low for the left word and high for the right, the data and the word clock change together on the falling edge of the bit clock, and each word is 24 data bits and 8 zero bits."></a></div>
 
@@ -182,7 +182,7 @@ The port keeps counters for the output path: `TXStall` counts blocks in which th
 
 ## What the board showed
 
-These numbers come from logs of runs on my pedal. None of them is at the commit above itself: the images are the ones named in each evidence file, and the pinned image of the example is built below.
+These numbers come from logs of runs on my pedal. None of them comes from the example built below: the images are the ones named in each evidence file, and the example is built from the clone further down.
 
 - **The digital loop.** Three captures, 8,192 words each, were bit-identical: the words received were the words sent, delayed by 256 words. The last report of each had `bad=0 skips=0 drops=0 skewodd=0 rxbad=0 busy=0 txstall=0 rxstall=0`, and `late=1 hazards=1`, which is a start-up event of the image and the same on every boot. This proves the words reach the pad in order and the receive path agrees with the transmit path. It does not prove the framing a DAC sees: the same state machine makes the clocks and reads the data, so a one-bit error in the same direction on both sides would pass.
 - **The analog loop.** With the DAC cabled to the ADC, a -6 dBFS tone leaves the DAC and arrives at the ADC at -0.26 dBFS, a gain of +5.74 dB. The notes on the pedal predict +5.9 dB from the two datasheets' full-scale figures, quoted when they were written and not re-derived. That image still reported `swap=1`; on a later image the report showed `swap=0`. This cannot give me the DAC's output voltage, because both full scales are datasheet figures, and it cannot give me its distortion, because THD+N here is an estimator dominated by the ADC and the cabling.
@@ -194,11 +194,11 @@ What I have not measured: the output voltage, noise, THD, the BCK frequency (the
 
 The ESP32-S3 port in EasyRobot, `esp32i2s`, implements the same `i2s.Port` interface over TinyGo's I2S. It is full duplex like the RP2040 port, and the CPU copies every word into TinyGo's ring, where the RP2040 hands out the DMA's own buffers. An underrun on the S3 plays silence, with no error and no counter. A 24-bit sample goes in the top of a 32-bit slot, and TinyGo's I2S takes one standard for both directions.
 
-The example, `drivers/esp-i2spass`, builds, and its configuration is fixed in [d0824c40](https://github.com/itohio/EasyRobot/commit/d0824c40467bcdd37712b6a7c8767a50ab4ed964), together with the commit before it, [1a136e7](https://github.com/itohio/EasyRobot/commit/1a136e746841b88b54bb886d84cf66b1598b3e8c), which lets the receive and transmit formats differ. It has not run on a board yet. So I do not show an ESP32-S3 example here.
+The example, `drivers/esp-i2spass`, builds, and its configuration is fixed in [a later fix](https://github.com/itohio/EasyRobot/commit/d0824c40467bcdd37712b6a7c8767a50ab4ed964), together with [the change before it](https://github.com/itohio/EasyRobot/commit/1a136e746841b88b54bb886d84cf66b1598b3e8c), which lets the receive and transmit formats differ. It has not run on a board yet. So I do not show an ESP32-S3 example here.
 
 ## Build it yourself
 
-I built the example from a clean copy of the commit with TinyGo 0.43.0: exit 0 and a 200,704-byte UF2 with the MD5 `8c4849341181cb225b2c863161d994c1`, the same as the pinned pedal image. With `-tags digitalloop` it also builds, to a 200,704-byte UF2 with the MD5 `0129c1ac554df975e42f19c29398bb5b`. I built them; I did not flash or run them for this post.
+I built the example from a clean clone with TinyGo 0.43.0: exit 0 and a 200,704-byte UF2 with the MD5 `8c4849341181cb225b2c863161d994c1`, the same as the image on my pedal. With `-tags digitalloop` it also builds, to a 200,704-byte UF2 with the MD5 `0129c1ac554df975e42f19c29398bb5b`. I built them; I did not flash or run them for this post.
 
 ```sh
 git clone \
@@ -222,7 +222,7 @@ tinygo build \
   ./drivers/i2sloop
 ```
 
-The host tests of the i2s, i2sloop, pcm5102a and esp32i2s packages pass at this commit:
+The host tests of the i2s, i2sloop, pcm5102a and esp32i2s packages pass in that clone:
 
 ```sh
 go test -count=1 \
