@@ -1,9 +1,9 @@
 ---
 title: "A Tufty 2040 badge UI in TinyGo with tinygui"
-date: 2026-12-18T01:10:00+02:00
+date: 2026-12-22T21:30:00+02:00
 draft: false
 slug: tinygui-tufty-badge
-description: "A Pimoroni Tufty 2040 badge running a 320x240 UI in TinyGo with tinygui: 13 pages and live demos, drawn in three bands, built from a fresh clone."
+description: "A Pimoroni Tufty 2040 badge running a 320x240 UI in TinyGo with tinygui: 13 pages and live demos, drawn in five bands, built from a fresh clone."
 thumbnail: "thumbnail.png"
 codeMaxLines: 35
 author: admin
@@ -21,20 +21,12 @@ series:
  - tinygui
 ---
 
-> **Preview note, removed before publishing:** this draft describes the badge firmware at tufty commit 770ea04, and two points are out of date against tufty's pushed `main`, c719710 (a fast-forward of 770ea04); a third is still true there but will change.
->
-> - **Bands.** The draft says three bands of 80 rows (a 51,200-byte buffer) in the description, the section "Three bands instead of a frame buffer", the code block and the frame-hash test. At c719710 a frame is drawn in five bands of 48 rows, a 30.7 KB buffer: `app/band.go:8` (`BandRows = ScreenH / 5`) and `main_tufty2040.go:31` (`const bandRows = app.BandRows`). Source: pushed c719710, "Boot with the IMU: 48-row bands on the pushed main". The three 80-row bands ran out of heap at boot with the IMU on.
-> - **Frame rate.** The draft says 13 to 21 frames a second. That was measured before the IMU and the boot fix. The pushed c719710 image was booted on the badge with the IMU on and its stats page 13 showed 16 fps and 34 KiB free (`TG-TUFTY-MAINFIX-BOOT-1.md:37`); no other page was measured on it. Separately, an unpushed session image (30-row bands, DMA swap, Scope page) measured Demos 7, Scope 11, Life 12 and Dash 13 fps with the IMU on (`TG-TUFTY-BOOTOOM-2.md:53`). That image is not pushed code and the Scope page is not on `main`, so those four figures are not claims for this post.
-> - **Screen DMA (still true, will change).** The draft describes the panel driver as it is pushed: PIO0 state machine 0 fed by DMA channel 10 through raw DMA registers (`board/lcd.go:35-38, 54-60` at c719710). The swap to EasyRobot's DMA device is not pushed yet; it waits for tinygui's BOARD-2.
->
-> Every link and the clone block in this draft still pin 770ea04. The article is updated to the pushed code and to his photos before it is published.
-
 **TinyGo is Go for tiny spaces. tinygui is UI for tiny spaces.** This is the first of a few posts about tinygui, my UI library for small screens, and it starts on a Pimoroni Tufty 2040 badge: an RP2040 with 264 KB of RAM and a 320×240 colour screen.
 
-The badge program is [tinytufty2040](https://github.com/itohio/tinytufty2040). It is a home page of live demos plus a showcase of tinygui's widgets, layouts and overlays, and every page is built when the badge starts, so nothing is allocated afterwards. The code below is from the commit [770ea04](https://github.com/itohio/tinytufty2040/tree/770ea040b1168894fb457492548f9337a51e9f32), and each snippet links to its place in it.
+The badge program is [tinytufty2040](https://github.com/itohio/tinytufty2040). It is a home page of live demos plus a showcase of tinygui's widgets, layouts and overlays, and every page is built when the badge starts, so nothing is allocated afterwards. The code below is from the commit [c719710](https://github.com/itohio/tinytufty2040/tree/c719710c0898b6e2a7738d43ae8ccd8915572de5), and each snippet links to its place in it.
 
 <div>
-<a href="stack.svg"><img src="stack.svg" width="1100" height="600" loading="lazy" title="Diagram: the badge firmware, input and output. Tap for full size." alt="Diagram of the badge firmware: five buttons and the USB serial console come in through button.poll and App.Press to a ui.Navigator on each page; the pages draw into an 80-row RGB565 framebuffer band, which board/lcd.go pushes to the ST7789 with PIO and DMA"></a>
+<a href="stack.svg"><img src="stack.svg" width="1100" height="600" loading="lazy" title="Diagram: the badge firmware, input and output. Tap for full size." alt="Diagram of the badge firmware: five buttons and the USB serial console come in through button.poll and App.Press to a ui.Navigator on each page; the pages draw into a 48-row RGB565 framebuffer band, which board/lcd.go pushes to the ST7789 with PIO and DMA"></a>
 </div>
 
 ## What is on the badge
@@ -63,18 +55,18 @@ When the badge powers up, a gopher animation plays, and then the app opens on Bo
 
 The program has two halves. The `app` package is the whole UI and the demos, and it has no board code in it, so it runs in a simulator on a computer as well as on the badge. The board files hold what only the badge has: the screen driver, the buttons, the motion sensor and the serial console.
 
-tinygui is the middle. In `app` and the board files, the root `tinygui` package (`ui`) is imported by 21 files, `widget` by 11, `layout` by 10, `fb` by 8, `container` by 7, `animation` by 2 and `draw` by 1. The chip-specific code is not tinygui's, and I kept it that way: the board driver, the button polling and the console are in the badge's repository.
+tinygui is the middle. In `app` and the board files, the root `tinygui` package (`ui`) is imported by 21 files, `widget` by 11, `layout` by 10, `fb` by 9, `container` by 7, `animation` by 2 and `draw` by 1. The chip-specific code is not tinygui's, and I kept it that way: the board driver, the button polling and the console are in the badge's repository.
 
 Getting the screen onto the badge needs one piece of tinygui first, and that is the next section.
 
-## Three bands instead of a frame buffer
+## Five bands instead of a frame buffer
 
-A full 320×240 frame in 16-bit colour is 153,600 bytes, which is more than half of the RP2040's RAM. The code has a comment about it: a full-frame buffer left about 45 KB of heap and ran out of memory. Two 120-row bands still ran out, when the PNG decoder met a fragmented heap on the Image page.
+A full 320×240 frame in 16-bit colour is 153,600 bytes, which is more than half of the RP2040's RAM. So the frame is drawn in bands, into one buffer the size of a band. I started with three bands of 80 rows, a 51,200-byte buffer, and with the motion sensor's pages in, setup ran out of memory at boot. The bands are now 48 rows, five of them, in a 30.7 KB buffer. Each band costs a walk of the widget tree, about 2.3 ms a frame, so fewer, taller bands are faster.
 
-So the frame is drawn in three bands of 80 rows into one 51,200-byte buffer. The widgets draw into the band at memory speed, and each band is pushed to the panel in one go, so there is no clear-then-draw flicker. This is the whole setup ([main_tufty2040.go, lines 31-33 and 55-62](https://github.com/itohio/tinytufty2040/blob/770ea040b1168894fb457492548f9337a51e9f32/main_tufty2040.go#L31-L62)):
+The widgets draw into the band at memory speed, and each band is pushed to the panel in one go, so there is no clear-then-draw flicker. This is the whole setup ([main_tufty2040.go, lines 31-33 and 55-62](https://github.com/itohio/tinytufty2040/blob/c719710c0898b6e2a7738d43ae8ccd8915572de5/main_tufty2040.go#L31-L62)):
 
 ```go
-const bandRows = app.ScreenH / 3
+const bandRows = app.BandRows
 
 var pixels [app.ScreenW * bandRows]uint16
 
@@ -90,11 +82,11 @@ fb := framebuffer.NewRGB565Band(app.ScreenW, app.ScreenH, bandRows, pixels[:], f
 
 `NewRGB565Band` is tinygui's `fb` package. It gets the buffer and a flush function, and the flush function is the only place where the badge's screen driver comes in.
 
-The driver itself ([board/lcd.go](https://github.com/itohio/tinytufty2040/blob/770ea040b1168894fb457492548f9337a51e9f32/board/lcd.go)) talks to the ST7789 over an 8-bit parallel bus on GPIO14 to GPIO21, with the write strobe on GPIO12. Commands are bit-banged. The pixels go through state machine 0 of the RP2040's PIO0 block, fed by DMA channel 10, at 80 ns a byte. The panel is mounted upside down on the badge, so the driver rotates it by 180 degrees.
+The driver itself ([board/lcd.go](https://github.com/itohio/tinytufty2040/blob/c719710c0898b6e2a7738d43ae8ccd8915572de5/board/lcd.go)) talks to the ST7789 over an 8-bit parallel bus on GPIO14 to GPIO21, with the write strobe on GPIO12. Commands are bit-banged. The pixels go through state machine 0 of the RP2040's PIO0 block, fed by DMA channel 10, at 80 ns a byte. The panel is mounted upside down on the badge, so the driver rotates it by 180 degrees.
 
 ## One frame
 
-The main loop polls the buttons on every pass. Every 33 ms it runs a frame: the app updates, and then for each of the three bands it draws into the buffer and pushes the band ([main_tufty2040.go, lines 134-182, with cuts](https://github.com/itohio/tinytufty2040/blob/770ea040b1168894fb457492548f9337a51e9f32/main_tufty2040.go#L134-L182)):
+The main loop polls the buttons on every pass. Every 33 ms it runs a frame: the app updates, and then for each of the five bands it draws into the buffer and pushes the band ([main_tufty2040.go, lines 135-179, with cuts](https://github.com/itohio/tinytufty2040/blob/c719710c0898b6e2a7738d43ae8ccd8915572de5/main_tufty2040.go#L135-L179)):
 
 ```go
 if now.Sub(last) >= frameTime {
@@ -119,19 +111,19 @@ if now.Sub(last) >= frameTime {
 }
 ```
 
-The 33 ms is `frameTime`, so it is a target of about 30 frames a second. On my badge it runs at 13 to 21 frames a second, depending on the screen. The backlight stays off until the first full frame has been pushed, and then it comes on at 80 percent.
+The 33 ms is `frameTime`, so it is a target of about 30 frames a second. At this commit, on my badge with the motion sensor on, its stats line read 16 frames a second on page 13. That is the only reading I have for this commit. The backlight stays off until the first full frame has been pushed, and then it comes on at 80 percent.
 
 ![Animated picture of the Boids page on the badge: a few dots flock across the dark area beside the settings list, and the footer shows the button hints and 13fps](badge-boids.gif "The Boids page running, with the frame rate in the footer: 13 fps here, on the later build above.")
 
 ![Animated picture of the Boids page while a hand tilts the badge to one side and back: the white dots of the flock move across the screen as the badge moves](badge-tilt.gif "Boids reacting, as I tilt the badge in my hand. The footer reads 12 fps; this clip does not show which build is running.")
 
 <div>
-<a href="frame.svg"><img src="frame.svg" width="1100" height="360" loading="lazy" title="Diagram: one frame, not to scale. Tap for full size." alt="Diagram of one frame as a timeline that is not to scale: Update, then three times a Draw into the band buffer followed by a Push of that band, then the buttons are polled until the next frame is due"></a>
+<a href="frame.svg"><img src="frame.svg" width="1100" height="360" loading="lazy" title="Diagram: one frame, not to scale. Tap for full size." alt="Diagram of one frame as a timeline that is not to scale: Update, then five times a Draw into the band buffer followed by a Push of that band, then the buttons are polled until the next frame is due"></a>
 </div>
 
 ## Buttons
 
-The badge has five buttons. The board code polls their pins, and turns pin levels into presses for the app: a press that is held for 500 ms or longer is a long press, and the UP and DOWN buttons repeat every 120 ms while held ([badge_tufty2040.go, lines 134-173](https://github.com/itohio/tinytufty2040/blob/770ea040b1168894fb457492548f9337a51e9f32/badge_tufty2040.go#L134-L173)):
+The badge has five buttons. The board code polls their pins, and turns pin levels into presses for the app: a press that is held for 500 ms or longer is a long press, and the UP and DOWN buttons repeat every 120 ms while held ([badge_tufty2040.go, lines 134-173](https://github.com/itohio/tinytufty2040/blob/c719710c0898b6e2a7738d43ae8ccd8915572de5/badge_tufty2040.go#L134-L173)):
 
 ```go
 const (
@@ -173,7 +165,7 @@ func (b *button) poll(a *app.App, now time.Time) {
 
 ## Pages as data
 
-Each page is a tinygui widget tree with its own `ui.Navigator` for focus and activation, and the list of pages is plain data. The tab bar and the Demos tiles come from it ([app/app.go, lines 272-278 and 299](https://github.com/itohio/tinytufty2040/blob/770ea040b1168894fb457492548f9337a51e9f32/app/app.go#L272-L299)):
+Each page is a tinygui widget tree with its own `ui.Navigator` for focus and activation, and the list of pages is plain data. The tab bar and the Demos tiles come from it ([app/app.go, lines 272-278 and 299](https://github.com/itohio/tinytufty2040/blob/c719710c0898b6e2a7738d43ae8ccd8915572de5/app/app.go#L272-L299)):
 
 ```go
 	defs := []pageDef{
@@ -191,13 +183,13 @@ Each page is a tinygui widget tree with its own `ui.Navigator` for focus and act
 
 ## No allocation after setup
 
-That last claim is a test, not a promise. `TestDemoAllocatesOnlyInSetup` builds the real firmware with `tinygo build -target=tufty2040 -print-allocs=github.com/itohio/tinytufty2040 .` and fails if the compiler reports a heap allocation outside setup. It passes in a fresh clone at this commit, and it takes about 15 seconds.
+That last claim is a test, not a promise. `TestDemoAllocatesOnlyInSetup` builds the real firmware with `tinygo build -target=tufty2040 -print-allocs=github.com/itohio/tinytufty2040 .` and fails if the compiler reports a heap allocation outside setup. It passes in a fresh clone at this commit, and it takes about 12 seconds.
 
 Three more tests count `malloc` calls per frame: `TestPagesDrawFramesWithoutAllocating`, `TestMenuRoundAllocatesNothing` and `TestEffectsRunWithoutAllocating`. All three pass. They run on the computer, not on the badge; only the build and the allocation check above use TinyGo.
 
 ## Pictures that cannot drift
 
-The firmware has a test, `TestFramesKeepTheirPixels`, that draws 29 frames, three 80-row bands each, from the Calibration and Motion pages, and compares an FNV-64a hash of every band against `app/testdata/frames.txt`. A change that moves a pixel or a colour on those pages fails it.
+The firmware has a test, `TestFramesKeepTheirPixels`, that draws 29 frames, five 48-row bands each, from the Calibration and Motion pages, and compares an FNV-64a hash of each frame, all its bands together, against `app/testdata/frames.txt`. A change that moves a pixel or a colour on those pages fails it.
 
 ## Size, and build it yourself
 
@@ -208,7 +200,7 @@ ORG=https://github.com/itohio
 git clone $ORG/tinytufty2040
 cd tinytufty2040
 git checkout \
-770ea040b1168894fb457492548f9337a51e9f32
+c719710c0898b6e2a7738d43ae8ccd8915572de5
 GOWORK=off GOFLAGS=-mod=readonly \
   tinygo build -target=tufty2040 \
   -stack-size=6KB -size short \
@@ -219,10 +211,10 @@ TinyGo reported this:
 
 ```
    code    data     bss |   flash     ram
- 386232      12   61580 |  386244   61592
+ 386216      12   41100 |  386228   41112
 ```
 
-That is 386,244 bytes of flash, about 377 KiB, and 61,592 bytes of RAM, about 60 KiB, of the 264 KB the README gives for the chip. The `.uf2` file is 772,608 bytes, with the MD5 `2dd05d137e86d46c707649e05d2a9f22`. It needs no sibling checkouts of tinygui or EasyRobot: `go.mod` points at the published tinygui.
+That is 386,228 bytes of flash, about 377 KiB, and 41,112 bytes of RAM, about 40 KiB, of the 264 KB the README gives for the chip. The `.uf2` file is 772,608 bytes, with the MD5 `ecea127f0f484aa2304c2384b1952dda`, and a second build gave the same sizes and the same MD5. It needs no sibling checkouts of tinygui or EasyRobot: `go.mod` points at the published tinygui.
 
 To get it onto the badge, the usual RP2040 way works: hold BOOTSEL, plug it in, and copy the `.uf2` to the drive that appears.
 
@@ -235,11 +227,11 @@ GOWORK=off GOFLAGS=-mod=readonly \
 
 In a fresh clone at this commit it ran without errors and wrote 50 frames, each 320 × 240.
 
-## What tinygui did, and what it did not
+## What tinygui did, and where it stops
 
-The badge firmware holds no copy of tinygui's UI code. The scaled font and the rectangle helpers that used to be copies are gone, replaced by `draw.ScaledFont` and `ui.FillRect`. One three-line mirror remains, in the host simulator, because the function it mirrors exists only under TinyGo.
+On the badge, tinygui is the whole interface. The firmware holds no copy of its UI code any more: the scaled font and the rectangle helpers that used to be copies are gone, replaced by `draw.ScaledFont` and `ui.FillRect`. One three-line mirror remains, in the host simulator, because the function it mirrors exists only under TinyGo.
 
-What tinygui does not do is the chip: the screen driver, the buttons and the serial console stay in the badge's repository.
+The chip I kept in the badge's own repository: the screen driver, the buttons and the serial console. tinygui draws the pages and moves the focus, and the badge decides how the pixels reach the glass. Keeping the chip out of the interface code is also why the same pages run in the simulator on a computer.
 
 ## What is next
 

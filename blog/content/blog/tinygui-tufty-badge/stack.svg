@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" role="img" aria-labelledby="t1 d1">
 <title id="t1">Diagram: how the Tufty badge firmware is put together, from the buttons and the screen up to the tinygui pages</title>
-<desc id="d1">Two lanes. Input: the five buttons are polled by the board code, a hold of 500 ms or more is a long press, UP and DOWN repeat every 120 ms, and each press reaches App.Press, which moves focus or activates a widget on the current page. The USB serial console reaches the same Press. Output: container.Pages holds 13 pages, 15 with the IMU; the widgets draw into a 320 by 80 RGB565 band framebuffer of 51,200 bytes; its flush calls panel.Push, and board/lcd.go sends the pixels to the ST7789 over an 8-bit bus with PIO0 state machine 0 and DMA channel 10.</desc>
+<desc id="d1">Two lanes. Input: the five buttons are polled by the board code, a hold of 500 ms or more is a long press, UP and DOWN repeat every 120 ms, and each press reaches App.Press, which moves focus or activates a widget on the current page. The USB serial console reaches the same Press. Output: container.Pages holds 13 pages, 15 with the IMU; the widgets draw into a 320 by 48 RGB565 band framebuffer of 30,720 bytes; its flush calls panel.Push, and board/lcd.go sends the pixels to the ST7789 over an 8-bit bus with PIO0 state machine 0 and DMA channel 10.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 20px; font-weight: 700; }
@@ -55,7 +55,7 @@
 <path d="M220,402 L262,402" class="out" marker-end="url(#mo)"/>
 <rect x="264" y="332" width="206" height="140" rx="8" class="gui"/>
 <text x="367" y="358" class="h" text-anchor="middle">fb band framebuffer</text>
-<text x="367" y="380" class="s" text-anchor="middle">RGB565, 320 × 80 rows</text><text x="367" y="396" class="s" text-anchor="middle">51,200 bytes: a third</text><text x="367" y="412" class="s" text-anchor="middle">of the 320 × 240 screen</text><text x="367" y="434" class="n" text-anchor="middle">flush = panel.Push</text>
+<text x="367" y="380" class="s" text-anchor="middle">RGB565, 320 × 48 rows</text><text x="367" y="396" class="s" text-anchor="middle">30,720 bytes: a fifth</text><text x="367" y="412" class="s" text-anchor="middle">of the 320 × 240 screen</text><text x="367" y="434" class="n" text-anchor="middle">flush = panel.Push</text>
 <path d="M470,402 L512,402" class="out" marker-end="url(#mo)"/>
 <rect x="514" y="332" width="226" height="140" rx="8" class="hw"/>
 <text x="627" y="358" class="h" text-anchor="middle">board/lcd.go</text>
@@ -66,6 +66,6 @@
 <text x="859" y="380" class="s" text-anchor="middle">320 × 240 panel,</text><text x="859" y="396" class="s" text-anchor="middle">8-bit parallel bus,</text><text x="859" y="412" class="s" text-anchor="middle">mounted upside</text><text x="859" y="428" class="s" text-anchor="middle">down, so the</text><text x="859" y="444" class="s" text-anchor="middle">driver rotates it</text>
 <rect x="32" y="496" width="902" height="80" rx="6" fill="#fff7ee" stroke="#c2650a" stroke-width="1.4"/>
 <text x="48" y="518" class="h">App.Update, App.Draw</text>
-<text x="48" y="538" class="s">Every 33 ms the main loop calls Update, then, for each of the three bands, Draw into the band buffer and Display, which calls the flush.</text>
+<text x="48" y="538" class="s">Every 33 ms the main loop calls Update, then, for each of the five bands, Draw into the band buffer and Display, which calls the flush.</text>
 <text x="48" y="558" class="s">The app package has no board code in it, so the same pages run in the simulator on a computer.</text>
 </svg>
