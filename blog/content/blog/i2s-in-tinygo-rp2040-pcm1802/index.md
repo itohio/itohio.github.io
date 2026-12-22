@@ -223,4 +223,4 @@ go test -count=1 \
 
 ## What is next
 
-The output side has its own story, and I will write it separately. The code is in [EasyRobot](https://github.com/itohio/EasyRobot), and the pedal that uses all of this is in the [lofi noise pedal post](/blog/lofi-noise-pedal/).
+The output side has its own story: [I2S out with TinyGo: a PCM5102A on an RP2040](/blog/i2s-out-tinygo-rp2040-pcm5102a/). The code is in [EasyRobot](https://github.com/itohio/EasyRobot), and the pedal that uses all of this is in the [lofi noise pedal post](/blog/lofi-noise-pedal/).
