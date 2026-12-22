@@ -1,6 +1,6 @@
 ---
 title: "I2S in with TinyGo: reading a PCM1802 on an RP2040"
-date: 2026-12-18T01:45:00+02:00
+date: 2026-12-22T21:54:00+02:00
 draft: false
 slug: i2s-in-tinygo-rp2040-pcm1802
 description: "Reading a PCM1802 ADC over I2S in TinyGo on an RP2040: PIO makes the clocks, DMA moves the words, and drawn waveforms show the left-justified frame."
