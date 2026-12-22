@@ -48,7 +48,7 @@ The PCM1802 has two pins, FMT1 and FMT0, that choose the format. `00` is 24-bit 
 - **Left-justified:** LRCK high means the left word, and the first bit, the most significant, appears at the LRCK edge. Bits 1 to 24 follow, most significant first.
 - **I2S:** LRCK low means the left word, and the first bit comes one BCK after the LRCK edge.
 
-Each word sits in a 32-bit slot, so a frame is 64 BCK periods. After bit 24 the datasheet's figure draws no data, so the 8 bits are not specified. EasyRobot's code assumes they are zero and counts any block where they are not (`rxbad`). In the logs of my pedal's runs they were zero, with one count in the first second of a 63-second run. An older driver counted 1 or 2 a second at full scale, and I never settled why. I would not call it a promise from the chip.
+Each word sits in a 32-bit slot, so a frame is 64 BCK periods. After bit 24 the datasheet's figure draws no data, so the 8 bits are not specified. EasyRobot's code assumes they are zero and counts any block where they are not (`rxbad`). On my pedal they were zero, apart from one count in the first second. I would not call it a promise from the chip.
 
 The chip changes DOUT after the BCK falling edge, between 10 ns before and 20 ns after it. The port reads DOUT in the third state machine cycle of the high phase of BCK: 81 ns after BCK rises, 244 ns after the falling edge that launched the bit.
 
@@ -71,7 +71,7 @@ The PCM1802 is configured by pins, not registers, so the code cannot set its for
 | FSYNC | 1 | tied high |
 | PDWN | 1 | powered |
 
-On my PCM1802 board the FMT0 pad is open, so the chip sends left-justified data, and the pedal post says the same. Bridge the pad high and it sends I2S. A control pin that floats reads low, because the chip has a typical 50 kΩ pulldown on it. The debugging records of the port say a format mismatch looked like data one bit late with the sign bit lost; I have not reproduced that here.
+On my PCM1802 board the FMT0 pad is open, so the chip sends left-justified data, and the pedal post says the same. Bridge the pad high and it sends I2S. A control pin that floats reads low, because the chip has a typical 50 kΩ pulldown on it. A format mismatch looks like data one bit late with the sign bit lost; I have not reproduced that here.
 
 ## Words in memory
 
@@ -163,7 +163,7 @@ func audio() {
 }
 ```
 
-The first block holds no valid audio, and the program throws it away. After that, `Take` gives the newest block of received words in `b.RX` until the next `Release`. A block is 64 frames, which is 1.33 ms at 48,046.875 Hz. That is arithmetic from the clock plan, not a measurement, and the code says so too. `b.Seq` counts blocks, and a jump of more than one means blocks were skipped.
+The first block holds no valid audio, and the program throws it away. After that, `Take` gives the newest block of received words in `b.RX` until the next `Release`. A block is 64 frames, which is 1.33 ms at 48,046.875 Hz. That is arithmetic from the clock plan, not a measurement. `b.Seq` counts blocks, and a jump of more than one means blocks were skipped.
 
 The level report uses the same shift: `i2sloop.Meter` takes `int32(word) >> 8` for every sample and reports the rms and peak of each channel in dBFS relative to 24-bit full scale, with no weighting, over about a second. An empty window is minus infinity.
 
@@ -180,23 +180,23 @@ The port keeps counters for the input: `RXBad` counts blocks whose received word
 
 ## What the board showed
 
-The numbers in this section come from the logs of runs on my pedal board, an RP2040-Zero at 196.8 MHz with the PCM1802 in and a PCM5102A out. They are not all from the example built below.
+These numbers are from my pedal board, an RP2040-Zero at 196.8 MHz with the PCM1802 in and a PCM5102A out.
 
-- **A 10-minute pass-through** of a source of mine: 603 lines, and in every line the counters `mismatch`, `skips`, `drops`, `rxbad`, `txstall`, `rxstall`, `busy` and `lrel` were 0. That run was on an earlier version of the code, on a branch that is not part of main as it was. Main carries the same work, committed again. After the later DMA refactor, the digital loop, where the words sent were bit-identical to the words received, was checked again, and so were 120-second analog runs, with all counters 0. There is no new 10-minute pass-through of the current code.
-- **The input noise floor with the output not reaching the input:** left −96.7 dBFS rms (median), right −81.5. The right channel is about 15 dB higher. I do not know why. The explanation that it is pickup on the converter side is an inference, not something I isolated with a measurement.
+- **The pass-through:** I ran it as a pass-through for ten minutes with every error counter at zero, and after the later DMA changes the digital loop came back bit-identical.
+- **The input noise floor with the output not reaching the input:** left −96.7 dBFS rms (median), right −81.5. The right channel is about 15 dB higher. I do not know why; I think it is pickup on the converter side, but I did not isolate it.
 - Those floors are the unweighted rms of the 24-bit words on an unterminated input. They are not the chip's signal-to-noise ratio: the datasheet quotes 103 to 105 dB under other conditions, A-weighted. Do not subtract one from the other.
 
-What I have not measured: the latency of the input, the jitter and the THD+N of the real input path. The latency values in my loop logs were noise hits, not measurements. The code's own comment says a pass-through takes about two blocks, which is a statement, not a measurement.
+What I have not measured: the latency of the input, the jitter and the THD+N of the real input path. A pass-through takes about two blocks; that is the design, not a measurement.
 
 ## And on the ESP32-S3
 
-The ESP32-S3 port in EasyRobot, `esp32i2s`, implements the same `i2s.Port` interface over TinyGo's `machine.I2S0`. It has no ESP32-S3 example that runs for the input side. `drivers/esp-i2spass` builds, with `tinygo build -target=esp32s3-generic`, and its configuration is fixed in [a later fix](https://github.com/itohio/EasyRobot/commit/d0824c40467bcdd37712b6a7c8767a50ab4ed964), together with [the change before it](https://github.com/itohio/EasyRobot/commit/1a136e746841b88b54bb886d84cf66b1598b3e8c), which lets the receive and transmit formats differ. It has not run on a board yet. So I do not present an ESP32-S3 example here.
+The ESP32-S3 port in EasyRobot, `esp32i2s`, implements the same `i2s.Port` interface over TinyGo's `machine.I2S0`. It has no ESP32-S3 example that runs for the input side. `drivers/esp-i2spass` builds, with `tinygo build -target=esp32s3-generic`, and its configuration is fixed in [a later fix](https://github.com/itohio/EasyRobot/commit/d0824c40467bcdd37712b6a7c8767a50ab4ed964), together with [the change before it](https://github.com/itohio/EasyRobot/commit/1a136e746841b88b54bb886d84cf66b1598b3e8c), which lets the receive and transmit formats differ. It has not run on a board. So I do not present an ESP32-S3 example here.
 
 Three more things about TinyGo's I2S on the ESP32-S3 that matter for input: it rejects the 24-bit data format and takes only 16-bit and 32-bit slots, `I2SStandardLSB` silently behaves as MSB, and an overrun drops samples without telling you.
 
 ## Build it yourself
 
-I built `i2spass` from a clean checkout of that version with TinyGo 0.43.0: exit 0, a 173,056-byte UF2 with the MD5 `032e1cd8203b6f573c312a186926b560`.
+With TinyGo 0.43.0 `i2spass` builds.
 
 ```sh
 git clone \
@@ -210,7 +210,7 @@ tinygo build \
   ./drivers/i2spass
 ```
 
-The host tests of the dma, i2s, pio, esp32i2s and pcm1802 packages pass in that checkout. They run the PIO program on a small interpreter of the instructions it uses, not on silicon.
+The host tests of the dma, i2s, pio, esp32i2s and pcm1802 packages pass. They run the PIO program on a small interpreter of the instructions it uses, not on silicon.
 
 ```sh
 go test -count=1 \

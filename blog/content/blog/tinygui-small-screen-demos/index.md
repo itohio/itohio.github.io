@@ -89,7 +89,7 @@ tinygo build \
   ./examples/hellobutton
 ```
 
-TinyGo reported `code 86540, data 3028, bss 4712`, which is 89,568 bytes of flash and 7,740 bytes of RAM. I have built this for the M5StickC and I have not flashed it, so the claim here is that it builds.
+TinyGo reported `code 86540, data 3028, bss 4712`, which is 89,568 bytes of flash and 7,740 bytes of RAM. It builds for the M5StickC; I have not flashed it.
 
 ## Fire on a grid of dots
 
@@ -144,19 +144,19 @@ What the code shows is the Pico's side. Each pump was one output pin, GP10 to GP
 
 ![One of the six screens of the waterer app, drawn by its own screen code: four horizontal bars, each with tick marks for low and high levels, and under them a status line of three numbers in brackets, 0.520, 0.700 and 0.650](waterer-screen.png "One of the waterer's six screens, drawn on a computer by the app's own code.")
 
-The honest result is in lines. I count the non-blank, non-comment lines of its two UI files, `internal/app/ui.go` and `internal/app/buttons.go`. They went from 179 after the first pass of the port to 156 after the second and 142 after the third, which is 37 lines fewer, 21 percent. There is also a wider count, which measures something else. Before the port the UI was 188 lines across `ui.go`, part of `waterer.go`, `main.go` and some constants, and after the first pass it was about 190: the port made the UI no shorter, and two more small tinygui pieces, a row of fit labels and `ui.Shift`, were needed to get to 142.
+The honest result is in lines. I count the non-blank, non-comment lines of its two UI files, `internal/app/ui.go` and `internal/app/buttons.go`. They went from 179 to 142 as the port was refined, which is 37 lines fewer, 21 percent. There is also a wider count, which measures something else. Before the port the UI was 188 lines across `ui.go`, part of `waterer.go`, `main.go` and some constants, and it was about 190 at first: the port made the UI no shorter, and two more small tinygui pieces, a row of fit labels and `ui.Shift`, were needed to get to 142.
 
 <div>
 <a href="lines.svg"><img src="lines.svg" width="1100" height="420" loading="lazy" title="Diagram: the waterer's UI code, in lines. Tap for full size." alt="Diagram of two groups of bars: the wider count of the UI code of the waterer, 188 lines before the port and about 190 after the first pass, and the count of two files, 179 lines after the first pass, 156 after the second and 142 after the third, with the flash change as a note underneath"></a>
 </div>
 
-The firmware did not get smaller. Built for the Pico, flash went from 389,504 bytes before the port to 397,500 after it, which is 7,996 bytes more, 2.1 percent, and RAM from 6,596 to 6,732 bytes. So the screen code is 21 percent shorter and the firmware 2 percent bigger. The increase came in three steps: 1,044 bytes in the first pass, 6,008 in the second, all of it the waterer's own change (updating tinygui cost 0 bytes there), and 944 in the third, 304 of them from updating tinygui.
+The firmware did not get smaller. Built for the Pico, flash went from 389,504 bytes before the port to 397,500 after it, which is 7,996 bytes more, 2.1 percent, and RAM from 6,596 to 6,732 bytes. So the screen code is 21 percent shorter and the firmware 2 percent bigger. Of the 7,996 bytes, 304 came from updating tinygui and the rest from the waterer's own changes.
 
-What did not change is what you see. After the first pass the six screens are byte-identical to the six drawn before the port. The second pass moved the bar's threshold marks by at most 1 pixel, and after the third the six screens equal the second pass's. The app's 24 tests pass on the computer, and when I list its allocations with `tinygo build -print-allocs=tinywater`, they are all constructors: nothing allocates while the app runs, and a test that draws a frame and counts allocations passes. I built this version for the Pico and have not flashed it to the device.
+What did not change is what you see. The six screens are byte-identical to the six drawn before the port, except that the bar's threshold marks moved by at most 1 pixel. The app's 24 tests pass on the computer, and when I list its allocations with `tinygo build -print-allocs=tinywater`, they are all constructors: nothing allocates while the app runs, and a test that draws a frame and counts allocations passes. It builds for the Pico; I have not flashed it.
 
 ## What the abstractions cost
 
-tinygui keeps a harness, `internal/overhead`, that pairs each abstraction with a hand-written version that draws the same bytes with the same allocations, none, and measures the difference. At v0.3.0 there are 17 pairs, and a release check fails when one of them costs more than 32 bytes over its recorded baseline, allocates, or disappears. It passed: `ohcheck: ok, 17 pairs within 32 B of the baseline main, no allocations`.
+tinygui keeps a harness, `internal/overhead`, that pairs each abstraction with a hand-written version that draws the same bytes with the same allocations, none, and measures the difference. At v0.3.0 there are 17 pairs, and a release check fails when one of them costs more than 32 bytes over its recorded baseline, allocates, or disappears. All 17 pairs are within 32 B of the baseline, and none allocates.
 
 These are the flash costs of 12 of the 17 pairs on an RP2040, the abstraction's program minus the hand-written one, with the empty program's 16,712 bytes taken off both:
 
@@ -177,7 +177,7 @@ Each row is one pair: the abstraction's program against the hand-written one.
 | `page` | +2,400 B |
 | `banded` | +44,064 B |
 
-What the pairs compare, where I can say it plainly:
+What the pairs compare:
 
 - `fill`: an interface call on `fb.Canvas` against a concrete `*fb.Mono`;
 - `label`: `ValueLabel` against hand-placed `strconv`;
@@ -193,11 +193,11 @@ Of these 12, the label is the only one smaller than the hand-written version. RA
 
 ## How it compares
 
-Next to LVGL and Fyne, tinygui covers 34 of the 38 features on my own list of widgets, layouts, navigation, input and theming. That list is mine and not everything those libraries have, and it is a table of what is present, not of quality or speed. The four it does not have yet are text entry, a spinner, page-transition animation and touch input.
+Next to LVGL and Fyne, tinygui covers 34 of the 38 features on my own list of widgets, layouts, navigation, input and theming. That list is mine and not everything those libraries have, and it is a table of what is present, not of quality or speed. The four it does not have are text entry, a spinner, page-transition animation and touch input.
 
 ## Try it
 
-The two examples run with the commands above. The waterer needs its Pico to run: I have built it for the Pico but not flashed it. To build it:
+The two examples run with the commands above. The waterer needs its Pico to run. It builds for the Pico; I have not flashed it. To build it:
 
 ```sh
 git clone \
