@@ -30,8 +30,6 @@ DNDM was inspired by work on distributed, decentralised, autonomous routing prot
 
 Before the Go library there was an earlier version of this in Python, in my personal repositories. It worked very well, but slowly. That code is not in the dndm repository and I link nothing for it. I wanted to fold DNDM into EasyRobot, but decided a separate library was best.
 
-The inspiration is LibP2P, Named Data Networks, general Pub/Sub architectures and ROS, and the main purpose is a framework for seamless decentralised, distributed and modular architectures, primarily for robotic applications.
-
 ## The problem: who talks to whom
 
 The NDN project, which I come to below, starts from how the Internet was built. In its words, the Internet "was designed as a communication network so the only entities that could be named in its packets were communication endpoints", and it is now used mostly as a distribution network ([NDN executive summary](https://named-data.net/project/execsummary/)). That is the project arguing for its own design, so take it as an argument. But it names the thing that bothers me in a robot: the packet says where, and the program has to know where.
@@ -62,7 +60,7 @@ DNDM keeps the idea that data is addressed by a name. A **route** is the message
 
 The meeting works through two declarations. An **Intent** says "I can publish this route". An **Interest** says "I want this route". When an Interest matches an Intent they are linked, and the Intent is told that someone is interested, so it starts publishing instead of publishing into the void ([README](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/README.md#L47-L51)). The same API works inside one process, over a link such as TCP, UDP or serial, and over a mesh of peers, because the Router holds endpoints of those kinds ([README](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/README.md#L61-L65)).
 
-I took the idea and not the whole design, and these are the differences, all from the code:
+I took the idea and not the whole design, and these are the differences:
 
 - **An Interest here is a standing subscription,** not a one-shot request. It delivers messages while a matching Intent exists ([interest.go](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/interest.go#L24-L28)). In NDN an Interest pulls one Data.
 - **There is an Intent,** a producer-side declaration that NDN has no counterpart of.
@@ -76,7 +74,7 @@ What it solves: a publisher and a subscriber meet by route name and type, with n
 
 ## What is in the library
 
-Described by what it is, from the code and the notes in the repository:
+What is in it:
 
 - a link protocol file with nanopb options, and a zero-allocation DATA codec, for small devices; a link that waits for a Hello before it carries data, route ids per session with a quarantine, and a cap on the table;
 - a mesh that handles connection generations, refuses closed connections and breaks ties between simultaneous dials;
@@ -86,4 +84,4 @@ Described by what it is, from the code and the notes in the repository:
 
 ## Where it stands
 
-This post is where DNDM comes from and what it borrows. I have not run it on a robot; the robot diagram in the README is a design drawing. What I tested and measured on the wire and in image sizes is in [the next post](/blog/dndm-wire-small-devices/).
+This post is where DNDM comes from and what it borrows. I have not run it on a robot; the robot diagram in the README is a design drawing. The wire, and how small devices speak it, are in [the next post](/blog/dndm-wire-small-devices/).
