@@ -234,4 +234,4 @@ go test -count=1 \
 
 ## What is next
 
-The input half, reading the PCM1802, is a separate story that I write up on its own. The code for all of it is in [EasyRobot](https://github.com/itohio/EasyRobot), and the pedal that uses both is the [lofi noise pedal](/blog/lofi-noise-pedal/).
+The input half, reading the PCM1802, is its own story: [I2S in with TinyGo: reading a PCM1802 on an RP2040](/blog/i2s-in-tinygo-rp2040-pcm1802/). The code for all of it is in [EasyRobot](https://github.com/itohio/EasyRobot), and the pedal that uses both is the [lofi noise pedal](/blog/lofi-noise-pedal/).
