@@ -21,7 +21,7 @@ tags:
 
 The first picture my UnitV ever gave me was black: every pixel was zero. The camera was alive, the sensor answered on its bus, and the K210 said it had captured a frame, but the frame was all zeros. This post is about what fixed that, and about everything I built after it so that I could look at a picture from a K210 running TinyGo: the capture, a small framed protocol that carries the image over a serial wire, and a web page in one HTML file that draws it. The code is in [EasyRobot](https://github.com/itohio/EasyRobot).
 
-I will also say where it stops. The detector that is meant to draw boxes on those pictures does not boot from the current main of my repository, and the stream is slow. Both are below, with numbers.
+I will also say where it stops. The YOLOX detector that was meant to draw boxes on those pictures does not boot from the current main of my repository, and its stream is slow. The faster SSD detector now sends boxes for every camera frame, but still no image. All of it is below, with numbers.
 
 <div><a href="path.svg"><img src="path.svg" width="640" height="700" loading="lazy" title="Diagram: from sensor to page. Tap for full size." alt="Diagram of five stages from top to bottom: the OV2640 sensor gives a 320 by 240 RGB565 image of 153,600 bytes, the K210 DVP captures it in 57.3 milliseconds, the frame encoder cuts it into 38 chunks, the serial port at 115200 baud takes 13.4 seconds for an image, and one HTML file checks every chunk and draws the image"></a></div>
 
@@ -150,7 +150,11 @@ The other detector I ran, SSD-MobileNet on the K210's KPU, is the opposite case.
 
 The YOLOX camera stream works, on an older build. On today's main it does not boot: the firmware prints `fatal error: out of memory` in setup, on every reset. Bisecting on the board found the first bad change; the build before it boots. My best guess is that a 24-byte growth of one struct pushed the loader past a limit on contiguous memory, but that is a guess, and a fix is coming. So I will not tell you to build the camera example from main and expect boxes. The board in front of me runs the last build that boots.
 
-When it runs, it is slow. At that build one frame takes 38.8 seconds: the capture is under 70 ms, the letterbox 125 ms, the detection 25 seconds and the send 13.4 seconds. That is 0.026 frames a second. This is a stream for stills, not video, and the SSD path is not wired to the camera or to the page at all.
+When it runs, it is slow. At that build one frame takes 38.8 seconds: the capture is under 70 ms, the letterbox 125 ms, the detection 25 seconds and the send 13.4 seconds. That is 0.026 frames a second. This is a stream for stills, not video.
+
+The SSD detector is the other way round: it is wired to the camera now, and it sends boxes but no picture. Built in its camera mode, the program captures the sensor's scaled 256 by 256 output, runs the detector and writes, for every frame, a short detection record: the frame number, the boxes, scores and class ids, and the stage times. In one run on my board, 189 frames took 188.3 ms each to capture, prepare and detect, and with the serial writes a frame came every 197.75 ms, about five a second. Ten resets in a row each booted and ran 26 or 27 frames with no fatal error. I decoded 337 records from the board with my scanner and found no CRC failure and no gap in the numbering. The page reads those records too: it draws each one's boxes and class names on a plain 256 by 256 background, with the stage times, and marks it "boxes only".
+
+Three cautions. At the default score threshold of 0.5 nothing I pointed the camera at scored high enough to draw a box, so those records are empty. The 337 records came from a build with the threshold lowered to 0.25, and I have not checked their boxes against what was in front of the lens, so I do not call them right. And no person has yet watched the page draw them from a live board; I decoded the stream with a tool and drove the replay file in the page. The [camera mode of the SSD example](https://github.com/itohio/EasyRobot/tree/49713da63bc37c4864cd86c9986c6fc95a1d968c/drivers/unitv/examples/ssd) is on main, but the code in this post is pinned to the version in the try-it below.
 
 ## Try it
 
@@ -172,4 +176,4 @@ The first command rewrites `drivers/unitv/examples/yolo/web/replay.bin`, and a t
 
 ## What is next
 
-Real pictures. When the capture and boxes stream runs from main again, this post gets the images that now sit under its preview notes: a frame from the board, drawn by the page, and the page with its boxes and stage times. Next to it is the other half of the K210 story, the neural-network kernels and the YOLO model that run on its KPU.
+Real pictures. The SSD stream sends boxes and no image yet. When the stream carries the frame as well, and the YOLOX build boots from main again, this post gets the images that now sit under its preview notes: a frame from the board, drawn by the page, and the page with its boxes and stage times. Next to it is the other half of the K210 story, the neural-network kernels and the YOLO model that run on its KPU.
