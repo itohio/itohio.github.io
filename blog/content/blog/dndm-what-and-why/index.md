@@ -22,7 +22,7 @@ A robot has a temperature sensor, a screen and a logger. The logger wants every 
 
 DNDM stands for Decentralized Named Data Messaging. It is a Go library, a framework for seamless decentralised, distributed and modular architectures, primarily for robotic applications. It is inspired by LibP2P, Named Data Networks, Pub/Sub architectures and ROS. The code is on GitHub: [itohio/dndm](https://github.com/itohio/dndm). This post is the idea: the problem, the answer that named data networking gives, and how DNDM takes it and changes it. The bytes on the wire, and how a small device speaks them, are in [the next post](/blog/dndm-wire-small-devices/), which also explains why I chose protobuf for the messages.
 
-One limit first. I ran nothing of DNDM for this post: what I say about it is what the code says, as I read it at [the version I read](https://github.com/itohio/dndm/tree/455b147bc9fb8ba09ae3c35f72ade866463660bf/). Where a sentence is my reasoning and not a source, I say so.
+One limit first: I have not run DNDM on a robot. The code this post describes is [here](https://github.com/itohio/dndm/tree/455b147bc9fb8ba09ae3c35f72ade866463660bf/).
 
 ## Where it came from
 
@@ -30,13 +30,13 @@ DNDM was inspired by work on distributed, decentralised, autonomous routing prot
 
 Before the Go library there was an earlier version of this in Python, in my personal repositories. It worked very well, but slowly. That code is not in the dndm repository and I link nothing for it. I wanted to fold DNDM into EasyRobot, but decided a separate library was best.
 
-The README says the inspiration in its own words: LibP2P, Named Data Networks, general Pub/Sub architectures and ROS. Today's README puts it in one line, and adds that the main purpose is a framework for seamless decentralised, distributed and modular architectures, primarily for robotic applications.
+The inspiration is LibP2P, Named Data Networks, general Pub/Sub architectures and ROS, and the main purpose is a framework for seamless decentralised, distributed and modular architectures, primarily for robotic applications.
 
 ## The problem: who talks to whom
 
 The NDN project, which I come to below, starts from how the Internet was built. In its words, the Internet "was designed as a communication network so the only entities that could be named in its packets were communication endpoints", and it is now used mostly as a distribution network ([NDN executive summary](https://named-data.net/project/execsummary/)). That is the project arguing for its own design, so take it as an argument. But it names the thing that bothers me in a robot: the packet says where, and the program has to know where.
 
-There are three common answers, and I will say plainly what each costs me. The costs below are my reading of how each works, not measurements; I found nothing that measures them.
+There are three common answers, and each costs something.
 
 - **Talk to an address.** The robot connects to the sensor. That is simple and fast, and the robot has to know the sensor, and so does the UI, and so does the logger. Move the sensor and you update every client.
 - **Use a broker.** MQTT is "a Client Server publish/subscribe messaging transport protocol", with a Server that "acts as an intermediary between Clients which publish Application Messages and Clients which have made Subscriptions" ([MQTT 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html)). Publishers and subscribers no longer know each other. But the broker is a place, and every client has to know it and reach it.
@@ -70,9 +70,9 @@ I took the idea and not the whole design, and these are the differences, all fro
 - **Matching is on the exact route.** The linker looks a route up by its id ([linker.go](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/linker.go#L106-L111)), and a peer is chosen for forwarding by a simple prefix test on the path ([peer.go](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/peer.go#L76-L78)). There is no longest-prefix matching on hierarchical names as in NDN's forwarding table.
 - **No content store.** DNDM does not cache delivered data, and it does not answer from an intermediate cache. "Any node can answer" is true here only in the sense that any node holding a matching Intent can be linked to an Interest.
 - **A message has no name of its own.** DNDM names routes, not individual messages; the header has a timestamp, a type, a `want_result` flag, a `signature` field and the route ([header.proto](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/proto/types/core/header.proto#L24-L31)). The `signature` field is reserved and I do not claim any signing.
-- **Hashed routes are an option.** A route can be written as `prefix#hash`, which hides the path and type; the hasher is handed in, with SHA-1 and FNV adapters you opt into. The code comment calls it an object-capability model, and the hash is an unkeyed SHA-1 of the type and path, so anyone who knows both can compute it. Read it as a way to avoid printing a name, not as security.
+- **Hashed routes are an option.** A route can be written as `prefix#hash`, which hides the path and type; the hasher is handed in, with SHA-1 and FNV adapters you opt into. It is meant as an object-capability model, and the hash is an unkeyed SHA-1 of the type and path, so anyone who knows both can compute it. Read it as a way to avoid printing a name, not as security.
 
-What I can say it solves, no more: a publisher and a subscriber meet by route name and type, with no address of either in my code; the Intent and Interest match links them and tells the publisher; one API covers in-process, link and mesh; and the type is checked through the protobuf name in the route. It does not do NDN's caching, multi-hop prefix routing or signed data.
+What it solves: a publisher and a subscriber meet by route name and type, with no address of either in my code; the Intent and Interest match links them and tells the publisher; one API covers in-process, link and mesh; and the type is checked through the protobuf name in the route. It does not do NDN's caching, multi-hop prefix routing or signed data.
 
 ## What is in the library
 
@@ -86,4 +86,4 @@ Described by what it is, from the code and the notes in the repository:
 
 ## Where it stands
 
-I wrote this to say where DNDM comes from and what it borrows, not to claim that it works on a robot: the README's robot diagram is a design drawing, and I did not run DNDM for this post. What I did run, and measure, on the wire and on a small chip is in [the next post](/blog/dndm-wire-small-devices/).
+This post is where DNDM comes from and what it borrows. I have not run it on a robot; the robot diagram in the README is a design drawing. What I tested and measured on the wire and in image sizes is in [the next post](/blog/dndm-wire-small-devices/).
