@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="840" viewBox="0 0 1100 840" role="img" aria-labelledby="t d">
+<title id="t">Animation: a ring of three DMA descriptors, and an underrun that plays silence</title>
+<desc id="d">Illustration, not a measurement. Three descriptors point to each other in a ring. The DMA reads them in turn and sends the buffer each one points to, while the processor refills the one that just finished. In a second pass the processor falls behind, the DMA catches up with it and the output plays a silence buffer, with no error and no count, as TinyGo's I2S for the ESP32-S3 does. Not run on a board.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .h { font-size: 36px; font-weight: 700; }
+  .l { font-size: 32px; }
+  .s { font-size: 28px; fill: #3a3a3a; }
+  .st { font-size: 34px; font-weight: 700; }
+  .cap { fill: #e3ecf3; stroke: #6f8294; stroke-width: 4; }
+  .el1 { fill: #cfe3f5; stroke: #0077b8; stroke-width: 3; }
+  .el2 { fill: #d9d9d9; stroke: #666; stroke-width: 3; }
+  .bk { fill: #111; }
+  .wh { fill: #fff; stroke: #111; stroke-width: 3; }
+  .patch { stroke: #444; stroke-width: 3; }
+  .ax { stroke: #999; stroke-width: 2; fill: none; }
+  .ln { stroke: #1f4fcf; stroke-width: 6; fill: none; stroke-linejoin: round; }
+  .mk { stroke: #c2650a; stroke-width: 6; }
+  .arw { stroke: #c2650a; stroke-width: 10; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+  .box { fill: #eef6fc; stroke: #0077b8; stroke-width: 3; }
+  .cpu { fill: #fff7ee; stroke: #c2650a; stroke-width: 3; }
+  .dma { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 3; }
+  .tok { fill: #bcd0f7; stroke: #1f4fcf; stroke-width: 3; }
+  .word { fill: #bcd0f7; stroke: #1f4fcf; stroke-width: 3; }
+  .bar { fill: #1a8a4a; }
+  .barbg { fill: #eef2f6; stroke: #9aa3ab; stroke-width: 2; }
+  .bad { fill: #b81f5c; }
+  .ar { stroke: #1a8a4a; stroke-width: 6; fill: none; stroke-linecap: round; }
+  .ar2 { stroke: #c2650a; stroke-width: 6; fill: none; stroke-linecap: round; }
+  .fl { font-size: 28px; font-weight: 700; fill: #c2650a; }
+</style>
+<defs><marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker><marker id="mo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2650a"/></marker></defs>
+<rect x="4" y="4" width="1092" height="832" rx="14" fill="#fff" stroke="#d5dade" stroke-width="2"/>
+<rect class="dma" x="440.0" y="95.0" width="220" height="90" rx="10" ></rect><text class="l" x="550" y="150" text-anchor="middle">descriptor 0</text><rect class="dma" x="604.5448267190434" y="380.0" width="220" height="90" rx="10" ></rect><text class="l" x="714" y="435" text-anchor="middle">descriptor 1</text><rect class="dma" x="275.4551732809566" y="380.0" width="220" height="90" rx="10" ></rect><text class="l" x="385" y="435" text-anchor="middle">descriptor 2</text><path class="ar" marker-end="url(#mg)" d="M605.9452410844748,236.9 L658.5995856345686,328.1"/><path class="ar" marker-end="url(#mg)" d="M602.6543445500939,425.0 L497.3456554499061,425.0"/><path class="ar" marker-end="url(#mg)" d="M441.40041436543135,328.1 L494.05475891552527,236.89999999999998"/><text class="s" x="550" y="338" text-anchor="middle">each points to the next</text><circle r="20" fill="#1a8a4a" cx="385.5" cy="363.0"><animate attributeName="cx" dur="14s" repeatCount="indefinite" keyTimes="0;0.0714;0.1786;0.2857;0.3929;0.5;0.6071;1" values="550.0;550.0;714.5;385.5;550.0;714.5;385.5;385.5" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/><animate attributeName="cy" dur="14s" repeatCount="indefinite" keyTimes="0;0.0714;0.1786;0.2857;0.3929;0.5;0.6071;1" values="78.0;78.0;363.0;363.0;78.0;363.0;363.0;363.0" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle><circle r="20" fill="#c2650a" cx="385.5" cy="487.0"><animate attributeName="cx" dur="14s" repeatCount="indefinite" keyTimes="0;0.1071;0.2143;0.3214;0.4286;0.5;1" values="385.5;385.5;550.0;714.5;385.5;385.5;385.5" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/><animate attributeName="cy" dur="14s" repeatCount="indefinite" keyTimes="0;0.1071;0.2143;0.3214;0.4286;0.5;1" values="487.0;487.0;202.0;487.0;487.0;487.0;487.0" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1"/></circle><text class="s" x="100" y="110" text-anchor="start">green: the DMA reads here</text><text class="s" x="100" y="150" text-anchor="start">orange: the CPU refills here</text><g opacity="0"><rect class="bad" x="300" y="520" width="500" height="64" rx="10" ></rect><text class="l" x="550" y="565" text-anchor="middle">silence buffer sent</text><animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.6429;0.9286" values="0;1;0" calcMode="discrete"/></g><g opacity="0"><text class="st" x="550" y="660" text-anchor="middle">The DMA reads a descriptor and sends its buffer</text><text class="s" x="550" y="702" text-anchor="middle">the CPU refills the one that just finished</text><animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.2857" values="1;0" calcMode="discrete"/></g><g opacity="0"><text class="st" x="550" y="660" text-anchor="middle">The CPU keeps one step ahead</text><text class="s" x="550" y="702" text-anchor="middle">the ring never runs dry</text><animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.2857;0.6071" values="0;1;0" calcMode="discrete"/></g><g opacity="0"><text class="st" x="550" y="660" text-anchor="middle">The CPU falls behind: underrun</text><text class="s" x="550" y="702" text-anchor="middle">silence is sent, with no error and no count</text><animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.6071;0.9286" values="0;1;0" calcMode="discrete"/></g><g opacity="0"><text class="st" x="550" y="660" text-anchor="middle">TinyGo, ESP32-S3, not run on a board</text><animate attributeName="opacity" dur="14s" repeatCount="indefinite" keyTimes="0;0.9286" values="0;1" calcMode="discrete"/></g><text class="s" x="550" y="810" text-anchor="middle">Illustration. Not a measurement.</text></svg>
