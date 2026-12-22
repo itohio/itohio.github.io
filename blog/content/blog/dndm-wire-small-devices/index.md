@@ -25,7 +25,7 @@ A Go program on my laptop and a TinyGo board at the other end of a serial cable 
 
 DNDM, Decentralized Named Data Messaging, is a Go library ([itohio/dndm](https://github.com/itohio/dndm)) that has to run on a small chip as well as on a laptop. It names data instead of addresses; [the first post](/blog/dndm-what-and-why/) says what that means and where the idea came from. This one covers why I chose protobuf, how one `.proto` file gives the host and the device the same typed messages, one frame byte by byte, the `edge` package that lets a TinyGo board publish and subscribe with no Router, how the arm's image shrank on an RP2040 as DNDM lost weight, a SAMD21 attempt that did not fit, and five bugs the work found, each with a failing test and its fix.
 
-The limits first, because they matter. Everything here is a host test, a host build or a TinyGo build size. Nothing in this post ran on a chip. I read the code of [the version I tested](https://github.com/itohio/dndm/commit/455b147bc9fb8ba09ae3c35f72ade866463660bf).
+The limits first, because they matter. Everything here is a host test, a host build or a TinyGo build size. Nothing in this post ran on a chip. The dndm code I cite is [at this version](https://github.com/itohio/dndm/commit/455b147bc9fb8ba09ae3c35f72ade866463660bf).
 
 ## Why protobuf
 
@@ -229,11 +229,11 @@ The example payload is the arm's `ManipulatorState` ([manipulator.proto:87-91](h
 | 81..84 | message length | `0x22` = 34 |
 | 85..118 | `ManipulatorState` | 34 B |
 
-The body length, 111, is 4 + 69 + 4 + 34. A test in EasyRobot pins this frame: `TestManipulatorStateGoldenFrame` ([drivers/manipulator/link/golden_test.go:68](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L68)). Its bytes are in `goldenSections` ([lines 32-44](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L32-L44)), one hex row per field. The test encodes a `ManipulatorState` with `codec.AppendMessageTo`, the encoder the arm's send path ends in, from the dndm version I tested (EasyRobot's `go.mod` requires it), with a fixed header: timestamp 1234567890, type `MESSAGE` and the route `easyrobot.manipulator.planar`. It compares the result with those rows.
+The body length, 111, is 4 + 69 + 4 + 34. A test in EasyRobot pins this frame: `TestManipulatorStateGoldenFrame` ([drivers/manipulator/link/golden_test.go:68](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L68)). Its bytes are in `goldenSections` ([lines 32-44](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L32-L44)), one hex row per field. The test encodes a `ManipulatorState` with `codec.AppendMessageTo`, the encoder the arm's send path ends in, from the dndm version EasyRobot's `go.mod` requires, with a fixed header: timestamp 1234567890, type `MESSAGE` and the route `easyrobot.manipulator.planar`. It compares the result with those rows.
 
 The example fixes the header timestamp. The arm stamps each frame it sends with the time in nanoseconds, which is a 9-byte varint where the example's 1234567890 takes 5. So a real frame is 123 bytes, with header length 73 and body length 115, and it differs on every send. Every other byte is the same. A second test, `TestTheArmSendsTheGoldenFrame` ([line 107](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L107)), sends the same state through the arm's `link.Open` and checks that the real frame is 123 bytes ([lines 133-135](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L133-L135)), that its header timestamp field is 10 bytes ([lines 136-138](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L136-L138)), and that it equals the golden frame once the header timestamp is masked ([lines 151-153](https://github.com/itohio/EasyRobot/blob/176a2dace31a09641c6a79b3c0051448f8c7e73e/drivers/manipulator/link/golden_test.go#L151-L153)). The arm does not send exactly these 119 bytes, then: it sends this frame with a different timestamp.
 
-To run both tests from a clean clone:
+To run both tests:
 
 ```sh
 git clone \
@@ -250,7 +250,7 @@ Both print `--- PASS`.
 
 The route is `MessageName@path`, written by `routeString` ([route.go:71-73](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/route.go#L71-L73)): `types.control.ManipulatorState@easyrobot.manipulator.planar`. That is an example route; the arm firmware uses `easyrobot.manipulator.raw`. The route text is 59 of the 119 bytes, and a hashed route, `prefix#hash`, is the shorter id. The hasher is handed in by the caller.
 
-The frame has no checksum. There is no CRC in `codec`, and a search for `crc` or `checksum` in `codec` and `network/stream` of the version I tested finds nothing. A reader finds a frame by the magic number and the length checks. When the magic is wrong or the length is out of range, `FrameReader.Next` ([codec/frame_reader.go:79](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/codec/frame_reader.go#L79)) drops to `resync`, which searches for the next magic. That is the first bug in the list at the end.
+The frame has no checksum. Neither `codec` nor `network/stream` has a CRC or a checksum. A reader finds a frame by the magic number and the length checks. When the magic is wrong or the length is out of range, `FrameReader.Next` ([codec/frame_reader.go:79](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/codec/frame_reader.go#L79)) drops to `resync`, which searches for the next magic. That is the first bug in the list at the end.
 
 ## A small device on the wire: edge
 
@@ -285,7 +285,7 @@ for {
 }
 ```
 
-It is a documentation example, not a tested program: `handleConfig`, `handleTarget` and `updateMotion` are placeholders. The arm firmware, `drivers/manipulator` in [EasyRobot](https://github.com/itohio/EasyRobot), does run on `dndm/edge` in the tree I build below, and that one is a real program. `Open` ([drivers/manipulator/link/open.go:24-39](https://github.com/itohio/EasyRobot/blob/f60770979f680fec20df58aa8dd35ee1bb743701/drivers/manipulator/link/open.go#L24-L39)) calls `edge.New`, `edge.Publish` for `ManipulatorState` on the path, and `edge.Subscribe` for the path plus `.config` and the path plus `.target`. `main.go` calls it over `devices.NewBlockingSerial(uart)` ([line 123](https://github.com/itohio/EasyRobot/blob/f60770979f680fec20df58aa8dd35ee1bb743701/drivers/manipulator/main.go#L123)) and sends the state at [line 163](https://github.com/itohio/EasyRobot/blob/f60770979f680fec20df58aa8dd35ee1bb743701/drivers/manipulator/main.go#L163), ignoring `edge.ErrNoInterest`. There is no Router in it: `tinygo list -target=xiao-rp2040 -deps ./drivers/manipulator` lists, of dndm, only `errors`, the root package, `types/core`, `network`, `types/p2p`, `endpoint/remote`, `codec`, `network/stream` and `edge`, and no `x/bus`. Its build size is the first of the size tables below.
+It is a documentation example, not a tested program: `handleConfig`, `handleTarget` and `updateMotion` are placeholders. The arm firmware, `drivers/manipulator` in [EasyRobot](https://github.com/itohio/EasyRobot), does run on `dndm/edge` in the tree built below, and that one is a real program. `Open` ([drivers/manipulator/link/open.go:24-39](https://github.com/itohio/EasyRobot/blob/f60770979f680fec20df58aa8dd35ee1bb743701/drivers/manipulator/link/open.go#L24-L39)) calls `edge.New`, `edge.Publish` for `ManipulatorState` on the path, and `edge.Subscribe` for the path plus `.config` and the path plus `.target`. `main.go` calls it over `devices.NewBlockingSerial(uart)` ([line 123](https://github.com/itohio/EasyRobot/blob/f60770979f680fec20df58aa8dd35ee1bb743701/drivers/manipulator/main.go#L123)) and sends the state at [line 163](https://github.com/itohio/EasyRobot/blob/f60770979f680fec20df58aa8dd35ee1bb743701/drivers/manipulator/main.go#L163), ignoring `edge.ErrNoInterest`. There is no Router in it: of dndm it pulls in only `errors`, the root package, `types/core`, `network`, `types/p2p`, `endpoint/remote`, `codec`, `network/stream` and `edge`, and no `x/bus`. Its build size is the first of the size tables below.
 
 What the package exports, in short ([edge/edge.go](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/edge/edge.go), 191 lines):
 
@@ -298,12 +298,12 @@ A second `Run` while one runs returns `ErrRunning` at once, and a `Run` after `C
 
 Three places differ from my first sketch of the edge. `C()` carries `proto.Message`, not `T`, because a typed channel costs a converter goroutine per route; `Recv` is typed. `New` starts the link reader, because `Publish` needs the initialised endpoint, and `Run` only waits. And `SetTTL` was added to the remote endpoint. `Poll()`, a read from the caller's own loop with no reader goroutine, and `Recv(dst)` are not in the package. I put them off.
 
-What I measured, on the host's Go runtime, with the package's tests on the version I tested:
+What the package's tests show, on the host's Go runtime:
 
 - `TestSendAllocatesNoMoreThanEncoding`: 0 allocations per state sent, and encoding alone is 0;
 - `TestReceiveAllocatesNoMoreThanTheStreamRead`: 4 per target received, the same as the plain stream's own read;
 - `TestEdgeGoroutines`: 4 goroutines started by the edge with the host subscribed to one route and publishing one. They are the link reader, the TTL renewal timer, one forwarder for the host's interest and one watchdog for the host's intent;
-- `go test -race -count=20 ./edge/` passes on that version.
+- the package's tests also pass under the race detector.
 
 So only `Out.Send` allocates nothing; receiving costs 4 allocations, and the edge is not goroutine-free. On a TinyGo target, no goroutine count was measured, and TinyGo's `-print-stacks` does not size the goroutines it lists.
 
@@ -311,9 +311,9 @@ So only `Out.Send` allocates nothing; receiving costs 4 allocations, and the edg
 
 There are four size tables below, and each is a different program or target. Do not compare rows across tables. The sizes are what TinyGo 0.43.0 (Go 1.27.2) prints with `-size`: flash, and static RAM (data and bss), with no heap or stacks. The first table is the arm as pushed, and you can rebuild it. The other three are scratch builds of pushed dndm versions.
 
-### The arm as pushed, from a clean clone
+### The arm as pushed
 
-The arm firmware as pushed in EasyRobot, which requires the dndm version I tested in its `go.mod`, built for `xiao-rp2040`:
+The arm firmware as pushed in EasyRobot, built for `xiao-rp2040`:
 
 ```sh
 git clone \
@@ -327,7 +327,7 @@ GOWORK=off tinygo build \
   ./drivers/manipulator
 ```
 
-With TinyGo 0.43.0 (Go 1.27.2, LLVM 22.1.4) on darwin/arm64 the build prints `code 451044 data 8728 bss 25028 | flash 459772 ram 33756`, and the `.uf2` has the MD5 `f9be50f17bfc315b67cac687cd76c1a7`. There is no `go.work` in the clone, and a second build gave the same sizes and the same MD5. This is an image size: the arm has not run on a board, and there is no SAMD21 build of it. The rows below are not comparable with this one, because they are other EasyRobot trees and other dndm versions.
+With TinyGo 0.43.0 (Go 1.27.2, LLVM 22.1.4) on darwin/arm64 the build prints `code 451044 data 8728 bss 25028 | flash 459772 ram 33756`. This is an image size: the arm has not run on a board, and there is no SAMD21 build of it. The rows below are not comparable with this one, because they are other EasyRobot trees and other dndm versions.
 
 ### The arm stand-in on an RP2040: what each change saved
 
@@ -344,7 +344,7 @@ The program is EasyRobot's `drivers/manipulator`, built for `waveshare-rp2040-ze
 | logging opt-in | 536,660 | 35,948 |
 | route hash opt-in | 486,452 | 35,892 |
 
-The mocks row was measured twice, with two slightly different stand-ins: 790,292 and 58,808, and 790,164 and 58,680. The chain total uses the first. The logging step uses the second, 790,164 to 536,660, because its before and after come from the same build set.
+Two slightly different stand-ins give the mocks row 790,292 B and 58,808 B, or 790,164 B and 58,680 B. The chain total uses the first. The logging step uses the second, 790,164 to 536,660, because its before and after come from the same build set.
 
 | Change | Flash saved | RAM saved |
 |---|---|---|
@@ -371,7 +371,7 @@ For these, the program is the real arm firmware for `xiao-rp2040`, `-size full .
 | `EncodeMessage` header from a pool | 502,460 | 36,164 |
 | one-intent `Send` inline | 502,748 | 36,164 |
 
-The host numbers behind them come from the notes on the changes. `handleMsg` allocated 7 per received message and must allocate none when the channel has room ([test](https://github.com/itohio/dndm/commit/a41e788cdfb28008a736e15dda3de640909cd7a4), [fix](https://github.com/itohio/dndm/commit/159f8eb031ae1f2408ca54e88c8a9a139f94599a)). `EncodeMessage` allocated 1 per frame, the header, and must allocate none ([test](https://github.com/itohio/dndm/commit/a51783ccf23c1771288639d6dd8f58d556dc7234), [fix](https://github.com/itohio/dndm/commit/9d4af2732fb44c0483cbf7e872045b16eae7a1d1)). `FanOutIntent.Send` with one intent allocated 4 and ran it on a new goroutine, and must do neither ([test](https://github.com/itohio/dndm/commit/c1e5d52888ecdf39474128956fa737e962f8022a), [fix](https://github.com/itohio/dndm/commit/3eeb9311ad30955a989c47a7813f34f681c1b717)). The image grew 428 B of flash and 20 B of RAM from the H2 row to the H7 row. The arm firmware was not measured for resync, TTL, the init guard or the narrower `x/bus`.
+On the host, `handleMsg` allocated 7 per received message and must allocate none when the channel has room ([test](https://github.com/itohio/dndm/commit/a41e788cdfb28008a736e15dda3de640909cd7a4), [fix](https://github.com/itohio/dndm/commit/159f8eb031ae1f2408ca54e88c8a9a139f94599a)). `EncodeMessage` allocated 1 per frame, the header, and must allocate none ([test](https://github.com/itohio/dndm/commit/a51783ccf23c1771288639d6dd8f58d556dc7234), [fix](https://github.com/itohio/dndm/commit/9d4af2732fb44c0483cbf7e872045b16eae7a1d1)). `FanOutIntent.Send` with one intent allocated 4 and ran it on a new goroutine, and must do neither ([test](https://github.com/itohio/dndm/commit/c1e5d52888ecdf39474128956fa737e962f8022a), [fix](https://github.com/itohio/dndm/commit/3eeb9311ad30955a989c47a7813f34f681c1b717)). The image grew 428 B of flash and 20 B of RAM from the H2 row to the H7 row. The arm firmware was not measured for resync, TTL, the init guard or the narrower `x/bus`.
 
 ### The edge, with no Router: probe programs
 
@@ -396,7 +396,7 @@ The XIAO SAMD21 has 248 KiB of flash (a 253,948 B region) and 32 KiB of RAM. Its
 - the same with two trims, one that registers no mesh types and one that gives a `Peer` no `net/url`: 232,236 B, links, 21,712 B spare;
 - the edge assembly with lite types: 165,408 B of flash and 8,964 B of RAM, links.
 
-What did not fit is RAM. On the router path, the live heap after GC was 56,480 to 61,152 B over 4 samples, from TinyGo's own accounting in a 64-bit host process, against a heap region of 23,016 B on the real image. The edge assembly's live heap was 36,512 B with the host not pinging, and 41 to 45 KB while the host pings every 3 s, against a heap region of about 23 KB. Both figures come from a 64-bit host, not the chip, and the verdicts of the two analyses were "no safe fit" and "does not fit". Goroutines cost heap too: TinyGo gives each a 2,048 B stack from the same heap, and the router path had 21 goroutines as written and 10 after four cuts.
+What did not fit is RAM. On the router path, the live heap after GC was 56,480 to 61,152 B, from TinyGo's own accounting in a 64-bit host process, against a heap region of 23,016 B on the real image. The edge assembly's live heap was 36,512 B with the host not pinging, and 41 to 45 KB while the host pings every 3 s, against a heap region of about 23 KB. Both figures come from a 64-bit host, not the chip, and both say it does not fit. Goroutines cost heap too: TinyGo gives each a 2,048 B stack from the same heap, and the router path had 21 goroutines as written and 10 after four cuts.
 
 So DNDM and the edge are not supported on the SAMD21, and nothing here ran there. I chose the RP2040 for the arm, and the SAMD21 split stays documented for later. It would need a `Poll()` with fixed buffers and no reader goroutine, and a lite-types split for flash; neither is built.
 
@@ -412,7 +412,7 @@ There was one correction on the way. My first sketch of the edge said the gorout
 | A `Container` hung on a closed link | [test](https://github.com/itohio/dndm/commit/a826c18715b5ccea5a8ca141c7c31cc1c80e2a06) | [fix](https://github.com/itohio/dndm/commit/2d49af6cf25a663f3d6f3fd006bb7545d9ecee54) |
 | A closed `Stream` still wrote | [test](https://github.com/itohio/dndm/commit/691f30dd9e0357f50a4c43b8682b00694a1ac249) | [fix](https://github.com/itohio/dndm/commit/54707d9531c047031a28cb82804855f4a5cf5799) |
 
-For each, I ran the named test on the version with the test and on the version with the fix, in a clean extract of each version: it fails at the first and passes at the second.
+Each test fails on the version that adds it and passes on the version with the fix.
 
 - **The codec could not resync.** `TestFrameReaderSkipsGarbageBetweenFrames` feeds garbage between frames. The fix is `FrameReader`, described above.
 - **Idle routes died.** Each registration asked for 1 minute and nothing renewed it. On the host, a config sent after 1 m 15 s idle got "no interest" and the edge received none; with the TTL off the send succeeded and the edge received it. `TestIdleRouteSurvivesItsTTL` is the failing test. I did not take my first sketch's "TTL 0 by default". The fix renews each registration at half its TTL, so a registration is sent twice per TTL, one renewal can be lost, and a peer that is gone stops renewing and still expires after one TTL. [A second change](https://github.com/itohio/dndm/commit/2262b0536b64d444d48ddd36655aff320c0dc1b4) pins it with `TestRenewalsComeAtLeastTwicePerTTL`. The constants:
@@ -440,7 +440,7 @@ One bug is open: a bare hashed route id fails `RouteFromString` on the remote en
 
 ## Try it
 
-From a clone, at the version this post was read at:
+From a clone:
 
 ```sh
 git clone \
@@ -479,9 +479,9 @@ git status --short types
 make build
 ```
 
-In a clean extract of that version `make proto` gave a `types/embedded.pb.go` byte-identical to the committed one, and `make build` built both programs. `make proto-lint` in the repository root printed nothing and exited 0. I did not run the two programs together.
+`make proto` gives a `types/embedded.pb.go` byte-identical to the committed one, `make build` builds both programs, and `make proto-lint` in the repository root prints nothing and exits 0. I have not run the two programs together.
 
-The arm's size is the build in "How big it is", from a clean clone of EasyRobot. The change tables have no command.
+The arm's size is the build in "How big it is", by the commands in that section. The change tables have no command.
 
 ## What is missing
 
