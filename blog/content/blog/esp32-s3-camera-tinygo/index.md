@@ -3,7 +3,7 @@ title: "An ESP32-S3 camera in TinyGo: OV3660, PSRAM, USB frames"
 date: 2026-12-22T22:45:00+02:00
 draft: false
 slug: esp32-s3-camera-tinygo
-description: "A camera driver, an 8 MB PSRAM driver and a USB webcam for the XIAO ESP32-S3 Sense, all in TinyGo with no ESP-IDF: what I measured, and why the code is still on a branch."
+description: "A camera driver, an 8 MB PSRAM driver and a USB webcam for the XIAO ESP32-S3 Sense, all in TinyGo with no ESP-IDF: what I measured, and why the code is on a branch, not in main."
 thumbnail: "thumbnail.png"
 codeMaxLines: 30
 author: admin
@@ -19,7 +19,7 @@ tags:
  - Embedded
 ---
 
-My first picture from the ESP32-S3 camera was a room: a window with white blinds, a wall, a cable, with some green smear on the wall where the colour was still wrong. TinyGo had no driver for this camera and none for the memory it needs, so everything between the sensor and that picture is code I had to write. This post is that story, with the numbers I measured on one board.
+My first picture from the ESP32-S3 camera was a room: a window with white blinds, a wall, a cable, with some green smear on the wall where the colour was wrong. TinyGo had no driver for this camera and none for the memory it needs, so everything between the sensor and that picture is code I had to write. This post is that story, with the numbers I measured on one board.
 
 One thing before the rest: this code is on a branch of [EasyRobot](https://github.com/itohio/EasyRobot) called `esp32cam`, and it is not merged into main. I paused it in mid-November and main has moved a long way since. The links and the try-it below point at the branch's last version, and I say again at the end what that means.
 
@@ -58,7 +58,7 @@ Before writing anything I checked what TinyGo 0.43 gives this chip. It builds, i
 
 The ESP32-S3 captures a camera with LCD_CAM in its camera mode, which clocks bytes in from the data lines, and a GDMA channel that writes them into memory through a chain of descriptors. The CPU does nothing while a frame arrives. My first working version was a probe: 320 by 240 in YUV422, 153,600 bytes a frame, sent over the USB console in the same framed format my K210 camera uses, which I wrote about in [the UnitV post](/blog/unitv-k210-camera-tinygo/). Five frames out of five arrived with their CRCs intact, and the fourth is the room from the top of this post.
 
-Then a ring of two buffers, so that a new frame is captured while the last is read. In three runs of 100 frames, every frame was complete, none was bad and no vertical sync was missed, at 11.10 frames a second, which is the sensor's own rate at those settings. Both of those results are from my probe code, written before the driver took its final form, so they show that the hardware path works, not that the driver on the branch does the same.
+Then a ring of two buffers, so that a new frame is captured while the last is read. In three runs of 100 frames, every frame was complete, none was bad and no vertical sync was missed, at 11.10 frames a second, which is the sensor's own rate at those settings. Both of those results are from my probe code, written before the driver took its final form. They show that the hardware path works, and nothing more.
 
 A five-minute test of the streaming over USB at 320 by 240 in colour gave 1,625 images with no CRC error, no dropped image and no lost chunk. That is 5.41 images a second at the host and 812 KB a second. The firmware sends every other sensor frame on purpose: 5.43 a second of the sensor's 11.10. It is one run of five minutes. I make no claim past it.
 
@@ -149,21 +149,21 @@ With the pieces in place the `webcam` example is a small webcam on a USB wire: i
 
 *Chart: frames a second by image size. Tap for full size.*
 
-The biggest size is limited by the sensor's JPEG timing and about 1 MB a second over USB. The 9.3 frames a second looks like the rate of the sensor's binned mode, which is an inference. A browser using Web Serial read 513 KB a second from it.
+The biggest size is limited by the sensor's JPEG timing and about 1 MB a second over USB. The 9.3 frames a second looks like the rate of the sensor's binned mode. A browser using Web Serial read 513 KB a second from it.
 
-Exposure and gain have read-back. With gain at 8.0, a manual exposure of 39.9 ms and one of 79.9 ms gave a flat patch whose mean brightness differed by a factor of 1.93, where 2 is expected and I allowed 15 percent. Set 40,000 µs and the sensor reads 39,905 µs, set 80,000 µs and it reads 79,925 µs. The view of this camera looks narrow. The scaled mode already covers the sensor's whole 2048 by 1536 array, and a window is 6.4 times narrower, so what I see is the lens on a small sensor, not a setting. The lens is my inference from third-party notes. Only the window ratio is measured.
+Exposure and gain have read-back. With gain at 8.0, a manual exposure of 39.9 ms and one of 79.9 ms gave a flat patch whose mean brightness differed by a factor of 1.93, where 2 is expected and I allowed 15 percent. Set 40,000 µs and the sensor reads 39,905 µs, set 80,000 µs and it reads 79,925 µs. The view of this camera looks narrow. The scaled mode already covers the sensor's whole 2048 by 1536 array, and a window is 6.4 times narrower, so I think what I see is the lens on a small sensor, not a setting. Only the window ratio is measured.
 
 > Preview note, removed before publishing: image comes from an ESP32 capture: the same scene in the scaled mode and in a centre window, side by side, to show the field of view. Slot 3.
 
 ## Where it stands
 
-All of this is a branch. `esp32cam` is on GitHub and its code builds, but it is not merged. Since I parked it, I have moved the camera packages in main from `drivers/camera` to `x/devices/camera`, and the branch still uses the old paths, so merging it is real work. I did not do it. I also paused it at a state a reviewer had not seen as a whole: the driver patches were reviewed and accepted with small fixes, the webcam example and its browser client needed two fixes, one of them a missing check of where a request comes from, and both are in the branch, and I have no review of the final version as one piece.
+All of this is a branch. `esp32cam` is on GitHub and its code builds, but it is not merged. Since I parked it, I have moved the camera packages in main from `drivers/camera` to `x/devices/camera`, and the branch uses the old paths, so merging it is real work. I have not done it.
 
 What it does not do: no Wi-Fi, so no streaming over the air, and no neural network on this chip. The ticket for YOLO on the ESP32-S3 is blocked.
 
 ## Try it
 
-You need an XIAO ESP32-S3 Sense to see a picture. Without one you can still build the firmware and run the tests. This starts from a clone of the branch's last version:
+You need an XIAO ESP32-S3 Sense to see a picture. Without one you can build the firmware and run the tests. This starts from a clone of the branch's last version:
 
 ```sh
 git clone \
@@ -180,8 +180,8 @@ tinygo build \
   -o webcam.bin .
 ```
 
-In a clean copy of that version with TinyGo 0.43.0, the `webcam`, `psramjpeg`, `camid`, `controls` and `frame` examples all build, and the tests of the camera, frame, sensor, OV2640, OV3660, PSRAM and webcam-command packages pass. To see the picture, flash `webcam.bin` and use the browser client in `cmd/camclient`, or `cmd/camframe` on the host, which decodes the frame stream into images. I have not run those two host steps again for this post.
+In a clean copy of that version with TinyGo 0.43.0, the `webcam`, `psramjpeg`, `camid`, `controls` and `frame` examples all build, and the tests of the camera, frame, sensor, OV2640, OV3660, PSRAM and webcam-command packages pass. To see the picture, flash `webcam.bin` and use the browser client in `cmd/camclient`, or `cmd/camframe` on the host, which decodes the frame stream into images. Those two host steps need a board, and I have not run them.
 
 ## What is next
 
-Real pictures. This post waits for captures from the board, and the notes above mark where they go. After that, bringing the branch up to main and giving it the review it never got. If you want the K210 side of the same frame format, it is in [the UnitV post](/blog/unitv-k210-camera-tinygo/), and the neural-network side of that chip is in [the K210 kernels post](/blog/k210-neural-networks-tinygo/).
+Real pictures. This post waits for captures from the board, and the notes above mark where they go. After that, bringing the branch up to main. If you want the K210 side of the same frame format, it is in [the UnitV post](/blog/unitv-k210-camera-tinygo/), and the neural-network side of that chip is in [the K210 kernels post](/blog/k210-neural-networks-tinygo/).
