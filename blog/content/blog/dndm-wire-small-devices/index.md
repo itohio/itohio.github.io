@@ -29,12 +29,12 @@ The limits first, because they matter. Everything here is a host test, a host bu
 
 ## Why protobuf
 
-What I wanted from a packet format was small: easy to define, the same on every side, and checked by tools instead of by me. Protobuf's own overview describes it as a language-neutral mechanism for serializing structured data: you define the structure once in a `.proto` file and use generated code to write and read it in several languages ([protobuf overview](https://protobuf.dev/overview/)). The project says it is smaller and faster than JSON. I did not measure that on DNDM's messages, so I give no number for it.
+What I wanted from a packet format was small: easy to define, the same on every side, and checked by tools instead of by me. Protobuf's own overview describes it as a language-neutral mechanism for serializing structured data: you define the structure once in a `.proto` file and use generated code to write and read it in several languages ([protobuf overview](https://protobuf.dev/overview/)). The project says it is smaller and faster than JSON. I give no number for it.
 
 Here is how it sits against the others, from what each project says about itself:
 
 - **JSON** is text with "a small set of formatting rules" ([RFC 8259](https://www.rfc-editor.org/rfc/rfc8259)). You can read it with your eyes and it needs no schema. Protobuf has a JSON mapping too, but its own guide lists it as less efficient than the binary format and with weaker schema-evolution guarantees ([protobuf JSON guide](https://protobuf.dev/programming-guides/json/)).
-- **CBOR** is a binary format designed for small code and fairly small messages ([RFC 8949](https://www.rfc-editor.org/rfc/rfc8949)). It has no schema. As I read it, that means no generation step, and also no generated types and no schema to check field changes against.
+- **CBOR** is a binary format designed for small code and fairly small messages ([RFC 8949](https://www.rfc-editor.org/rfc/rfc8949)). It has no schema. That means no generation step, and also no generated types and no schema to check field changes against.
 - **FlatBuffers** reads serialized data in place, with no parsing step and no heap, and its own page says its code is an order of magnitude bigger than protobuf's ([FlatBuffers](https://flatbuffers.dev/)). For a microcontroller that zero-copy access is attractive. I did not use it, and I am not saying it is worse.
 - **A hand-packed struct** is the smallest and the fastest, but then the field order, the sizes, the endianness and the padding are the protocol, and every side has to keep them in step by hand.
 - **gRPC** is not an alternative: it uses protobuf for its messages and adds service calls on top ([gRPC](https://grpc.io/docs/what-is-grpc/introduction/)). DNDM uses protobuf messages only, over its own framing. There is no `service` in `proto/types`, and the codec marshals the header and the message with `proto.MarshalOptions.MarshalAppend` (`codec/codec.go:147-154`). Protobuf for the messages, my own link for the delivery.
@@ -146,7 +146,7 @@ The schema carries its own rules. The wire for DNDM's link layer starts with a s
   reserved 7 to 15;
 ```
 
-That is how the rules are kept: a comment that every generator reads and one `reserved` line. The same file is written for nanopb on a microcontroller, and its `link.options` says the sizes are "Not yet run through nanopb", because there is no microcontroller target in the repository. So nanopb is designed for, not run. The TinyGo arm uses protobuf-go-lite types; the sizes are in "How big it is" below.
+That is how the rules are kept: a comment that every generator reads and one `reserved` line. The same file is written for nanopb on a microcontroller, which I have not run: there is no microcontroller target in the repository. The TinyGo arm uses protobuf-go-lite types; the sizes are in "How big it is" below.
 
 The arm's own file shows the numbers at work. These are the fields `ManipulatorTarget` has after its first three ([manipulator.proto:80-85](https://github.com/itohio/EasyRobot/blob/dd28f15a/proto/types/control/manipulator.proto#L80-L85)):
 
@@ -159,18 +159,18 @@ The arm's own file shows the numbers at work. These are the fields `ManipulatorT
   EaseCurve curve = 6;
 ```
 
-Each comment says what absence means. A sender that does not set `mode` is read as `TRACK`, which is the old behaviour, so a sender built from the older file and a receiver built from the newer one still agree. I do not know when those fields were added, and no old firmware parsed a new message on a board.
+Each comment says what absence means. A sender that does not set `mode` is read as `TRACK`, which is the old behaviour, so a sender built from the older file and a receiver built from the newer one still agree. No old firmware has parsed a new message on a board.
 
 ### What is not there
 
-I am telling the truth about two things, because "frontend and edge talk with as much type safety and automation as possible" is the aim and not yet the whole picture.
+Two parts of the frontend-and-edge picture are not in the repositories.
 
-- **There is no frontend in the pushed repositories.** Both sides are Go: the host, and the device in TinyGo. `buf.gen.yaml` in dndm and in EasyRobot lists the Go plugin only, and I found no TypeScript plugin, no `package.json` and no generated TypeScript in either tree. That a browser could use the same `.proto` is the tooling's claim, since protobuf is cross-language; I have not built it. A TypeScript example is a small piece of work I have not done.
-- **Nothing in CI checks the generated files.** dndm's workflow runs `make test` and `make cover` and nothing else. It does not run `make proto-lint` or `make proto-breaking`, and no test regenerates the files and compares them. `proto-breaking` exists; I did not see a record of it being run against an older version. Generation is one command, but staying fresh depends on me.
+- **There is no frontend in the pushed repositories.** Both sides are Go: the host, and the device in TinyGo. `buf.gen.yaml` in dndm and in EasyRobot lists the Go plugin only, and there is no TypeScript plugin, no `package.json` and no generated TypeScript in either tree. A browser could use the same `.proto`, since protobuf is cross-language; I have not built that.
+- **Nothing in CI checks the generated files.** dndm's workflow runs `make test` and `make cover` and nothing else. It does not run `make proto-lint` or `make proto-breaking`, and no test regenerates the files and compares them. `proto-breaking` exists; I have not run it. Generation is one command, but staying fresh depends on me.
 
 ## One frame, byte by byte
 
-A frame is a big-endian preamble followed by a body. The preamble is a 4-byte magic number and a 4-byte body length. The body is a 4-byte header length, the encoded `types.Header`, a 4-byte message length and the encoded message. That is the package comment of `codec` ([codec/codec.go:1-10](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/codec/codec.go#L1-L10)). The constants sit a little lower:
+A frame is a big-endian preamble followed by a body. The preamble is a 4-byte magic number and a 4-byte body length. The body is a 4-byte header length, the encoded `types.Header`, a 4-byte message length and the encoded message. That layout is at the top of `codec` ([codec/codec.go:1-10](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/codec/codec.go#L1-L10)). The constants sit a little lower:
 
 ```go
 // Size of the preamble: 4 bytes magic number, 4 bytes total message size, 4 bytes header size, 4 bytes message size
@@ -260,7 +260,7 @@ The `edge` package connects a small device, such as a microcontroller on a seria
 
 *Diagram: the host, the line and the device. Drawn from the package documentation, not a capture. Tap for full size.*
 
-This is the example from the package comment ([edge/doc.go:15-34](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/edge/doc.go#L15-L34); I removed the leading `//` and tab of the comment):
+This is the example in `edge/doc.go` ([edge/doc.go:15-34](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/edge/doc.go#L15-L34); the leading `//` and tab are removed):
 
 ```go
 link := devices.NewBlockingSerial(machine.Serial) // any io.ReadWriter
@@ -436,7 +436,7 @@ const (
 - **A hung `Container`.** An endpoint inside a `Container` hung when its link closed, because the close callback waited for its own reader: the edge interop test hung in cleanup. `TestEndpointInAContainer_CloseAfterTheLineGoesDownReturns` fails after 2 s ([the test](https://github.com/itohio/dndm/commit/a826c18715b5ccea5a8ca141c7c31cc1c80e2a06)); the fix makes the callback forget the endpoint instead of closing it again.
 - **A closed `Stream` wrote.** On a stuck link `Close` hung, found by the edge stalled-link test. `TestStream_WriteAfterCloseDoesNotTouchTheLink` fails; the fix returns `ErrClosed` without touching the link.
 
-One bug is still open: a bare hashed route id fails `RouteFromString` on the remote endpoint. `TestHashedRouteBareIDFailsRouteFromString` ([route_hash_test.go:44](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/route_hash_test.go#L44)) pins it, and it is not fixed.
+One bug is open: a bare hashed route id fails `RouteFromString` on the remote endpoint. `TestHashedRouteBareIDFailsRouteFromString` ([route_hash_test.go:44](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/route_hash_test.go#L44)) pins it.
 
 ## Try it
 
@@ -483,6 +483,6 @@ In a clean extract of that version `make proto` gave a `types/embedded.pb.go` by
 
 The arm's size is the build in "How big it is", from a clean clone of EasyRobot. The change tables have no command.
 
-## What is next
+## What is missing
 
-Not built yet: a TypeScript client generated from the same `.proto` files, a CI step that lints the schema and checks the generated files are fresh, `Poll()` for boards with 32 KiB of RAM, and the open hashed-route bug. The arm runs on `dndm/edge` in the source, and it has not run on a board. The code is in [itohio/dndm](https://github.com/itohio/dndm) and the arm is in [EasyRobot](https://github.com/itohio/EasyRobot).
+There is no TypeScript client generated from the same `.proto` files, no CI step that lints the schema and checks the generated files are fresh, no `Poll()` for boards with 32 KiB of RAM, and the hashed-route bug is open. The arm runs on `dndm/edge` in the source, and it has not run on a board. The code is in [itohio/dndm](https://github.com/itohio/dndm) and the arm is in [EasyRobot](https://github.com/itohio/EasyRobot).
