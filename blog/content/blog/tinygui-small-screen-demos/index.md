@@ -21,7 +21,7 @@ series:
  - tinygui
 ---
 
-**TinyGo is Go for tiny spaces. tinygui is UI for tiny spaces.** This post is about what it takes to put a screen on a small chip with [tinygui](https://github.com/itohio/tinygui), my UI library: a hello screen, a fire effect and a real app, and for each one what it costs. The code is tinygui at its tag [v0.3.0](https://github.com/itohio/tinygui/tree/v0.3.0), commit 3ba705d.
+A screen with a button on it, and a counter that goes up when you press, fits in one short Go file. What I wanted to know is what that costs on a chip. **TinyGo is Go for tiny spaces. tinygui is UI for tiny spaces.** So here are three programs built on [tinygui](https://github.com/itohio/tinygui), my UI library: a hello screen, a fire effect and a real app, and for each one the lines, the flash and the allocations. The code is tinygui at its tag [v0.3.0](https://github.com/itohio/tinygui/tree/v0.3.0).
 
 <div>
 <a href="stack.svg"><img src="stack.svg" width="1100" height="560" loading="lazy" title="Diagram: the tinygui stack, display to main. Tap for full size." alt="Diagram of the tinygui stack from the bottom: the display, fb framebuffers, draw helpers, the ui root package, widget and layout and container, and the main and screen function of the application itself; beside it, the path of one button press from the board button to press, the button callback and the next draw of the value label"></a>
@@ -132,7 +132,7 @@ That writes 60 frames, 320 × 240, in a few seconds, the build and the downloads
 
 ## A real app: the waterer
 
-The third demo is a real app: my waterer, [tinywater](https://github.com/itohio/tinywater), ported to tinygui, at [commit 756a3e1](https://github.com/itohio/tinywater/tree/756a3e14293abd14d28f055a977d5c22bb35c581). It does not require v0.3.0, only an earlier pushed tinygui commit, with no `replace` directive in `go.mod`.
+The third demo is a real app: my waterer, [tinywater](https://github.com/itohio/tinywater), ported to tinygui ([the port](https://github.com/itohio/tinywater/tree/756a3e14293abd14d28f055a977d5c22bb35c581)). It does not require v0.3.0, only an earlier pushed tinygui version, with no `replace` directive in `go.mod`.
 
 It was a real device, and I built it. It had four peristaltic pumps and four capacitive soil-moisture sensors, all run from one Pico. A USB-C port alone could not supply enough current for all four pumps, so the waterer ran from 12 V: a small USB-C power-delivery sink board, which AliExpress sells as a "decoy", asked the charger for 12 V, and a 5 V DC-DC buck converter fed the Pico from it. It is not in use any more.
 
