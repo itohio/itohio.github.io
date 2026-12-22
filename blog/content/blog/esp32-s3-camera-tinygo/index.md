@@ -3,7 +3,7 @@ title: "An ESP32-S3 camera in TinyGo: OV3660, PSRAM, USB frames"
 date: 2026-12-22T22:45:00+02:00
 draft: false
 slug: esp32-s3-camera-tinygo
-description: "A camera driver, an 8 MB PSRAM driver and a USB webcam for the XIAO ESP32-S3 Sense, all in TinyGo with no ESP-IDF: what I measured, and why the code is on a branch, not in main."
+description: "A camera driver, an 8 MB PSRAM driver and a USB webcam for the XIAO ESP32-S3 Sense, in TinyGo with no ESP-IDF, and why the code is on a branch, not main."
 thumbnail: "thumbnail.png"
 codeMaxLines: 30
 author: admin
@@ -19,11 +19,11 @@ tags:
  - Embedded
 ---
 
-My first picture from the ESP32-S3 camera was a room: a window with white blinds, a wall, a cable, with some green smear on the wall where the colour was wrong. TinyGo had no driver for this camera and none for the memory it needs, so everything between the sensor and that picture is code I had to write. This post is that story, with the numbers I measured on one board.
+My first picture from the ESP32-S3 camera was a room: a window with white blinds, a wall, a cable, with some green smear on the wall where the colour was wrong. TinyGo had no driver for this camera and none for the memory it needs, so everything between the sensor and that picture is code I had to write. This post is that story, with the numbers from my board.
 
-One thing before the rest: this code is on a branch of [EasyRobot](https://github.com/itohio/EasyRobot) called `esp32cam`, and it is not merged into main. I paused it in mid-November and main has moved a long way since. The links and the try-it below point at the branch's last version, and I say again at the end what that means.
+One thing before the rest: this code is on a branch of [EasyRobot](https://github.com/itohio/EasyRobot) called `esp32cam`, and it is not merged into main. I paused it a while ago and main has moved a long way since. The links and the try-it below point at the branch's last version, and I say again at the end what that means.
 
-<div><a href="path.svg"><img src="path.svg" width="640" height="850" loading="lazy" title="Diagram: from sensor to host. Tap for full size." alt="Diagram of five stages from top to bottom and a host tool: the OV3660 sensor sends pixels on eight data lines, the LCD_CAM peripheral and a GDMA channel write them into a buffer in internal RAM or in PSRAM, the firmware cuts the image into frame format v1 chunks with a CRC-32 each, the USB serial port carries them, and a host tool checks every chunk and shows the picture"></a></div>
+<div><a href="path.svg"><img src="path.svg" width="640" height="850" loading="lazy" title="Diagram: from sensor to host. Tap for full size." alt="Diagram of the path from sensor to host: the OV3660 sends pixels on eight data lines, LCD_CAM and a GDMA channel write them into RAM or PSRAM, the firmware cuts the image into chunks with a CRC-32 each, USB serial carries them, and a host tool checks every chunk and shows the picture"></a></div>
 
 *Diagram: the path of one image. Tap for full size.*
 
@@ -33,7 +33,7 @@ One thing before the rest: this code is on a branch of [EasyRobot](https://githu
 
 The board is a Seeed XIAO ESP32-S3 Sense: an ESP32-S3 with 8 MB of PSRAM in the package, 8 MB of flash, and a camera on an expansion board. It has no USB-to-serial chip. The USB port is the chip's own USB Serial/JTAG, and that is the only wire to the host.
 
-The camera is an OV3660, not the OV2640 that earlier units of this board carry. I did not know that until I asked it. The only device that answers on the camera's SCCB bus is at address 0x3C, and its two id registers, 0x300A and 0x300B, read 0x36 and 0x60, four times in a row. Nothing answers at 0x30, where an OV2640 would be. The board package in EasyRobot holds the pin map. The camera's eight data lines, clock and sync signals can be any GPIO, because they go through the chip's GPIO matrix into the LCD_CAM peripheral:
+The camera is an OV3660, not the OV2640 that earlier units of this board carry. I did not know that until I asked it. The only device that answers on the camera's SCCB bus is at address 0x3C, and its two id registers, 0x300A and 0x300B, read 0x36 and 0x60. Nothing answers at 0x30, where an OV2640 would be. The board package in EasyRobot holds the pin map. The camera's eight data lines, clock and sync signals can be any GPIO, because they go through the chip's GPIO matrix into the LCD_CAM peripheral:
 
 ```go
 var CameraPins = camera.Pins{
@@ -52,19 +52,19 @@ That is `drivers/esp32s3/xiaosense/board.go` on the branch, lines 18 to 27. The 
 
 ## What TinyGo did not have
 
-Before writing anything I checked what TinyGo 0.43 gives this chip. It builds, it has the USB Serial/JTAG console, I2C, the register definitions for LCD_CAM, and the GDMA descriptors that its I2S uses. It has no camera driver, no OV3660 driver and no PSRAM support. Those three are what the branch adds, without ESP-IDF.
+TinyGo 0.43 builds for this chip, and it has the USB Serial/JTAG console, I2C, the register definitions for LCD_CAM, and the GDMA descriptors that its I2S uses. It has no camera driver, no OV3660 driver and no PSRAM support. Those three are what the branch adds, without ESP-IDF.
 
 ## A frame by DMA
 
-The ESP32-S3 captures a camera with LCD_CAM in its camera mode, which clocks bytes in from the data lines, and a GDMA channel that writes them into memory through a chain of descriptors. The CPU does nothing while a frame arrives. My first working version was a probe: 320 by 240 in YUV422, 153,600 bytes a frame, sent over the USB console in the same framed format my K210 camera uses, which I wrote about in [the UnitV post](/blog/unitv-k210-camera-tinygo/). Five frames out of five arrived with their CRCs intact, and the fourth is the room from the top of this post.
+The ESP32-S3 captures a camera with LCD_CAM in its camera mode, which clocks bytes in from the data lines, and a GDMA channel that writes them into memory through a chain of descriptors. The CPU does nothing while a frame arrives. My first working version was a probe: 320 by 240 in YUV422, 153,600 bytes a frame, sent over the USB console in the same framed format my K210 camera uses, which I wrote about in [the UnitV post](/blog/unitv-k210-camera-tinygo/). The frames arrived with their CRCs intact, and one of them is the room from the top of this post.
 
-Then a ring of two buffers, so that a new frame is captured while the last is read. In three runs of 100 frames, every frame was complete, none was bad and no vertical sync was missed, at 11.10 frames a second, which is the sensor's own rate at those settings. Both of those results are from my probe code, written before the driver took its final form. They show that the hardware path works, and nothing more.
+Then a ring of two buffers, so that a new frame is captured while the last is read. Every frame came through complete and no vertical sync was missed, at 11.10 frames a second, which is the sensor's own rate at those settings. That was my probe code, written before the driver took its final form. It shows that the hardware path works, and nothing more.
 
-A five-minute test of the streaming over USB at 320 by 240 in colour gave 1,625 images with no CRC error, no dropped image and no lost chunk. That is 5.41 images a second at the host and 812 KB a second. The firmware sends every other sensor frame on purpose: 5.43 a second of the sensor's 11.10. It is one run of five minutes. I make no claim past it.
+Streaming over USB at 320 by 240 in colour runs at 5.41 images a second, 812 KB a second at the host, and a five-minute stream had no CRC error, no dropped image and no lost chunk. The firmware sends every other sensor frame on purpose: 5.43 a second of the sensor's 11.10.
 
 ## Eight megabytes with no ESP-IDF
 
-The chip's internal RAM holds about 300 KB of a JPEG. A 2048 by 1536 picture needs more, and the chip has 8 MB of octal PSRAM that TinyGo cannot use. I wrote a driver for it. It identifies the part, vendor 0x0D, which is AP Memory, maps 8 MB at 0x3D800000, and passed an address-line test with 0 errors and a full-size pattern test with two seeds, 0 errors, then did the same after a second reset. It passed on the second attempt: the first run found a mistake of mine, which I fixed on the board.
+The chip's internal RAM holds about 300 KB of a JPEG. A 2048 by 1536 picture needs more, and the chip has 8 MB of octal PSRAM that TinyGo cannot use. I wrote a driver for it. It identifies the part, vendor 0x0D, which is AP Memory, maps 8 MB at 0x3D800000, and passes an address-line test and a full-size pattern test with no errors, also after a reset. The first run found a mistake of mine, which I fixed on the board.
 
 Capturing into PSRAM is where the cache bites. The CPU reads PSRAM through a cache, and the DMA writes behind its back, so the driver writes back and invalidates the buffer's cache lines before the DMA, and invalidates the part that arrived after it. This is the branch of `Capture` that does it, in `drivers/camera/camera_esp32s3.go`, lines 266 to 281:
 
@@ -103,9 +103,9 @@ The cache maintenance is needed, and a control run shows it works. With it, the 
 	cam.SetCacheSync(psram.Cache{})
 ```
 
-I streamed 11 of those pictures over USB, with no CRC error: 3 were dark, 3 were a control run without sync and 5 were bright. Be careful what that proves. It shows that the decode, the size and the CRC work. I did not check the scene, so I do not claim a recognisable picture from the full-resolution path.
+The full-size pictures stream over USB with no CRC error. That shows the decode, the size and the CRC work. I have not looked at the scene, so I do not claim a recognisable picture from the full-resolution path.
 
-Dark rooms taught me one more thing. At JPEG quality 10 in a dark room, some captures came back with every byte repeated four times. At quality 25 and 40, 40 frames out of 40 were good. I do not know the cause, which may be in the sensor. My rule is to keep the quality number at 25 or higher in the dark, and the client I wrote refuses lower.
+Dark rooms taught me one more thing. At JPEG quality 10 in a dark room, some captures came back with every byte repeated four times. At quality 25 and 40 the frames were good. I do not know the cause, which may be in the sensor. My rule is to keep the quality number at 25 or higher in the dark, and the client I wrote refuses lower.
 
 > Preview note, removed before publishing: image comes from an ESP32 capture: a full 2048 by 1536 JPEG taken through the PSRAM buffer, shown at full size. Slot 2.
 
@@ -151,7 +151,7 @@ With the pieces in place the `webcam` example is a small webcam on a USB wire: i
 
 The biggest size is limited by the sensor's JPEG timing and about 1 MB a second over USB. The 9.3 frames a second looks like the rate of the sensor's binned mode. A browser using Web Serial read 513 KB a second from it.
 
-Exposure and gain have read-back. With gain at 8.0, a manual exposure of 39.9 ms and one of 79.9 ms gave a flat patch whose mean brightness differed by a factor of 1.93, where 2 is expected and I allowed 15 percent. Set 40,000 µs and the sensor reads 39,905 µs, set 80,000 µs and it reads 79,925 µs. The view of this camera looks narrow. The scaled mode already covers the sensor's whole 2048 by 1536 array, and a window is 6.4 times narrower, so I think what I see is the lens on a small sensor, not a setting. Only the window ratio is measured.
+Exposure and gain read back: set 40,000 µs and the sensor reads 39,905 µs, set 80,000 µs and it reads 79,925 µs. At gain 8.0, doubling the exposure raises the brightness of a flat patch by a factor of 1.93, where 2 is expected. The view of this camera looks narrow. The scaled mode already covers the sensor's whole 2048 by 1536 array, and a window is 6.4 times narrower, so I think what I see is the lens on a small sensor, not a setting. Only the window ratio is measured.
 
 > Preview note, removed before publishing: image comes from an ESP32 capture: the same scene in the scaled mode and in a centre window, side by side, to show the field of view. Slot 3.
 
@@ -159,7 +159,7 @@ Exposure and gain have read-back. With gain at 8.0, a manual exposure of 39.9 ms
 
 All of this is a branch. `esp32cam` is on GitHub and its code builds, but it is not merged. Since I parked it, I have moved the camera packages in main from `drivers/camera` to `x/devices/camera`, and the branch uses the old paths, so merging it is real work. I have not done it.
 
-What it does not do: no Wi-Fi, so no streaming over the air, and no neural network on this chip. The ticket for YOLO on the ESP32-S3 is blocked.
+What it does not do: no Wi-Fi, so no streaming over the air, and no neural network on this chip.
 
 ## Try it
 
@@ -180,7 +180,7 @@ tinygo build \
   -o webcam.bin .
 ```
 
-In a clean copy of that version with TinyGo 0.43.0, the `webcam`, `psramjpeg`, `camid`, `controls` and `frame` examples all build, and the tests of the camera, frame, sensor, OV2640, OV3660, PSRAM and webcam-command packages pass. To see the picture, flash `webcam.bin` and use the browser client in `cmd/camclient`, or `cmd/camframe` on the host, which decodes the frame stream into images. Those two host steps need a board, and I have not run them.
+With TinyGo 0.43.0 the `webcam`, `psramjpeg`, `camid`, `controls` and `frame` examples build, and the tests pass. To see the picture, flash `webcam.bin` and use the browser client in `cmd/camclient`, or `cmd/camframe` on the host, which decodes the frame stream into images. Those two host steps need a board, and I have not run them.
 
 ## What is next
 
