@@ -54,41 +54,23 @@ Two things get in the way, and both are real on a board.
 
 ## DMA on the RP2040
 
-The RP2040 has one DMA controller with 12 channels, a read and a write master on the bus, and one word moved each clock. A channel is four live registers: the read address, the write address, the transfer count and a control word. The control word picks the transfer size, which addresses increment, the ring, the chain target, the request that paces the channel, and tells you whether it is busy. The same four registers appear at four addresses, called aliases, in four orders, and the last one of each alias is a trigger: writing it starts the channel. So an interrupt handler can set up and start the next transfer with a single write. Writing a trigger does nothing if the channel is disabled or already running, and writing zero to one does not start it, which is how a chain of control blocks ends ([datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf), 2.5.1 to 2.5.2).
+The RP2040 has one DMA controller with 12 channels. A channel is four live registers: the read address, the write address, the transfer count and a control word. The same registers appear at four addresses, called aliases, and the last register of each alias is a trigger: writing it starts the channel, so one write sets up and starts the next transfer. A trigger does nothing if the channel is disabled or already running ([datasheet](https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf), 2.5.1 to 2.5.2). The requests that pace a channel are numbered, and 63 is "permanent", for transfers that should not be paced at all (2.5.3).
 
-The requests that pace a channel are numbered. The PIO state machines have four transmit and four receive requests each, then come SPI, UART, PWM, I2C, the ADC and the flash streaming port, then four internal timers, and 63 is "permanent", for transfers that should not be paced at all (2.5.3). That is the number my first example uses.
-
-Everything else in this section is what I built on that. TinyGo 0.43.0 has no public DMA API for the RP2040: it has an unexported channel struct and an array of channels, and the only user is SPI write, which waits for the transfer to finish. So the DMA in [EasyRobot](https://github.com/itohio/EasyRobot) is a device of its own, `x/devices/dma`. It is a resource, not a driver: it hands out channels and owns every DMA register, and it knows nothing about any peripheral. In the first half I drive a channel myself, with the smallest program I could write. In the second the program claims channels and hands them to the I2S port, which is what the [lofi noise pedal](/blog/lofi-noise-pedal/) does for its audio. In between come the pitfalls, each with its source.
+TinyGo 0.43.0 has no public DMA API for the RP2040. Its only user of DMA is SPI write, which starts a transfer and busy-waits on the channel's BUSY bit, and it has no PIO or I2S driver. So the DMA in [EasyRobot](https://github.com/itohio/EasyRobot) is a device of its own, `x/devices/dma`: a resource, not a driver. It hands out channels, owns every DMA register and knows nothing about any peripheral. First I drive a channel myself, then I hand channels to the I2S port, as the [lofi noise pedal](/blog/lofi-noise-pedal/) does for its audio.
 
 <div><a href="owners.svg"><img src="owners.svg" width="1100" height="470" loading="lazy" title="Diagram: DMA as its own device, handed to the device that needs it. Tap for full size." alt="Diagram of who owns what, drawn from the code. A program claims DMA channels and PIO state machines from their devices and hands them to the I2S port, which reaches the channels only through the methods of the DMA device. A script checks that no file outside the DMA device names a DMA register."></a></div>
 
 *Diagram: who owns what. Drawn from the code, not a capture. RP2040 only. Tap for full size.*
 
-### The DMA device and its rule
+### The device and its rule
 
-The RP2040 has one DMA controller with 12 channels. The package keeps the bookkeeping, in an allocator that runs and is tested on a host, and the register access of the channels, behind the `rp2040` build tag. The rule behind its shape is mine: DMA is its own device and owns every DMA register, including the channel interrupt-enable bits and the chip-wide DMA interrupt. The program allocates the channels and hands them to the device that needs them, and a device that uses DMA never reads or writes a DMA register. DMA never changes the system clock either.
+The rule behind its shape is mine: DMA owns every DMA register, and never changes the system clock. The program claims the channels and hands them to the device that needs them, and that device never touches a DMA register. A script enforces it: `scripts/check-dma-owner.sh` fails when any Go file outside `x/devices/dma` names a DMA register, a DMA interrupt constant or the DMA base address. On a clean copy of the version I tested it answered `check-dma-owner: ok`. It does not prove there is no other route to the block, such as an address computed from another constant.
 
-A script enforces it. `scripts/check-dma-owner.sh` fails when any Go file outside `x/devices/dma` names a DMA register, a DMA interrupt constant or the DMA base address. On a clean copy of the version I tested it answered `check-dma-owner: ok (1609 Go files outside x/devices/dma name no DMA register, reset or base address; 1611 Go files outside x/devices/pio name no PIO register, reset or base address)`. The script says itself what it does not prove: another route to the block, such as an address computed from another constant.
-
-The claim calls are small. `Claim()` returns the lowest free channel. `ClaimPair()` returns the lowest free chain pair, channels 2k and 2k+1, for a device that chains a channel to its partner. The first pair of a fresh chip is 0,1 and the second 2,3. Release refuses a channel that was not claimed. The allocator is not safe for concurrent use: you claim and release at start-up, from one core, and nothing on an audio path calls it.
-
-```go
-func (a *Allocator) ClaimPair() (Pair, error) {
-	for c := Channel(0); c+1 < Channels; c += 2 {
-		if pair := uint16(3) << c; a.claimed&pair == 0 {
-			a.claimed |= pair
-			return Pair{c, c + 1}, nil
-		}
-	}
-	return Pair{None, None}, fmt.Errorf("dma: no free chain pair of %d channels: %w", Channels, devices.ErrInvalidState)
-}
-```
-
-The device has grown since I first wrote this. It can now reserve a channel for code outside the allocator, with names for the two channels TinyGo's own SPI transmit path uses, so a program that also writes SPI can keep them out of the way. And a control word can set a ring: the read or write address wraps inside a region of 2 to the power 1 to 15 bytes, which is what a free-running capture paces with a request. Both are covered by host tests; I have not run a ring on a board.
+`Claim()` returns the lowest free channel and `ClaimPair()` the lowest free chain pair, 2k and 2k+1, at start-up and from one core. The device can also reserve channels for code outside it, such as TinyGo's SPI transmit, and a control word can set a ring. Both are host-tested only; I have not run a ring on a board.
 
 ### Drive a channel yourself
 
-A channel is five registers, 0x40 apart: READ_ADDR, WRITE_ADDR, TRANS_COUNT, CTRL_TRIG, which starts the channel when written, and AL1_CTRL, the same control word whose write does not start it. In the device they are methods. `NewConfig` builds the control word: enabled, 32-bit transfers, the channel to chain to, the pacing request, and whether the read and write addresses increment. `Setup` loads the addresses, the count and the control word through AL1, so the channel does not start, and `Trigger` writes the word that does. These are `x/devices/dma/chan_rp2040.go`, lines 43 to 53 and 61 to 69:
+A channel is five registers, 0x40 apart: READ_ADDR, WRITE_ADDR, TRANS_COUNT, CTRL_TRIG, which starts the channel when written, and AL1_CTRL, the same control word whose write does not start it. `NewConfig` builds the control word, `Setup` loads the rest through AL1 so nothing starts, and `Trigger` writes the word that does. These are `x/devices/dma/chan_rp2040.go`, lines 43 to 53 and 61 to 69:
 
 ```go
 func NewConfig(treq uint32, chain Channel, incrRead, incrWrite bool) Config {
@@ -114,9 +96,9 @@ func (c Channel) Setup(read, write, count uint32, cfg Config) {
 func (c Channel) Trigger(cfg Config) { volatile.StoreUint32(reg(c, offTrig), uint32(cfg)) }
 ```
 
-The pacing request says what makes the channel move a word. The package names two: `TREQPIO0TX0`, which is 0, and `TREQPIO0RX0`, which is 4. `NewConfig` takes any number. The one the example needs is the permanent request, 63, which is always asserted, so a channel paced by it is not paced: it moves a word every clock the bus allows. A channel chains to its own index to mean no chaining. Addresses must be aligned to the transfer size; the datasheet leaves that to software, and EasyRobot moves 32-bit words out of `[N]uint32` arrays, which are 4-aligned.
+The example uses the permanent request, 63, so the channel moves a word every clock the bus allows, and chains to its own index, which means no chaining.
 
-The example is [`drivers/dmacopy`](https://github.com/itohio/EasyRobot/tree/a44a3ac67798c23dfd62cdb1a551cb89303fed7a/drivers/dmacopy). It touches no pin and no other peripheral. The program claims a channel, sets it up, starts it, polls the BUSY bit of the control word for a bounded number of reads, checks the channel's count and a word-for-word comparison of two 256-word buffers, and releases the channel. This is `main.go`, lines 43 to 71, with the package comment cut:
+The example is [`drivers/dmacopy`](https://github.com/itohio/EasyRobot/tree/a44a3ac67798c23dfd62cdb1a551cb89303fed7a/drivers/dmacopy). It touches no pin: it claims a channel, copies 256 words, polls BUSY for a bounded number of reads, compares the buffers word for word and releases the channel. This is `main.go`, lines 43 to 71, with the package comment cut:
 
 ```go
 // treqPermanent is the data request that is always asserted: a channel paced by it is not paced, it moves a word every clock the bus allows
@@ -152,23 +134,18 @@ func copyOnce() (word int, count uint32, busy bool, err error) {
 
 **I built `dmacopy` from a clean copy of the pushed commit, and it has not been run on a board.**
 
-The two buffers are package variables, and that matters more than anything else in the file. The garbage collector cannot see the addresses the DMA holds. A package variable never moves and is never freed, while a buffer allocated inside the function could be collected, or sit on the stack of a function that returns, while the channel still moves data to or from it. In the I2S port the buffers are fields of the port struct for the same reason, and a package variable keeps the port reachable while it runs.
+The two buffers are package variables, and that matters most: the garbage collector cannot see the addresses the DMA holds, and a buffer inside the function could be collected, or sit on a stack that returns, while the channel still moves data.
 
 ### The pitfalls
 
-- **Never write the half the DMA may be reading.** An early bug in my driver cleared a transmit half the DMA was playing, so a dropped block cut the audio in the middle and clicked. The fix is that taking a block writes no buffer; a missed block repeats and is counted.
-- **Never re-arm a running channel.** EasyRobot's re-arm refuses if either channel of the half is BUSY, and counts it. Its own reason is that writing a running channel restarts its block at an arbitrary word, and an odd one swaps the channels. That reason is EasyRobot's, and I did not find it in the datasheet. What the datasheet says is that triggering a channel that is already running has no effect.
-- **A late re-arm is a lost block, and it is counted.** The port's stats count skips, busy hits, late releases and underruns and overruns of the FIFOs, and their sum, `Hazards()`, must read 0 on a healthy port.
-- **The audio core must not run from flash.** While one core erases or programs flash, no core may fetch from it. The whole notice path of the port is placed in RAM and may call nothing in flash, and a script, `scripts/check-ramfuncs.sh`, fails on a call into flash. On top of that TinyGo has gotchas on such a path: compiler-inserted nil and bounds checks are calls to panic functions in flash, so the code uses explicit tests and masks.
-- **Core 1 and the garbage collector.** Only core 0 runs the runtime and its collector, which does not scan core 1's stack, so a function on core 1 must not allocate, block, sleep, print or touch the heap.
-- **No cache to flush for RAM.** The RP2040 has no cache on SRAM. Its only cache is a 16 KB cache for flash, which only affects accesses to flash, so software does not have to consider cache coherence unless it programs flash.
-- **Do not read the addresses mid-transfer.** Erratum RP2040-E12: during a wrapping or non-incrementing transfer the reported address is adjusted downward by the transfers in flight. Read TRANS_COUNT instead, as the port's health checks do.
-- **Aborting a channel.** Erratum RP2040-E13: the ABORT bit can clear while transfers are still in flight and a completion interrupt may fire. The workaround is to clear the channel's interrupt enable before aborting, then poll the BUSY bit, not the ABORT bit, clear the spurious interrupt and restore the enable.
-- **Two cores, one allocator.** The DMA interrupt runs on the core that enabled it, and in polled mode only one core may call `Take`.
+- **Never write the half the DMA may be reading.** An early bug of mine cleared a transmit half the DMA was playing, so a dropped block clicked. Now a missed block repeats and is counted.
+- **Never re-arm a running channel.** EasyRobot's re-arm refuses if either channel of the half is BUSY, and counts it. Its reason, that writing a running channel restarts the block at an arbitrary word, is EasyRobot's; I did not find it in the datasheet, which says only that triggering a running channel has no effect. A late re-arm is a lost block, and it is counted: the sum of the port's counters, `Hazards()`, must read 0 on a healthy port.
+- **The audio core must not run from flash, and core 1 must not touch the heap.** While one core programs flash no core may fetch from it, so the port's notice path is placed in RAM, and `scripts/check-ramfuncs.sh` fails on a call into flash. Only core 0 runs the collector, which does not scan core 1's stack.
+- **Two errata.** E12: mid-transfer the reported address is adjusted downward by the transfers in flight, so read TRANS_COUNT instead. E13: the ABORT bit can clear while transfers are in flight, so clear the channel's interrupt enable first and poll BUSY, not ABORT.
 
 ### Hand the channels to a device
 
-The I2S port is the device that needs four channels. The program claims two pairs, the transmit pair first, so they are channels 0,1 and 2,3, claims the PIO state machines and instruction slots, and passes all three to `i2s.New`. The port does not claim or release anything itself, and it keeps its channels for the life of the program: there is no Close. This is [`drivers/i2spass/main.go`](https://github.com/itohio/EasyRobot/tree/83bb5b27f17eaa4dcec161525473b37a3385a903/drivers/i2spass), lines 104 to 118:
+The I2S port needs four channels. The program claims two pairs, transmit first, so they are channels 0,1 and 2,3, claims the PIO state machines and instruction slots, and passes all three to `i2s.New`. The port keeps its channels for the life of the program. This is [`drivers/i2spass/main.go`](https://github.com/itohio/EasyRobot/tree/83bb5b27f17eaa4dcec161525473b37a3385a903/drivers/i2spass), lines 104 to 118:
 
 ```go
 	txDMA, err := dma.Chip.ClaimPair() // the port's DMA channels, claimed here and handed over: transmit first (0,1), then receive (2,3)
@@ -188,15 +165,15 @@ The I2S port is the device that needs four channels. The program claims two pair
 	}
 ```
 
-The hand-in is honest dependency injection, not free assignment. The port's fast path uses the channel numbers as constants, so `New` refuses any pair other than 0,1 for transmit and 2,3 for receive, and any PIO state machines other than 0 and 1 from slot 0. The reason is that the code that notices a finished block runs from RAM and reads the registers at constant offsets.
+The port's fast path reads the registers at constant offsets from RAM, so `New` refuses any pair other than 0,1 for transmit and 2,3 for receive.
 
-Underneath, each direction is a ping-pong. The transmit pair moves a buffer into the PIO transmit FIFO, paced by the FIFO, and the receive pair moves the receive FIFO into a buffer, and each channel's chain-to is the other channel of its pair. The buffers are two halves of 128 words, 64 frames, and they live in the port struct. When one half finishes, the other starts at once, and the CPU must write the finished half's addresses and counts again before the other half finishes: one block time, 1.33 ms at this sample rate. That is derived from the register semantics, and the code says it is not measured. If the CPU is late, the chain starts a channel whose count ran down to 0, which moves nothing, and the block is lost; the port counts it. A self-reloading chain was a deliberate choice not made.
+Each direction is a ping-pong. Each channel's chain-to is the other channel of its pair, and the buffers are two halves of 128 words, 64 frames. When one half finishes the other starts at once, and the CPU must write the finished half's addresses and counts again before the other half finishes: one block time, 1.33 ms at this sample rate. That is derived from the register semantics, and the code says it is not measured. If the CPU is late, the chain starts a channel whose count ran down to 0, which moves nothing, and the block is lost; the port counts it.
 
 <div><a href="pingpong.svg"><img src="pingpong.svg" width="1100" height="470" loading="lazy" title="Diagram: the ping-pong of channels and the CPU's deadline. Tap for full size." alt="Diagram of the ping-pong, drawn from the code. Two chained channels alternate, one half after the other, in the receive and transmit directions. The CPU re-arms the finished half during the block in which the other half moves. The block time of 1.33 milliseconds is derived, not measured."></a></div>
 
 *Diagram: the ping-pong and the CPU's deadline. Drawn from the code, not a capture. Tap for full size.*
 
-The CPU's part is the loop on core 1. `Take` waits for the next block and gives you the received words and the transmit buffer, and `Release` hands them back and notices a late return. The port can notice a finished block in two ways: by interrupt, through the DMA device's dispatcher, or, with `SetPolled(true)`, by `Take` reading the completion bits itself, which is how the example runs the port on the second core:
+The CPU's part is the loop on core 1. `Take` waits for the next block, and `Release` hands it back and notices a late return. With `SetPolled(true)`, `Take` reads the completion bits itself, which is how the example runs the port on the second core:
 
 ```go
 func audio() {
@@ -218,21 +195,11 @@ func audio() {
 }
 ```
 
-#### What the board showed
-
-These are logs of runs on my pedal, of earlier builds than the one above.
-
-- The refactor that moved DMA into its own device changed no bit on the board. A digital loop with no converter sent 4096 frames through PIO and DMA and received them again, and every one of the five steps gave words bit-identical to the baseline, with a lag of 256 words and equal counters. A real capture in the repository checked 382,464 words and found 0 bad.
-- With the low-pass filter on, core 1 spent about 74,000 of 262,144 cycles per 64-frame block (the maximum was 75,147) over 63 report lines, and `hazards` was 0 in every line. That figure includes the filter, not only the port.
-- On the analog loop, 120-second runs of both the old and the new image had every counter at 0. I have no 10-minute pass-through of the current commit: the 10-minute run that exists is of an earlier commit.
-
-### What TinyGo gives you on the RP2040
-
-TinyGo 0.43.0 has no public DMA API for the RP2040. Its only user is SPI write, which starts a transfer and then busy-waits on the channel's BUSY bit, with a note from its author to add an API that starts the transfer without waiting. It has no PIO driver and no I2S driver for the RP2040.
+From logs of runs on my pedal, of earlier builds than the one above: a digital loop sent 4096 frames through PIO and DMA and got them back bit-identical, and a real capture checked 382,464 words and found 0 bad. With the low-pass filter on, core 1 spent about 74,000 of 262,144 cycles per 64-frame block over 63 report lines, and `hazards` was 0 in every line; that figure includes the filter, not only the port. I have no 10-minute pass-through of the current commit.
 
 ### A smaller example: the badge
 
-The Tufty badge's display shows the other way to use the same DMA, without the device. Its code pushes pixels to the screen through a PIO state machine fed by one channel, set up with raw registers (channel 10, halfword transfers, paced by the PIO's transmit request), and then waits for it to finish. The pixel stream took 19.3 ms a frame when the CPU clocked the bytes out itself, and the author's comment in the code gives 80 ns a byte for the PIO; those are the code's own comments, not figures I checked. The point for this post is that the badge starts a transfer and then waits for it, so the processor is not doing other work in the meantime, which is the opposite of the first animation. The badge does not use EasyRobot's DMA device; moving it onto that device is not done.
+The Tufty badge's display shows the same DMA used without the device. Its code pushes pixels through a PIO state machine fed by one channel, set up with raw registers (channel 10, halfword transfers, paced by the PIO's transmit request), and then waits for it to finish. The pixel stream took 19.3 ms a frame when the CPU clocked the bytes out itself, and the code's comment gives 80 ns a byte for the PIO; those are the code's own comments, not figures I checked. The badge waits, the opposite of the first animation. It does not use EasyRobot's DMA device; moving it onto that device is not done.
 
 ## DMA on the ESP32 family
 
