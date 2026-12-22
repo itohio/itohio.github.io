@@ -1,7 +1,7 @@
 ---
 title: "DMA in TinyGo: theory, RP2040, ESP32 and the lofi pedal"
 date: 2026-12-22T23:00:00+02:00
-draft: false
+draft: true
 slug: dma-tinygo-rp2040
 description: "How DMA works, then DMA in TinyGo on the RP2040 and on the ESP32 family, and how it moves audio through my lofi pedal. With animations and the pitfalls."
 thumbnail: "thumbnail.png"
