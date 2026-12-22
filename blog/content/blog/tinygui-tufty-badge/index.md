@@ -45,6 +45,16 @@ The tab bar runs along the top, and these are its pages, in order: **Demos, Dash
 - **Dash, Gauge, Ctrl, Image, Flow, List** and **Log** are the tinygui showcase: widgets, layouts and overlays. The Log page writes a line for every button press, such as `press a` or `press up long`.
 - **Life, Water, Fire, Pong** and **Boids** are the demos. Life is Game of Life with ageing cells, Water is the particle liquid from my [EasyRobot](https://github.com/itohio/EasyRobot) library, and Boids is a flock in a box that the badge's tilt or the buttons turn and shake.
 
+![Animated picture of the Demos home page on the badge: a grid of tiles for Life, Water, Fire, Pong and Boids, with dots, bars and a flock moving inside them and a speed control below](badge-demos.gif "The Demos home page on my badge: a tile for each demo, Life, Water, Fire, Pong and Boids, all moving.")
+
+![Animated picture of the Dash page on the badge: a running clock, the battery voltage, a line of light sensor history, a battery bar and a light bar, and bars for button presses](badge-dash.gif "The Dash page: a running clock, the battery voltage, the light sensor with its history as a line, and the button presses as bars.")
+
+![Animated picture of the badge showing seven pages in turn, each for about a second: Scope, Gauge, Ctrl, Image, Flow, List and Log](badge-tour.gif "A quick tour on my badge: Scope, Gauge, Ctrl, Image, Flow, List and Log. The Scope page is on tufty's tufty-light-scope branch, not on main.")
+
+![Animated picture of the Pong page on the badge with its settings, then Pong full screen with two paddles, the score and the ball in play](badge-pong.gif "The Pong page, and then Pong full screen: two paddles, the score and the ball in play.")
+
+![Animated picture of the Fire demo full screen on a badge held at an angle: orange and yellow flames that lean and flow as the badge tilts](badge-fire.gif "Fire, full screen. The flames lean and flow as I tilt the badge.")
+
 When the badge powers up, a gopher animation plays, and then the app opens on Boids. A button press or a serial command skips the gopher.
 
 ![Animated picture of my Tufty 2040 badge on a cutting mat: the screen is dark, then shows a gopher and the word TinyGo, then the Boids page with its tab bar, a settings list and a footer line that reads build dmaer/cb92fcf+ and 14fps](badge-boot.gif "Power-up on my badge: the gopher, then the Boids page. The footer names the build, dmaer/cb92fcf+, at 14 fps. It is a later build than the code described in this post, and it is not pushed yet.")
