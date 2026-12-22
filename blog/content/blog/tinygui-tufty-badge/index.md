@@ -21,6 +21,14 @@ series:
  - tinygui
 ---
 
+> **Preview note, removed before publishing:** this draft describes the badge firmware at tufty commit 770ea04, and two points are out of date against tufty's pushed `main`, c719710 (a fast-forward of 770ea04); a third is still true there but will change.
+>
+> - **Bands.** The draft says three bands of 80 rows (a 51,200-byte buffer) in the description, the section "Three bands instead of a frame buffer", the code block and the frame-hash test. At c719710 a frame is drawn in five bands of 48 rows, a 30.7 KB buffer: `app/band.go:8` (`BandRows = ScreenH / 5`) and `main_tufty2040.go:31` (`const bandRows = app.BandRows`). Source: pushed c719710, "Boot with the IMU: 48-row bands on the pushed main". The three 80-row bands ran out of heap at boot with the IMU on.
+> - **Frame rate.** The draft says 13 to 21 frames a second. That was measured before the IMU and the boot fix. The pushed c719710 image was booted on the badge with the IMU on and its stats page 13 showed 16 fps and 34 KiB free (`TG-TUFTY-MAINFIX-BOOT-1.md:37`); no other page was measured on it. Separately, an unpushed session image (30-row bands, DMA swap, Scope page) measured Demos 7, Scope 11, Life 12 and Dash 13 fps with the IMU on (`TG-TUFTY-BOOTOOM-2.md:53`). That image is not pushed code and the Scope page is not on `main`, so those four figures are not claims for this post.
+> - **Screen DMA (still true, will change).** The draft describes the panel driver as it is pushed: PIO0 state machine 0 fed by DMA channel 10 through raw DMA registers (`board/lcd.go:35-38, 54-60` at c719710). The swap to EasyRobot's DMA device is not pushed yet; it waits for tinygui's BOARD-2.
+>
+> Every link and the clone block in this draft still pin 770ea04. The article is updated to the pushed code and to his photos before it is published.
+
 **TinyGo is Go for tiny spaces. tinygui is UI for tiny spaces.** This is the first of a few posts about tinygui, my UI library for small screens, and it starts on a Pimoroni Tufty 2040 badge: an RP2040 with 264 KB of RAM and a 320×240 colour screen.
 
 The badge program is [tinytufty2040](https://github.com/itohio/tinytufty2040). It is a home page of live demos plus a showcase of tinygui's widgets, layouts and overlays, and every page is built when the badge starts, so nothing is allocated afterwards. The code below is from the commit [770ea04](https://github.com/itohio/tinytufty2040/tree/770ea040b1168894fb457492548f9337a51e9f32), and each snippet links to its place in it.
