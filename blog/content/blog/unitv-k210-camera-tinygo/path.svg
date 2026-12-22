@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="700" viewBox="0 0 640 700" role="img" aria-labelledby="t1 d1">
+<title id="t1">Diagram: from the camera sensor to the web page</title>
+<desc id="d1">Five stages from top to bottom. The OV2640 sensor gives a 320 by 240 RGB565 image of 153,600 bytes. The K210 DVP captures it into a buffer in 57.3 milliseconds. The frame encoder cuts it into 38 chunks of 154,528 bytes on the wire. The serial port at 115200 baud takes 13.4 seconds for one image. A single HTML file checks every chunk and draws the image. A detection record can follow the last chunk.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 24px; font-weight: 700; }
+  .h { font-size: 24px; font-weight: 700; }
+  .s { font-size: 20px; }
+  .m { font-size: 20px; font-weight: 700; fill: #146c37; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 2.2; }
+  .fw { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 2.2; }
+  .pg { fill: #fff7ee; stroke: #c2650a; stroke-width: 2.2; }
+  .ar { stroke: #1a1a1a; stroke-width: 3.4; fill: none; }
+</style>
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+<rect x="1" y="1" width="638" height="698" rx="10" fill="#ffffff" stroke="#cfd6dc"/>
+<text x="24" y="38" class="t">Diagram: from sensor to page</text>
+
+<rect x="30" y="62" width="400" height="84" rx="8" class="hw"/>
+<text x="46" y="96" class="h">OV2640 sensor</text>
+<text x="46" y="126" class="s">320 × 240, RGB565: 153,600 B</text>
+<rect x="30" y="196" width="400" height="84" rx="8" class="hw"/>
+<text x="46" y="230" class="h">K210 DVP, in TinyGo</text>
+<text x="46" y="260" class="s">Capture(buf) into one buffer</text>
+<rect x="30" y="330" width="400" height="84" rx="8" class="fw"/>
+<text x="46" y="364" class="h">Frame encoder</text>
+<text x="46" y="394" class="s">38 chunks, CRC-32 each</text>
+<rect x="30" y="464" width="400" height="84" rx="8" class="fw"/>
+<text x="46" y="498" class="h">UART at 115200 baud</text>
+<text x="46" y="528" class="s">154,528 B on the wire</text>
+<rect x="30" y="598" width="400" height="84" rx="8" class="pg"/>
+<text x="46" y="632" class="h">One HTML file</text>
+<text x="46" y="662" class="s">checks every chunk, draws it</text>
+
+<path d="M230 146 L230 196" class="ar" marker-end="url(#m)"/>
+<path d="M230 280 L230 330" class="ar" marker-end="url(#m)"/>
+<path d="M230 414 L230 464" class="ar" marker-end="url(#m)"/>
+<path d="M230 548 L230 598" class="ar" marker-end="url(#m)"/>
+
+<text x="446" y="236" class="m">57.3 ms</text>
+<text x="446" y="260" class="s">a frame, measured</text>
+<text x="446" y="510" class="m">13.4 s</text>
+<text x="446" y="534" class="s">an image, measured</text>
+<text x="446" y="632" class="s">Web Serial</text>
+<text x="446" y="656" class="s">or a file</text>
+</svg>
