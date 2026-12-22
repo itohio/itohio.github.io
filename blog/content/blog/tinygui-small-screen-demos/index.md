@@ -1,6 +1,6 @@
 ---
 title: "tinygui demos: a small screen in a few lines of TinyGo"
-date: 2026-12-18T01:15:00+02:00
+date: 2026-12-22T22:55:00+02:00
 draft: false
 slug: tinygui-small-screen-demos
 description: "A hello screen in 20 lines of tinygui, a fire effect on an LED-matrix grid and a real waterer app: what a small TinyGo UI costs in lines, flash and allocations."
@@ -128,7 +128,7 @@ go run \
   -out fire.gif
 ```
 
-That writes 60 frames, 320 × 240, in a few seconds, the build and the downloads included. With the default seed every run draws the same fire, and it is the GIF above, the one in the README, byte for byte; `-seed N` draws another. The same grid widget drives the badge demos in [tinytufty2040](https://github.com/itohio/tinytufty2040).
+That writes 60 frames, 320 × 240, in a few seconds, the build and the downloads included. With the default seed every run draws the same fire, and it is the GIF above, the one in the README, byte for byte; `-seed N` draws another. The same grid widget drives the badge demos in [tinytufty2040](https://github.com/itohio/tinytufty2040), which I wrote up in [the Tufty badge post](/blog/tinygui-tufty-badge/).
 
 ## A real app: the waterer
 
@@ -139,8 +139,6 @@ It was a real device, and I built it. It had four peristaltic pumps and four cap
 <div>
 <a href="waterer.svg"><img src="waterer.svg" width="640" height="640" loading="lazy" title="Diagram: how the waterer is powered and wired. Tap for full size." alt="Diagram of the waterer: a 12 volt USB-C sink board feeds a pump switching stage, which drives four peristaltic pumps, and a 5 volt DC-DC buck converter, which powers the Pico. The Pico outputs GP10 to GP13 control the pump switching, and four capacitive soil sensors feed the Pico analog inputs ADC0 to ADC3"></a>
 </div>
-
-<!-- photo slot 1: his photo of the waterer: the box, the pumps, the sensors in the soil -->
 
 What the code shows is the Pico's side. Each pump was one output pin, GP10 to GP13 (`pins_pico.go` lines 17 to 20), set high to run it and low to stop it; the stage between the pin and the pump was part of my build and the code does not name it. Each sensor was one analog input, ADC0 to ADC3 (`main.go` line 58). Every 100 ms the loop reads each sensor and mixes it into a smoothed level, a tenth new reading and nine tenths old (`internal/app/waterer.go` lines 37 to 40, `main.go` lines 87 and 109). While watering is switched on, a pump starts when its level goes above the high threshold and stops only when the level falls below the low one, so it does not flicker on and off around a single value (`waterer.go` lines 53 to 57). At night every pump is off, and night is everything after the first nine hours of each twenty-four since power-up (`waterer.go` lines 66 to 70).
 
