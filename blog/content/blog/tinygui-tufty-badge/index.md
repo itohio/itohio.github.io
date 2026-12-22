@@ -1,6 +1,6 @@
 ---
 title: "A Tufty 2040 badge UI in TinyGo with tinygui"
-date: 2026-12-22T21:30:00+02:00
+date: 2026-12-22T21:48:00+02:00
 draft: false
 slug: tinygui-tufty-badge
 description: "A Pimoroni Tufty 2040 badge running a 320x240 UI in TinyGo with tinygui: 13 pages and live demos, drawn in five bands, built from a fresh clone."
