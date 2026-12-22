@@ -134,7 +134,7 @@ That writes 60 frames, 320 × 240, in a few seconds, the build and the downloads
 
 The third demo is a real app: my waterer, [tinywater](https://github.com/itohio/tinywater), ported to tinygui, at [commit 756a3e1](https://github.com/itohio/tinywater/tree/756a3e14293abd14d28f055a977d5c22bb35c581). It does not require v0.3.0, only an earlier pushed tinygui commit, with no `replace` directive in `go.mod`.
 
-It was a real device, and I built it. It watered four plants with four peristaltic pumps, and it read four capacitive soil-moisture sensors, all from one Pico. A USB-C port alone could not supply enough current for all four pumps, so the waterer ran from 12 V: a small USB-C power-delivery sink board, which AliExpress sells as a "decoy", asked the charger for 12 V, and a 5 V DC-DC buck converter fed the Pico from it. It is not in use any more.
+It was a real device, and I built it. It had four peristaltic pumps and four capacitive soil-moisture sensors, all run from one Pico. A USB-C port alone could not supply enough current for all four pumps, so the waterer ran from 12 V: a small USB-C power-delivery sink board, which AliExpress sells as a "decoy", asked the charger for 12 V, and a 5 V DC-DC buck converter fed the Pico from it. It is not in use any more.
 
 <div>
 <a href="waterer.svg"><img src="waterer.svg" width="640" height="640" loading="lazy" title="Diagram: how the waterer is powered and wired. Tap for full size." alt="Diagram of the waterer: a 12 volt USB-C sink board feeds a pump switching stage, which drives four peristaltic pumps, and a 5 volt DC-DC buck converter, which powers the Pico. The Pico outputs GP10 to GP13 control the pump switching, and four capacitive soil sensors feed the Pico analog inputs ADC0 to ADC3"></a>
