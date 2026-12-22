@@ -235,4 +235,4 @@ Everything that touches the chip I kept in the badge's own repository: the scree
 
 ## What is next
 
-More tinygui posts will follow in this series. If you want the TinyGo side of the audio and DSP work I do on the same chip, the [lofi noise pedal](/blog/lofi-noise-pedal/) post covers PIO, DMA and two cores on an RP2040. The libraries are on GitHub: [tinygui](https://github.com/itohio/tinygui) and [EasyRobot](https://github.com/itohio/EasyRobot).
+More tinygui posts will follow in this series. The first is [tinygui demos: a small screen in a few lines of TinyGo](/blog/tinygui-small-screen-demos/). If you want the TinyGo side of the audio and DSP work I do on the same chip, the [lofi noise pedal](/blog/lofi-noise-pedal/) post covers PIO, DMA and two cores on an RP2040. The libraries are on GitHub: [tinygui](https://github.com/itohio/tinygui) and [EasyRobot](https://github.com/itohio/EasyRobot).
