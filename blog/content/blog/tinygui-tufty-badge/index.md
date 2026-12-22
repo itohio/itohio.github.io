@@ -23,7 +23,7 @@ series:
 
 **TinyGo is Go for tiny spaces. tinygui is UI for tiny spaces.** This is the first of a few posts about tinygui, my UI library for small screens, and it starts on a Pimoroni Tufty 2040 badge: an RP2040 with 264 KB of RAM and a 320×240 colour screen.
 
-The badge program is [tinytufty2040](https://github.com/itohio/tinytufty2040). It is a home page of live demos plus a showcase of tinygui's widgets, layouts and overlays, and every page is built when the badge starts, so nothing is allocated afterwards. The code below is from the commit [c719710](https://github.com/itohio/tinytufty2040/tree/c719710c0898b6e2a7738d43ae8ccd8915572de5), and each snippet links to its place in it.
+The badge program is [tinytufty2040](https://github.com/itohio/tinytufty2040). It is a home page of live demos plus a showcase of tinygui's widgets, layouts and overlays, and every page is built when the badge starts, so nothing is allocated afterwards. The code below is from [the version of the repository I built](https://github.com/itohio/tinytufty2040/tree/c719710c0898b6e2a7738d43ae8ccd8915572de5), and each snippet links to its place in it.
 
 <div>
 <a href="stack.svg"><img src="stack.svg" width="1100" height="600" loading="lazy" title="Diagram: the badge firmware, input and output. Tap for full size." alt="Diagram of the badge firmware: five buttons and the USB serial console come in through button.poll and App.Press to a ui.Navigator on each page; the pages draw into a 48-row RGB565 framebuffer band, which board/lcd.go pushes to the ST7789 with PIO and DMA"></a>
@@ -111,7 +111,7 @@ if now.Sub(last) >= frameTime {
 }
 ```
 
-The 33 ms is `frameTime`, so it is a target of about 30 frames a second. On my badge, with the motion sensor on, the stats page at this commit shows 16 frames a second. The backlight stays off until the first full frame has been pushed, and then it comes on at 80 percent.
+The 33 ms is `frameTime`, so it is a target of about 30 frames a second. On my badge, with the motion sensor on, the stats page in that version shows 16 frames a second. The backlight stays off until the first full frame has been pushed, and then it comes on at 80 percent.
 
 ![Animated picture of the Boids page on the badge: a few dots flock across the dark area beside the settings list, and the footer shows the button hints and 13fps](badge-boids.gif "The Boids page running, with the frame rate in the footer: 13 fps here, on the later build above.")
 
@@ -183,7 +183,7 @@ Each page is a tinygui widget tree with its own `ui.Navigator` for focus and act
 
 ## No allocation after setup
 
-That last claim is a test, not a promise. `TestDemoAllocatesOnlyInSetup` builds the real firmware with `tinygo build -target=tufty2040 -print-allocs=github.com/itohio/tinytufty2040 .` and fails if the compiler reports a heap allocation outside setup. It passes in a fresh clone at this commit, and it takes about 12 seconds.
+That last claim is a test, not a promise. `TestDemoAllocatesOnlyInSetup` builds the real firmware with `tinygo build -target=tufty2040 -print-allocs=github.com/itohio/tinytufty2040 .` and fails if the compiler reports a heap allocation outside setup. It passes in a fresh clone of that version, and it takes about 12 seconds.
 
 Three more tests count `malloc` calls per frame: `TestPagesDrawFramesWithoutAllocating`, `TestMenuRoundAllocatesNothing` and `TestEffectsRunWithoutAllocating`. All three pass. They run on the computer, not on the badge; only the build and the allocation check above use TinyGo.
 
@@ -193,7 +193,7 @@ The firmware has a test, `TestFramesKeepTheirPixels`, that draws 29 frames, five
 
 ## Size, and build it yourself
 
-I built it from a fresh clone at the commit above:
+I built it from a fresh clone of that version:
 
 ```sh
 ORG=https://github.com/itohio
@@ -225,7 +225,7 @@ GOWORK=off GOFLAGS=-mod=readonly \
   go run ./sim -out shots
 ```
 
-In a fresh clone at this commit it ran without errors and wrote 50 frames, each 320 × 240.
+In a fresh clone of that version it ran without errors and wrote 50 frames, each 320 × 240.
 
 ## What tinygui did, and where it stops
 

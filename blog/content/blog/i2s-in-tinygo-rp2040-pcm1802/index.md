@@ -21,7 +21,7 @@ tags:
  - EasyRobot
 ---
 
-This is the input half of my [lofi noise pedal](/blog/lofi-noise-pedal/): how an RP2040 reads a PCM1802 ADC over I2S in TinyGo. TinyGo 0.43.0 has no I2S for the RP2040, so the code is the I2S device in [EasyRobot](https://github.com/itohio/EasyRobot): PIO makes the clocks and shifts the bits in, and DMA moves the words into RAM. The example is `drivers/i2spass` at commit [83bb5b2](https://github.com/itohio/EasyRobot/tree/83bb5b27f17eaa4dcec161525473b37a3385a903/drivers/i2spass). It reads the ADC, sends what it hears to a DAC and prints the input and output levels once a second.
+This is the input half of my [lofi noise pedal](/blog/lofi-noise-pedal/): how an RP2040 reads a PCM1802 ADC over I2S in TinyGo. TinyGo 0.43.0 has no I2S for the RP2040, so the code is the I2S device in [EasyRobot](https://github.com/itohio/EasyRobot): PIO makes the clocks and shifts the bits in, and DMA moves the words into RAM. The example is `drivers/i2spass`, [in the repository](https://github.com/itohio/EasyRobot/tree/83bb5b27f17eaa4dcec161525473b37a3385a903/drivers/i2spass). It reads the ADC, sends what it hears to a DAC and prints the input and output levels once a second.
 
 <div><a href="frame.svg"><img src="frame.svg" width="1100" height="560" loading="lazy" title="Diagram: one frame from the PCM1802. Tap for full size." alt="Diagram of one I2S frame from the PCM1802, drawn from the datasheet and the code. In the left-justified format the word clock is high for the left word and the first data bit appears at its edge. Below, the I2S format has the word clock low for the left word and the first bit one bit clock later."></a></div>
 
@@ -180,9 +180,9 @@ The port keeps counters for the input: `RXBad` counts blocks whose received word
 
 ## What the board showed
 
-The numbers in this section come from the logs of runs on my pedal board, an RP2040-Zero at 196.8 MHz with the PCM1802 in and a PCM5102A out. They are not all from the commit above.
+The numbers in this section come from the logs of runs on my pedal board, an RP2040-Zero at 196.8 MHz with the PCM1802 in and a PCM5102A out. They are not all from the example built below.
 
-- **A 10-minute pass-through** of a source of mine: 603 lines, and in every line the counters `mismatch`, `skips`, `drops`, `rxbad`, `txstall`, `rxstall`, `busy` and `lrel` were 0. That run was at an earlier commit, on a branch that is not an ancestor of main. Main carries the same work under other hashes. After the later DMA refactor, the digital loop, where the words sent were bit-identical to the words received, was checked again, and so were 120-second analog runs, with all counters 0. There is no new 10-minute pass-through on the current commit.
+- **A 10-minute pass-through** of a source of mine: 603 lines, and in every line the counters `mismatch`, `skips`, `drops`, `rxbad`, `txstall`, `rxstall`, `busy` and `lrel` were 0. That run was on an earlier version of the code, on a branch that is not part of main as it was. Main carries the same work, committed again. After the later DMA refactor, the digital loop, where the words sent were bit-identical to the words received, was checked again, and so were 120-second analog runs, with all counters 0. There is no new 10-minute pass-through of the current code.
 - **The input noise floor with the output not reaching the input:** left −96.7 dBFS rms (median), right −81.5. The right channel is about 15 dB higher. I do not know why. The explanation that it is pickup on the converter side is an inference, not something I isolated with a measurement.
 - Those floors are the unweighted rms of the 24-bit words on an unterminated input. They are not the chip's signal-to-noise ratio: the datasheet quotes 103 to 105 dB under other conditions, A-weighted. Do not subtract one from the other.
 
@@ -190,13 +190,13 @@ What I have not measured: the latency of the input, the jitter and the THD+N of 
 
 ## And on the ESP32-S3
 
-The ESP32-S3 port in EasyRobot, `esp32i2s`, implements the same `i2s.Port` interface over TinyGo's `machine.I2S0`. It has no ESP32-S3 example that runs for the input side. `drivers/esp-i2spass` builds, with `tinygo build -target=esp32s3-generic`, and its configuration is fixed in [d0824c40](https://github.com/itohio/EasyRobot/commit/d0824c40467bcdd37712b6a7c8767a50ab4ed964), together with the commit before it, [1a136e7](https://github.com/itohio/EasyRobot/commit/1a136e746841b88b54bb886d84cf66b1598b3e8c), which lets the receive and transmit formats differ. It has not run on a board yet. So I do not present an ESP32-S3 example here.
+The ESP32-S3 port in EasyRobot, `esp32i2s`, implements the same `i2s.Port` interface over TinyGo's `machine.I2S0`. It has no ESP32-S3 example that runs for the input side. `drivers/esp-i2spass` builds, with `tinygo build -target=esp32s3-generic`, and its configuration is fixed in [a later fix](https://github.com/itohio/EasyRobot/commit/d0824c40467bcdd37712b6a7c8767a50ab4ed964), together with [the change before it](https://github.com/itohio/EasyRobot/commit/1a136e746841b88b54bb886d84cf66b1598b3e8c), which lets the receive and transmit formats differ. It has not run on a board yet. So I do not present an ESP32-S3 example here.
 
 Three more things about TinyGo's I2S on the ESP32-S3 that matter for input: it rejects the 24-bit data format and takes only 16-bit and 32-bit slots, `I2SStandardLSB` silently behaves as MSB, and an overrun drops samples without telling you.
 
 ## Build it yourself
 
-I built `i2spass` from a clean checkout of the commit above with TinyGo 0.43.0: exit 0, a 173,056-byte UF2 with the MD5 `032e1cd8203b6f573c312a186926b560`.
+I built `i2spass` from a clean checkout of that version with TinyGo 0.43.0: exit 0, a 173,056-byte UF2 with the MD5 `032e1cd8203b6f573c312a186926b560`.
 
 ```sh
 git clone \
@@ -210,7 +210,7 @@ tinygo build \
   ./drivers/i2spass
 ```
 
-The host tests of the dma, i2s, pio, esp32i2s and pcm1802 packages pass at this commit. They run the PIO program on a small interpreter of the instructions it uses, not on silicon.
+The host tests of the dma, i2s, pio, esp32i2s and pcm1802 packages pass in that checkout. They run the PIO program on a small interpreter of the instructions it uses, not on silicon.
 
 ```sh
 go test -count=1 \
