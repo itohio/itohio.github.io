@@ -64,7 +64,7 @@ My four greys are exactly that. The driver plays 24 controller frames in all. A 
 
 <div><a href="epaper-greys.svg"><img src="epaper-greys.svg" width="1100" height="716" loading="lazy" title="Animation: longer drive, a darker grey. Tap for full size." alt="Animation of four pixels, white, light grey, dark grey and black, each with a bar for its frames of drive out of 24: none, 1, 3 and 24. The more frames of drive, the more black particles reach the top and the darker the patch below. An illustration; the patch levels are measured."></a></div>
 
-*Animation: four greys from four drive lengths. The dots are drawn, not counted; the grey levels under them are the ones the camera read off the panel. Tap for full size.*
+*Animation: four greys from four drive lengths. The dots are drawn, not counted; the grey levels under them are the ones on the panel. Tap for full size.*
 
 One thing I did not do is look at temperature. The fluid gets thicker when it is cold, so the same pulse moves the particles less far, and the Philips patent scales its reset and drive pulses with temperature to compensate. A controller like the UC8179 reads a temperature and keeps one set of tables per temperature range. Mine sends no temperature command and loads every table from registers, so one set serves every temperature. I did not note the temperature of the room when I took my greys.
 
