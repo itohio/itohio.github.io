@@ -38,9 +38,9 @@
 <path d="M230 548 L230 598" class="ar" marker-end="url(#m)"/>
 
 <text x="446" y="236" class="m">57.3 ms</text>
-<text x="446" y="260" class="s">a frame, measured</text>
+<text x="446" y="260" class="s">a frame</text>
 <text x="446" y="510" class="m">13.4 s</text>
-<text x="446" y="534" class="s">an image, measured</text>
+<text x="446" y="534" class="s">an image</text>
 <text x="446" y="632" class="s">Web Serial</text>
 <text x="446" y="656" class="s">or a file</text>
 </svg>

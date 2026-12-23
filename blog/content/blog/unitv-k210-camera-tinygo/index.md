@@ -23,9 +23,7 @@ The first picture my UnitV ever gave me was black: every pixel was zero. The cam
 
 I will also say where it stops. The YOLOX detector that was meant to draw boxes on those pictures sends one frame every 38.8 seconds. The faster SSD detector sends boxes for every camera frame, but no image. All of it is below, with numbers.
 
-<div><a href="path.svg"><img src="path.svg" width="640" height="700" loading="lazy" title="Diagram: from sensor to page. Tap for full size." alt="Diagram of five stages: the OV2640 gives a 320 by 240 RGB565 image of 153,600 bytes, the K210 DVP captures it in 57.3 milliseconds, the encoder cuts it into 38 chunks, the serial port at 115200 baud takes 13.4 seconds for an image, and one HTML file checks every chunk and draws it"></a></div>
-
-*Diagram: the path of one image. The two times are from my board. Tap for full size.*
+<div><a href="path.svg"><img src="path.svg" width="640" height="700" loading="lazy" title="Diagram: the path of one image. Tap for full size." alt="Diagram of five stages: the OV2640 gives a 320 by 240 RGB565 image of 153,600 bytes, the K210 DVP captures it in 57.3 milliseconds, the encoder cuts it into 38 chunks, the serial port at 115200 baud takes 13.4 seconds for an image, and one HTML file checks every chunk and draws it"></a></div>
 
 > Preview note, removed before publishing: image comes from the live stream: a frame the board captured, drawn by the page, at full size. Slot 1.
 
@@ -58,9 +56,7 @@ I use QVGA, 320 by 240, in RGB565, little-endian: 153,600 bytes a frame. That is
 
 A 154 KB frame has to leave through a UART. I wanted a format a receiver can pick up in the middle of a stream, one that tells you when a byte went wrong and still lets the board print its logs on the same wire. That is the frame format I wrote for the cameras, frame format v1, specified in `x/devices/camera/frame/doc.go`.
 
-<div><a href="chunks.svg"><img src="chunks.svg" width="640" height="740" loading="lazy" title="Diagram: one image on the wire, and its chunk header. Tap for full size." alt="Diagram of one image on the wire: free text, then the chunks of the image, then an optional detection record, then free text again; below it the 24 byte chunk header with magic ERIM, frame sequence, chunk index and count, payload length, flags, capture time and a CRC-32"></a></div>
-
-*Diagram: the stream and a chunk header. Drawn from the specification. Tap for full size.*
+<div><a href="chunks.svg"><img src="chunks.svg" width="640" height="740" loading="lazy" title="Diagram: the stream and a chunk header. Tap for full size." alt="Diagram of one image on the wire: free text, then the chunks of the image, then an optional detection record, then free text again; below it the 24 byte chunk header with magic ERIM, frame sequence, chunk index and count, payload length, flags, capture time and a CRC-32"></a></div>
 
 An image is a run of chunks of up to 4,096 bytes, each with a 24-byte header: a magic number, the image's sequence number, the chunk's place in it, its length, flags, the capture time and a CRC-32. The first chunk starts with a 16-byte description of the image: width, height, pixel format, stride and the sensor. A 320 by 240 RGB565 image is 38 chunks. Between chunks, anything goes: boot banners and log lines are legal, and they reach the receiver as text. A receiver finds a chunk by its magic, checks the CRC, and on a mismatch drops the image and looks for the next magic one byte further on. An image that arrives with a chunk missing is counted as dropped and never drawn.
 
