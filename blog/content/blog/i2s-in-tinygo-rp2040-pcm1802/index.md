@@ -157,7 +157,7 @@ func audio() {
 }
 ```
 
-The first block holds no valid audio, and the program throws it away. After that, `Take` gives the newest block of received words in `b.RX` until the next `Release`. A block is 64 frames, which is 1.33 ms at 48,046.875 Hz. That is arithmetic from the clock plan, not a measurement. `b.Seq` counts blocks, and a jump of more than one means blocks were skipped.
+The first block holds no valid audio, and the program throws it away. After that, `Take` gives the newest block of received words in `b.RX` until the next `Release`. A block is 64 frames, which comes to 1.33 ms at 48,046.875 Hz. `b.Seq` counts blocks, and a jump of more than one means blocks were skipped.
 
 The level report uses the same shift: `i2sloop.Meter` takes `int32(word) >> 8` for every sample and reports the rms and peak of each channel in dBFS relative to 24-bit full scale, with no weighting, over about a second. An empty window is minus infinity.
 
