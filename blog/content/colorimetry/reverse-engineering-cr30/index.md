@@ -139,7 +139,7 @@ def spectrum_to_xyz(spd, cmf_x, cmf_y, cmf_z):
 ```
 
 ### Observer Functions
-The [CIE standard observer](https://en.wikipedia.org/wiki/CIE_1931_color_space#Color_matching_functions) represents the average human eye's response to different wavelengths. There are two main variants:
+The [CIE standard observer](https://en.wikipedia.org/wiki/CIE_1931_color_space#Color_matching) represents the average human eye's response to different wavelengths. There are two main variants:
 - **2° observer**: For small field viewing (like color matching)
 - **10° observer**: For large field viewing (like real-world scenes)
 - **The CIE 1931 2° and 1964 10° color matching functions**
@@ -272,7 +272,7 @@ As for ColorChecker24 cheap "clone" - this is a topic for another time. There is
 The project files are hosted here.
 
 - [CIE 1931 Color Space](https://en.wikipedia.org/wiki/CIE_1931_color_space)
-- [Color Matching Functions](https://en.wikipedia.org/wiki/Color_matching_functions)
+- [Color Matching Functions](https://en.wikipedia.org/wiki/CIE_1931_color_space#Color_matching)
 - [Spectral Power Distribution](https://en.wikipedia.org/wiki/Spectral_power_distribution)
 - [Color Difference](https://en.wikipedia.org/wiki/Color_difference)
 - [ICC Profile](https://en.wikipedia.org/wiki/ICC_profile)
