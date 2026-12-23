@@ -89,6 +89,6 @@ So the firmware has one network mode per build. The `step4_*` build runs the acc
 
 ## Where things stand
 
-Presence, motion and breathing detection runs on the boards. Whether the breathing is real is open, because the spectrograms show noise. The direct path between the antennas is too strong, and the glue showed how fragile 26 dB was. The router freeze has its trigger, and the sensing build runs without it. The repo's [STATE.md](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/STATE.md) holds the experiment's current state.
+The boards run filters for presence, motion and breathing. A person moving near them is detected, and no sleep session showed a breathing line. Whether the breathing is real is open, because the spectrograms show noise. The direct path between the antennas is too strong, and the glue showed how fragile 26 dB was. The router freeze has its trigger, and the sensing build runs without it. The repo's [STATE.md](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/STATE.md) holds the experiment's current state.
 
 These are the first steps into something more interesting. Some of the next CSI experiments have a lot to do with FPV.
