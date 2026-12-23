@@ -40,7 +40,7 @@ There are three common answers, and each costs something.
 - **Use a broker.** With MQTT a broker sits between publishers and subscribers ([MQTT 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/mqtt-v5.0.html)), so they no longer know each other. But the broker is a place, and every client has to know it and reach it.
 - **Call a method.** With gRPC a client calls a method on a server through a generated stub ([gRPC](https://grpc.io/docs/what-is-grpc/introduction/)). The caller still addresses a callee.
 
-Each of the three removes one question and keeps another. Hand-written packet formats, and keeping both sides of a link in step as they change, are a fourth cost, which this post leaves aside.
+Each of the three removes one question and keeps another. Hand-written packet formats, and keeping both sides of a link in step as they change, are a fourth cost; [the next post](/blog/dndm-wire-small-devices/) is about that one.
 
 ## Named data networking
 
@@ -72,4 +72,4 @@ What it solves: a publisher and a subscriber meet by route name and type, with n
 
 ## Where it stands
 
-DNDM is a Go library. Besides the routes above it has a link protocol and codec for small devices, and a mesh of peers. The robot diagram in the README is a design drawing.
+DNDM is a Go library. Besides the routes above it has a link protocol and codec for small devices, and a mesh of peers. The robot diagram in the README is a design drawing. The wire, and how small devices speak it, are in [the next post](/blog/dndm-wire-small-devices/).
