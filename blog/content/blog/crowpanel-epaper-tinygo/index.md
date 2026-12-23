@@ -113,7 +113,7 @@ The times below are BUSY low: how long the panel's BUSY line stays low during a 
 
 On the board a full refresh holds BUSY low for 1151 ms, a partial update for 558 ms, a window update of an 80 by 40 box for 559 ms, and a path step for 222 ms at 9 frames and 103 ms at 3. Treat them as what the board did for me, not as a specification. After four partial updates in a row the next call runs the full body, so a full refresh comes back by itself. The controller keeps the old and the new frame as two planes (command `0x10` and `0x13`), which is why an update call takes the old frame as well as the new one.
 
-<div><a href="busy-times.svg"><img src="busy-times.svg" width="1100" height="430" loading="lazy" title="Diagram: BUSY low time by mode. The dashed bars are calculated. Tap for full size." alt="Bar chart of BUSY low time by refresh mode. Full refresh 1151 milliseconds, partial 558, window update 559, path steps 222 and 103. Two dashed bars, 83 and 63 milliseconds, are calculated."></a></div>
+<div><a href="busy-times.svg"><img src="busy-times.svg" width="1100" height="430" loading="lazy" title="Diagram: BUSY low time by mode. Tap for full size." alt="Bar chart of BUSY low time by refresh mode. Full refresh 1151 milliseconds, partial 558, window update 559, path steps 222 and 103, fast mode 2 99 and fast mode 1 79."></a></div>
 
 ## Sending only the box that changed
 
@@ -125,7 +125,7 @@ The first update after a power-up, after a failure, or after `Update` writes the
 
 A mode chooses how many controller frames the drive tables play. The default is 12 frames of clearing and 3 of black, and holds BUSY low for 297 ms. A whole step takes about half a second, and it is the mode my desk panel runs.
 
-The three faster modes work out to about 102, 83 and 63 ms a refresh, from 43 ms fixed plus 19.8 ms a frame, which is 9.7, 12 and 16 updates a second. Fewer frames give a fainter drive, which means more ghosting.
+The three faster modes hold BUSY low for 119, 99 and 79 ms, and the whole update call takes 185, 165 and 145 ms. The fastest is 6.9 updates a second. Fewer frames give a fainter drive, which means more ghosting.
 
 ![Animated picture of my desk e-paper panel: a list of status lines on one side and a graph on the other, redrawing in place in the default fast mode, and now and then a full flash to black and back to white](roster-panel.gif "Animation: my desk panel redrawing the roster graph in the default fast mode, about half a second a step.")
 
