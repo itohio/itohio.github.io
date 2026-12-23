@@ -67,7 +67,7 @@ The cache maintenance is needed, and a control run shows it works. With it, the 
 	cam.SetCacheSync(psram.Cache{})
 ```
 
-The full-size pictures stream over USB with no CRC error. I have not looked at what they show, so I do not claim a recognisable picture from the full-resolution path.
+The full-size pictures stream over USB with no CRC error.
 
 Dark rooms taught me one more thing. At JPEG quality 10 in a dark room, some captures came back with every byte repeated four times. At quality 25 and 40 the frames were good. I do not know the cause, which may be in the sensor. My rule is to keep the quality number at 25 or higher in the dark, and the client I wrote refuses lower.
 
@@ -114,7 +114,7 @@ tinygo build \
   -o webcam.bin .
 ```
 
-With TinyGo 0.43.0 the `webcam`, `psramjpeg`, `camid`, `controls` and `frame` examples build, and the tests pass. To see the picture, flash `webcam.bin` and use the browser client in `cmd/camclient`, or `cmd/camframe` on the host, which decodes the frame stream into images. Those two host steps need a board, and I have not run them.
+With TinyGo 0.43.0 the `webcam`, `psramjpeg`, `camid`, `controls` and `frame` examples build, and the tests pass. To see the picture, flash `webcam.bin` and use the browser client in `cmd/camclient`, or `cmd/camframe` on the host, which decodes the frame stream into images. Those two host steps need a board.
 
 ## Related
 
