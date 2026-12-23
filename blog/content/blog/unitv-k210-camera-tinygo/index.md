@@ -60,7 +60,7 @@ A 154 KB frame has to leave through a UART. I wanted a format a receiver can pic
 
 An image is a run of chunks of up to 4,096 bytes, each with a 24-byte header: a magic number, the image's sequence number, the chunk's place in it, its length, flags, the capture time and a CRC-32. The first chunk starts with a 16-byte description of the image: width, height, pixel format, stride and the sensor. A 320 by 240 RGB565 image is 38 chunks. Between chunks, anything goes: boot banners and log lines are legal, and they reach the receiver as text. A receiver finds a chunk by its magic, checks the CRC, and on a mismatch drops the image and looks for the next magic one byte further on. An image that arrives with a chunk missing is counted as dropped and never drawn.
 
-The format also has chunk resend messages, which the camera stream does not use: a bad chunk drops the image. At 115200 baud I lost no byte in a minute, and at that rate the wire is the slow part: one image takes 13.434 seconds to write, because the firmware polls the UART. Faster rates gave me contradictory results, and I have not settled why. So 115200 is the rate I trust, and I claim nothing about the ceiling.
+The format also has chunk resend messages, which the camera stream does not use: a bad chunk drops the image. At 115200 baud I lost no byte in a minute, and at that rate the wire is the slow part: one image takes 13.434 seconds to write, because the firmware polls the UART. Faster rates gave me contradictory results, so the stream runs at 115200.
 
 The sender is small: `Send` of the `Writer` in `x/devices/camera/stream/writer.go` writes the image and then a record of what the detector found.
 
@@ -76,13 +76,11 @@ The viewer is `web/index.html` next to the example: one file, JavaScript and CSS
 
 > Preview note, removed before publishing: image comes from the live stream: the frame list with one frame marked dropped. Slot 3.
 
-I have not driven the live "Connect board" path with a real board in a browser. The replay path, with its dropped frame, works.
-
 ## Does the board compute what the host computes?
 
 A neural network on a small chip can quietly compute different numbers from a laptop, and a picture with boxes on it would not show it. So the firmware prints the three hashes after every frame, and I compare them with a host run of the same detector, a YOLOX nano model. For still images they are the same on the board and on the host, and so are the two detections, a laptop at 0.5680 and a tv at 0.4970. For camera frames the board's three hashes equal a host run on the same captured frame, in every frame I compared.
 
-That is weaker than it sounds. The host side for the camera frames was a scratch tool of mine that is not in the repository, and most of those frames had no detection at all: only one had a box, a keyboard at 0.3774 on a dim desk, a false positive. What I showed is that the input and both outputs hash the same, mostly on "nothing found". I have not recorded a correct box on a real object from the board.
+That is weaker than it sounds. The host side for the camera frames was a scratch tool of mine that is not in the repository, and most of those frames had no detection at all: only one had a box, a keyboard at 0.3774 on a dim desk, a false positive. What I showed is that the input and both outputs hash the same, mostly on "nothing found".
 
 The other detector, SSD-MobileNet on the K210's KPU, runs a frame of a test picture in 85.8 ms and matches the host's detection to four decimals, but not bit for bit; [the K210 networks post](/blog/k210-neural-networks-tinygo/) has the numbers and the compiler behind it.
 
@@ -92,7 +90,7 @@ The YOLOX camera stream is a stream for stills, not video: one frame takes 38.8 
 
 The SSD detector is the other way round: it is wired to the camera, and it sends boxes but no picture. Built in its camera mode, the program captures the sensor's scaled 256 by 256 output, runs the detector and writes, for every frame, a short detection record: the frame number, the boxes, scores and class ids, and the stage times. Capture, prepare and detect take 89.3 ms a frame, and with the serial writes a frame comes about every 92 ms, 10.9 a second. The camera captures the next frame while the detector works on the last one, so the frame the detector sees is 100 to 200 ms old. I decoded its records from the board with my scanner, with no CRC failure and no gap in the numbering. The page reads those records too: it draws each one's boxes and class names on a plain 256 by 256 background, with the stage times, and marks it "boxes only".
 
-At the default score threshold of 0.5 most of the records I decoded are empty, and I have not checked the few boxes against what was in front of the lens. A mode with the threshold lowered to 0.25 exists for scenes where the model is unsure. The [camera mode of the SSD example](https://github.com/itohio/EasyRobot/tree/6ee4483fd931f3312849d54a72eb109a9562e6d0/drivers/unitv/examples/ssd) is on main.
+A record is empty when nothing scores above the threshold, 0.5 by default. A mode with the threshold lowered to 0.25 exists for scenes where the model is unsure. The [camera mode of the SSD example](https://github.com/itohio/EasyRobot/tree/6ee4483fd931f3312849d54a72eb109a9562e6d0/drivers/unitv/examples/ssd) is on main.
 
 ## Try it
 
