@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="640" height="490" viewBox="0 0 640 490" role="img" aria-labelledby="t1 d1">
 <title id="t1">Chart: frames a second by image size</title>
-<desc id="d1">Frames a second of the webcam example by image size, with a JPEG of quality 30: 2048 by 1536 gives 2.8 with about 77 kilobytes an image, 1600 by 1200 gives 4.6 with 44 kilobytes, and 1024 by 768, 800 by 600 and 640 by 480 each give 9.3 with 19, 12 and 8 kilobytes.</desc>
+<desc id="d1">Frames a second of the webcam example by image size, with a JPEG of quality 30: 2048 by 1536 gives 2.8 with about 77 kilobytes an image, 1600 by 1200 gives 4.7 with 44 kilobytes, and 1024 by 768, 800 by 600 and 640 by 480 each give 9.3 with 19, 12 and 8 kilobytes.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 24px; font-weight: 700; }
@@ -20,8 +20,8 @@
 <text x="616" y="92" text-anchor="end" class="n">2.8 fps</text>
 <rect x="24" y="102" width="162.4" height="24" rx="3" class="bk"/>
 <text x="24" y="160" class="s">1600 × 1200, 44 KB an image</text>
-<text x="616" y="160" text-anchor="end" class="n">4.6 fps</text>
-<rect x="24" y="170" width="266.8" height="24" rx="3" class="bk"/>
+<text x="616" y="160" text-anchor="end" class="n">4.7 fps</text>
+<rect x="24" y="170" width="272.6" height="24" rx="3" class="bk"/>
 <text x="24" y="228" class="s">1024 × 768, 19 KB an image</text>
 <text x="616" y="228" text-anchor="end" class="n">9.3 fps</text>
 <rect x="24" y="238" width="539.4" height="24" rx="3" class="bk"/>
