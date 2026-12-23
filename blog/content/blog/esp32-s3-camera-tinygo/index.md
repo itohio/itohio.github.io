@@ -3,7 +3,7 @@ title: "An ESP32-S3 camera in TinyGo: OV3660, PSRAM, USB frames"
 date: 2026-12-22T22:45:00+02:00
 draft: false
 slug: esp32-s3-camera-tinygo
-description: "A camera driver, an 8 MB PSRAM driver and a USB webcam for the XIAO ESP32-S3 Sense, in TinyGo with no ESP-IDF, and why the code is on a branch, not main."
+description: "A camera driver, an 8 MB PSRAM driver and a USB webcam for the XIAO ESP32-S3 Sense, in TinyGo with no ESP-IDF."
 thumbnail: "thumbnail.png"
 codeMaxLines: 30
 author: admin
@@ -21,7 +21,7 @@ tags:
 
 My first picture from the ESP32-S3 camera was a room: a window with white blinds, a wall, a cable, with some green smear on the wall where the colour was wrong. TinyGo had no driver for this camera and none for the memory it needs, so everything between the sensor and that picture is code I had to write. This post is that story, with the numbers from my board.
 
-One thing before the rest: this code is on a branch of [EasyRobot](https://github.com/itohio/EasyRobot) called `esp32cam`, and it is not merged into main. I paused it a while ago and main has moved a long way since. The links and the try-it below point at the branch's last version.
+The code is in [EasyRobot](https://github.com/itohio/EasyRobot): the camera driver is in [`x/devices/camera/esp32s3cam`](https://github.com/itohio/EasyRobot/tree/main/x/devices/camera/esp32s3cam), the OV3660 driver in [`x/devices/camera/sensor/ov3660`](https://github.com/itohio/EasyRobot/tree/main/x/devices/camera/sensor/ov3660), the PSRAM driver in [`x/devices/esp32s3/psram`](https://github.com/itohio/EasyRobot/tree/main/x/devices/esp32s3/psram), and the board and examples in [`drivers/esp32s3/xiaosense`](https://github.com/itohio/EasyRobot/tree/main/drivers/esp32s3/xiaosense).
 
 <div><a href="path.svg"><img src="path.svg" width="640" height="850" loading="lazy" title="Diagram: the path of one image. Tap for full size." alt="Diagram of the path from sensor to host: the OV3660 sends pixels on eight data lines, LCD_CAM and a GDMA channel write them into RAM or PSRAM, the firmware cuts the image into chunks with a CRC-32 each, USB serial carries them, and a host tool checks every chunk and shows the picture"></a></div>
 
@@ -33,11 +33,11 @@ The board is a Seeed XIAO ESP32-S3 Sense: an ESP32-S3 with 8 MB of PSRAM in the 
 
 The camera is an OV3660, not the OV2640 that earlier units of this board carry. I did not know that until I asked it. The only device that answers on the camera's SCCB bus is at address 0x3C, and its id registers read 0x36 and 0x60, which is the OV3660. Nothing answers at 0x30, where an OV2640 would be. The camera's eight data lines, clock and sync signals can be any GPIO, because they go through the chip's GPIO matrix into the LCD_CAM peripheral; the board package in EasyRobot holds the pin map.
 
-The pin map is in `drivers/esp32s3/xiaosense/board.go` on the branch. The capture runs on GDMA channel 1 and leaves channel 0 to other drivers.
+The pin map is in `drivers/esp32s3/xiaosense/board.go`. The capture runs on GDMA channel 1. Channel 0 is the one TinyGo's I2S takes for itself, so the camera driver refuses it.
 
 ## What TinyGo did not have
 
-TinyGo 0.43 builds for this chip, and it has the USB Serial/JTAG console, I2C, the register definitions for LCD_CAM, and the chain of GDMA descriptors that its I2S uses. It has no camera driver, no OV3660 driver and no PSRAM support. Those three are what the branch adds, without ESP-IDF.
+TinyGo 0.43 builds for this chip, and it has the USB Serial/JTAG console, I2C, the register definitions for LCD_CAM, and the chain of GDMA descriptors that its I2S uses. It has no camera driver, no OV3660 driver and no PSRAM support. Those three are what EasyRobot adds, without ESP-IDF.
 
 ## A frame by DMA
 
@@ -49,27 +49,27 @@ Then a ring of two buffers, so that a new frame is captured while the last is re
 
 The chip's internal RAM holds about 300 KB of a JPEG. A 2048 by 1536 picture needs more, and the chip has 8 MB of octal PSRAM that TinyGo cannot use. I wrote a driver for it. It maps 8 MB at 0x3D800000 and passes an address-line test and a full-size pattern test with no errors, also after a reset. The first run found a mistake of mine, which I fixed on the board.
 
-Capturing into PSRAM is where the cache bites. The CPU reads PSRAM through a cache, and the DMA writes behind its back, so the driver writes back and invalidates the buffer's cache lines before the DMA, and invalidates the part that arrived after it. That is the PSRAM branch of `Capture` in `drivers/camera/camera_esp32s3.go`.
+Capturing into PSRAM is where the cache bites. The CPU reads PSRAM through a cache, and the DMA writes behind its back, so the driver writes back and invalidates the buffer's cache lines before the DMA, and invalidates the part that arrived after it. That is the PSRAM path of `Capture` in `x/devices/camera/esp32s3cam/camera_esp32s3.go`.
 
-The cache maintenance is needed, and a control run shows it works. With it, the `psramjpeg` example captures 2048 by 1536 JPEGs from the OV3660 straight into a PSRAM buffer, and a capture takes about a quarter of a second. The example's setup, from `drivers/esp32s3/xiaosense/examples/psramjpeg/main.go`, lines 40 to 42 and 51 to 57, with a cut between them:
+The cache maintenance is needed, and a control run shows it works. With it, the `psramjpeg` example captures 2048 by 1536 JPEGs from the OV3660 straight into a PSRAM buffer, and a capture takes about a quarter of a second. The example's setup, from `drivers/esp32s3/xiaosense/examples/psramjpeg/main.go`, lines 41 to 43 and 52 to 58, with a cut between them:
 
 ```go
 	cfg := camera.Config{Mode: sensor.Mode{Resolution: sensor.Resolution{W: 2048, H: 1536}, Format: sensor.JPEG}}
 	arena := psram.NewArena(r)
-	buf, err := arena.Alloc(camera.JPEGBufSize(cfg)) // 790 KB for 2048×1536
+	buf, err := arena.Alloc(esp32s3cam.JPEGBufSize(cfg)) // 790 KB for 2048×1536
 // …
-	cam, err := camera.Open(cfg, xiaosense.CameraPins)
+	cam, err := esp32s3cam.Open(cfg, xiaosense.CameraPins)
 	for err != nil {
 		println("psramjpeg: open:", err.Error())
 		time.Sleep(time.Second)
-		cam, err = camera.Open(cfg, xiaosense.CameraPins)
+		cam, err = esp32s3cam.Open(cfg, xiaosense.CameraPins)
 	}
 	cam.SetCacheSync(psram.Cache{})
 ```
 
 The full-size pictures stream over USB with no CRC error.
 
-Dark rooms taught me one more thing. At JPEG quality 10 in a dark room, some captures came back with every byte repeated four times. At quality 25 and 40 the frames were good. I do not know the cause, which may be in the sensor. My rule is to keep the quality number at 25 or higher in the dark, and the client I wrote refuses lower.
+Dark rooms taught me one more thing. At JPEG quality 10 in a dark room, some captures came back with every byte repeated four times. At quality 25 and 40 the frames were good. I do not know the cause, which may be in the sensor. My rule is to keep the quality number at 25 or higher in the dark, and the client I wrote warns below it.
 
 > Preview note, removed before publishing: image comes from an ESP32 capture: a full 2048 by 1536 JPEG taken through the PSRAM buffer, shown at full size. Slot 2.
 
@@ -89,23 +89,21 @@ Exposure and gain read back what I set: 40,000 µs reads 39,905 µs, and doublin
 
 > Preview note, removed before publishing: image comes from an ESP32 capture: the same scene in the scaled mode and in a centre window, side by side, to show the field of view. Slot 3.
 
-## Where it stands
-
-Merging means moving the code to main's `x/devices/camera` paths, because I moved the camera packages there after parking the branch. I have not done it.
+## What it does not have
 
 It has no Wi-Fi, so no streaming over the air, and no neural network on this chip.
 
 ## Try it
 
-You need an XIAO ESP32-S3 Sense to see a picture. Without one you can build the firmware and run the tests. This starts from a clone of the branch's last version:
+You need an XIAO ESP32-S3 Sense to see a picture. Without one you can build the firmware and run the tests. This starts from a clone of EasyRobot:
 
 ```sh
 git clone \
 https://github.com/itohio/EasyRobot
 cd EasyRobot
-git checkout \
-64559cccbd4299c2fc82724f03a85aaadd277eb5
-go test ./drivers/camera/... \
+git checkout bcc4f486
+go test ./x/devices/camera/... \
+  ./x/devices/esp32s3/... \
   ./drivers/esp32s3/...
 cd drivers/esp32s3/xiaosense
 cd examples/webcam
