@@ -1,7 +1,7 @@
 ---
 title: "Building Multi-Agent AI That Gets Better Over Time"
 date: 2026-09-14
-description: "Without structure, multi-agent AI systems degrade on the second iteration. With the right architecture — skill files, self-reflective agents, production signal feedback — they improve instead."
+description: "Multi-agent AI degrades by the second iteration. Skill files, production signals and checks the model cannot bypass, verified separately, make it improve."
 draft: false
 toc: true
 categories:
@@ -63,6 +63,47 @@ What I'm describing is different. The AI manager as actual orchestrator: reading
 
 This isn't the agentic graph model. It's not about the number of agents or the complexity of the routing. It's about whether the system accumulates knowledge or throws it away at the end of every conversation.
 
+## What the AI cannot edit
+
+Skill files fixed the memory. They did not fix the obedience. A skill file is text, and a model can read a rule, agree with it and walk around it.
+
+There are two ways to steer, and I use both. Prompts, skills and examples are soft: they shape what the model wants to do. A structure is hard: it decides what can happen at all. The model can ignore a sentence. It cannot ignore a refused push.
+
+<div><a href="steering.svg"><img src="steering.svg" width="1100" height="1180" loading="lazy" title="Diagram: soft steering and hard structure. Tap for full size." alt="Diagram of two ways to steer an AI agent: prompts, skills and examples are soft and shape what the model wants, but it can walk around them; hooks, lints, static checks, permissions, task states and locks are a hard structure that decides what reaches the push, the merge and the verdict"></a></div>
+
+I run a team of AI agents on my own projects with abugaga, a tool I am building for it. Each agent is a named peer with its own session. The hard parts of that setup are small and boring:
+
+- A pre-push hook runs a script over every commit that is about to leave my machine. The push fails when a commit mentions my workspace paths, adds a binary file that is not on an allowlist, or is not signed with my personal key. The script lives outside the repos, so an agent working in a repo cannot edit its own gate.
+- On two of my repos the commit hook refuses a commit unless it is given the path of a verifier's report, and the report has to exist.
+- The Go service has a vet step, tests under the race detector, a protobuf lint and a breaking-change check against the last commit.
+- A task cannot be claimed until the tasks it depends on are accepted, and the agent that did the work cannot give the verdict on it.
+- The lead's tool list names the folders it may read and write.
+- Only one heavy run goes at a time. A lock script makes the second agent wait, and it drops a waiting entry whose process is gone.
+
+Not everything is hard. The README with the team's rules is a file, and a skill is text. The rule that every code verdict says how many SOLID violations it introduced lives in a skill file, and I trust it less than the push check. When a rule keeps getting broken, I don't want a louder sentence. I want a check.
+
+## Verify in another room
+
+The agent that builds never judges its own work. A verifier is another agent with its own session, its own context and its own report.
+
+<div><a href="loop.svg"><img src="loop.svg" width="1100" height="1180" loading="lazy" title="Diagram: the loop. Tap for full size." alt="Diagram of the loop: plan, build inside a structure of rules and types, pass deterministic gates (lint, static checks, tests), verify in another session and ideally with another model, then a verdict and a lesson that goes into the skill files, which the next run reads"></a></div>
+
+The verifier's first rule: a peer's "all green" is a claim to check. It runs the command, reads the file, looks at the screen. It never edits or commits what it checks. Its verdict starts with one word on line one, accept, accept with fixes or reject, and the landing script reads only that word.
+
+Before the work, the brief carries my standing rules: single responsibility, dependency injection, SOLID where it is reasonable. After the work, every verdict on code says how many SOLID violations the change introduced. Remind first, then ask someone else to verify.
+
+One verifier caught a claim in a commit message: a motion filter registers 3 cm strokes in a steady hand. The test behind it ran one random seed. The verifier ran forty, and the stroke read inside the claimed range in 19 of 80 strokes. The code stayed. The claim went.
+
+Every reject names its failure mode from a published list of how multi-agent systems fail ([Cemri and colleagues](https://arxiv.org/abs/2503.13657)), and a weekly report counts them. The goal is that the most common mode gets rarer.
+
+The verifier is another session, usually on the same model as the builder. A different model is what I want next, because a model shares its own blind spots.
+
+## Where the rules came from
+
+Every rule in my publishing guide came from something that went wrong. A link to a private repo went live and answered 404. A post carried a date ahead of the clock, and the site builder drops those. A preview server was left running and took 109 to 276 percent of a CPU. Each one is now a rule with a check an agent runs before the push.
+
+<div><a href="rules.svg"><img src="rules.svg" width="1100" height="960" loading="lazy" title="Diagram: what went wrong, and the rule. Tap for full size." alt="Diagram of four incidents and the rule each made: a private repo link that answered 404, so links are checked before a push; a post dated ahead of the clock; a preview server left running; a claim that held on one seed, so a verifier reruns claims"></a></div>
+
 ## Where it started
 
 A folder of markdown files. Company rules. Project notes. Client context. A few prompts. Research results.
@@ -70,5 +111,7 @@ A folder of markdown files. Company rules. Project notes. Client context. A few 
 No architecture decision. No orchestration framework. Just the habit of writing things down in a way the AI could read back. That habit, scaled and formalized — structured skill files, self-evaluation loops, production signal ingestion — is the foundation of everything above.
 
 The architecture wasn't designed. It emerged from doing the obvious thing consistently.
+
+That folder is still the core. Around it grew the scripts that refuse.
 
 A few steps from truly autonomous AI systems. Currently at: a folder of markdown files and enough discipline to not let the AI lie to itself.
