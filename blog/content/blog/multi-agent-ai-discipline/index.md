@@ -21,7 +21,7 @@ keywords: ["multi-agent AI systems", "AI orchestration architecture", "self-refl
 
 One of my agents ran a new gate on a commit that had already landed, and the gate refused it.
 
-The commit sat on the main branch of a private project of mine, and its author field carried my work address, not my own. The verifier who accepted it had checked that it was signed, and never looked at who wrote it. The gate is a script that runs before anything leaves my machine. It now compares author, committer and signing key with my own identity. On that commit it printed one line: the author's address was not mine.
+The commit sat on the main branch of a private project of mine, and its author field carried my work address, not my own. The verifier who accepted it had checked that it was signed, and never looked at who wrote it. The gate is a script that runs before a push leaves my machine. It now compares author, committer and signing key with my own identity. On that commit it printed one line: the author's address was not mine.
 
 A rule had said to use my own identity. The refusal came hours late, and it covered only half of what went wrong. The other half comes at the end.
 
@@ -59,8 +59,6 @@ Sentry tells you what broke. Grafana tells you how the system is behaving. Logs 
 
 These aren't monitoring dashboards anymore. They're inputs. The AI manager reads production signals, identifies patterns, and decides whether current behavior is correct relative to the goals. When it isn't, it updates the relevant skill file. The next run is better informed than the last.
 
-
-
 ## A different model of what an AI manager does
 
 Most AI orchestration I've seen is defensive. The AI manager sits between a user request and the underlying LLMs and tries not to break anything. It's a moderately intelligent proxy.
@@ -69,39 +67,39 @@ What I'm describing is different. The AI manager as actual orchestrator: reading
 
 ## A rule that existed and was ignored
 
-I asked more than once for a bar beside each lead agent's name showing what it spent and how active it was. What I got measured who had authored the accepted pieces, and leads author nothing, so it was green forever. The lead had tidied my request and dropped the two measures I named, though a rule already said to pass my words on whole. Every gate passed a thing I never asked for.
+I asked more than once for a bar beside each lead agent's name showing what it spent and how active it was. What I got measured who had authored the accepted pieces, and leads author nothing, so it was green forever. The lead had tidied my request and dropped the two measures I named, though a rule already said to pass my words on whole.
 
 ## Writing down what I want
 
 So I wrote goals down the way a company writes OKRs: an outcome, key results I can check, one file each. Agents need this more than people do, and again every time, because a model that has read a goal drifts toward whatever is in front of it. So the goal rides along: every task opens with its objective, in full. And the tool refuses to mark a goal done while a key result is open.
 
-A goal is a place I want to be. A task is a step. I had to write into the rules that a goal file tracks progress and nothing else, and the tool has the mirror problem: a goal with no live task is on no list. It is not stuck. It is invisible.
+A goal is a place I want to be. A task is a step, and agents mix them up. A lead agent proposed closing a parent objective as done because its subtasks were accepted, while two of its done-when steps had not landed. Another time the agent I talk to had to tell a lead: do not narrow the done-when. And a goal with no live task is on no list. It is invisible.
 
-Design rules need the same reminding: SOLID, five old principles for easy-to-change code, is in every agent's skills, and every verdict on code counts violations.
+What helps is reminding. Every message to an agent carries its role's skills again, a progress check runs every 30 minutes, and SOLID, five old principles for easy-to-change code, is in every agent's skills.
 
 ## Where it broke
 
 Skill files fixed the memory. They did not fix the obedience.
 
-A cleanup job deleted two firmware images it should not have touched. A link to a private repo went live and answered 404. A post carried a date ahead of the clock. A preview server left running broke another agent's check. Each of my publishing rules is the scar of one of them.
+A cleanup job deleted two firmware images it should not have touched. A link to a private repo went live and answered 404. A preview server left running broke another agent's check.
 
-Then a reviewer, in a session of its own, told me why work kept getting stuck: a task ends at accepted, whether or not its code ever landed. Some 2,300 were accepted in three weeks, none marked landed, and 29 of 126 landing jobs were stopped because the main branch had moved. Nobody looks at a stopped task again.
+Then a reviewer, in a session of its own, told me why work kept getting stuck: a task ends at accepted, whether or not its code ever landed. Some 2,300 were accepted in three weeks, none marked landed, and 29 of 124 landing jobs stopped part-way, 11 of them because the main branch had moved.
 
 ## The turn: structure the model cannot edit
 
-A model can ignore a sentence. It cannot ignore a refused push. Prompts, skills and examples are soft. A structure is hard.
+A model can ignore a sentence. It cannot ignore a refused push. A structure is hard.
 
 <div><a href="steering.svg"><img src="steering.svg" width="1100" height="1180" loading="lazy" title="Diagram: soft steering and hard structure. Tap for full size." alt="Diagram of two ways to steer an AI agent: prompts, skills and examples are soft and shape what the model wants, but it can walk around them; hooks, lints, static checks, permissions, task states and locks are a hard structure that decides what reaches the push, the merge and the verdict"></a></div>
 
-Every commit is checked for author, signing key and internal paths before it leaves my machine. On two repos a commit is refused unless a verifier's report for it exists. The verifier is a second agent, in a separate session with a fresh context, that checks a claim against evidence it gathers itself. It usually runs the same model as the builder; a different model is what I want next. One verifier reran my builder's claim about a motion filter on forty random seeds instead of one. It held in 19 of 80. The code stayed. The claim went.
+In the repos I publish from, a hook checks every push for author, signing key and internal paths before it leaves my machine. On two repos a commit is refused unless a verifier's report for it exists. The verifier is a second agent, in a separate session with a fresh context, that checks a claim against evidence it gathers itself. It usually runs the same model as the builder; a different model is what I want next. One verifier reran my builder's claim about a motion filter on forty random seeds instead of one. It held in 19 of 80. The code stayed. The claim went.
 
 Not all of it is hard. The lock that keeps two heavy builds apart is a habit the agents keep, and "a verifier never edits what it checks" is a sentence. When a rule keeps getting broken I don't want a louder sentence. I want a check.
 
 ## How far is this from self-driving?
 
-Ask me how far this is from the system I want, one that learns, evolves and gets better without me, and the comments are the honest answer. Two went out under the wrong account, and the tool that posted them has no gate, only a sentence in a guide. Pushes are guarded now. That path is not.
+Ask me how far this is from the system I want, one that learns, evolves and gets better without me, and the comments are the honest answer. Two comments on a pull request of mine went out from my work account, and the tool that posted them has no gate, only a sentence in a guide. Pushes are guarded now. That path is not.
 
-I am still the router for hardware, approvals and taste. Lessons become rules when I read an incident. No measure I know of has started a change on its own. The goal I wrote for this tool says the team steers itself; none of its five key results is at target, and the one counting tasks that need no nudge has never been measured. A rule says every reject names its failure mode from a published list ([Cemri and colleagues](https://arxiv.org/abs/2503.13657)) and a weekly report counts them. About one report in seven has the line, and no weekly report exists. One number did move: known SOLID violations fell from 60 to 12 in four days, because someone counted.
+I am still the router for hardware, approvals and taste. Lessons become rules when I read an incident. No measure I know of has started a change on its own. The goal I wrote for this tool says the team steers itself; none of its five key results is at target, and the one counting tasks that need no nudge has never been measured. A rule says every reject names its failure mode from a published list ([Cemri and colleagues](https://arxiv.org/abs/2503.13657)) and a weekly report counts them. About one verdict in seven has the line, and no weekly report exists. One number did move: known SOLID violations fell from about 60 to 12, because someone counted.
 
 ## Where it started
 
