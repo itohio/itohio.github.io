@@ -66,7 +66,7 @@ An image is a run of chunks of up to 4,096 bytes, each with a 24-byte header: a 
 
 The format also has chunk resend messages, which the camera stream does not use: a bad chunk drops the image. At 115200 baud I lost no byte in a minute, and at that rate the wire is the slow part: one image takes 13.434 seconds to write, because the firmware polls the UART. Faster rates gave me contradictory results, and I have not settled why. So 115200 is the rate I trust, and I claim nothing about the ceiling.
 
-The sender is small: `send` in `drivers/unitv/examples/yolo/stream.go` writes the image and then, if there is a detector, a record of what it found.
+The sender is small: `Send` of the `Writer` in `x/devices/camera/stream/writer.go` writes the image and then a record of what the detector found.
 
 The detection record follows the image's last chunk: the image's size and the stage times, then 12 bytes per detection (class, score, box corners), then a CRC. A receiver that does not know records sees them as text, so an old decoder still gets the image.
 
@@ -74,7 +74,7 @@ After the record come log lines: the time of each stage, one line per detection,
 
 ## A page that is one file
 
-The viewer is `web/index.html` next to the example: 341 lines, one file, JavaScript and CSS inline. It makes no network request and loads no external script. It has two inputs. "Connect board" opens the board's serial port with Web Serial at 115200. "Open replay" reads a capture file. The parser finds chunks and records by their magic, checks every CRC, assembles the image, and draws the boxes with class names, scores and the stage times. A frame with a bad chunk is listed as dropped and never drawn with another frame's boxes.
+The viewer is `web/index.html` next to the example: one file, JavaScript and CSS inline. It makes no network request and loads no external script. It has two inputs. "Connect board" opens the board's serial port with Web Serial at 115200. "Open replay" reads a capture file. The parser finds chunks and records by their magic, checks every CRC, assembles the image, and draws the boxes with class names, scores and the stage times. A frame with a bad chunk is listed as dropped and never drawn with another frame's boxes.
 
 > Preview note, removed before publishing: image comes from the live stream: the page with a board frame, its boxes, class names and stage times. Slot 2.
 
@@ -88,15 +88,15 @@ A neural network on a small chip can quietly compute different numbers from a la
 
 That is weaker than it sounds. The host side for the camera frames was a scratch tool of mine that is not in the repository, and most of those frames had no detection at all: only one had a box, a keyboard at 0.3774 on a dim desk, a false positive. What I showed is that the input and both outputs hash the same, mostly on "nothing found". I have not recorded a correct box on a real object from the board.
 
-The other detector, SSD-MobileNet on the K210's KPU, runs a frame in 147.9 ms and matches the host's detection to four decimals, but not bit for bit; [the K210 networks post](/blog/k210-neural-networks-tinygo/) has the numbers and the compiler behind it.
+The other detector, SSD-MobileNet on the K210's KPU, runs a frame of a test picture in 85.8 ms and matches the host's detection to four decimals, but not bit for bit; [the K210 networks post](/blog/k210-neural-networks-tinygo/) has the numbers and the compiler behind it.
 
 ## Where it stands
 
 The YOLOX camera stream is a stream for stills, not video: one frame takes 38.8 seconds, of which the detection is 25 seconds and the send 13.4.
 
-The SSD detector is the other way round: it is wired to the camera, and it sends boxes but no picture. Built in its camera mode, the program captures the sensor's scaled 256 by 256 output, runs the detector and writes, for every frame, a short detection record: the frame number, the boxes, scores and class ids, and the stage times. A frame takes 188.3 ms to capture, prepare and detect, and with the serial writes a frame comes every 197.05 ms, about five a second. I decoded its records from the board with my scanner, with no CRC failure and no gap in the numbering. The page reads those records too: it draws each one's boxes and class names on a plain 256 by 256 background, with the stage times, and marks it "boxes only".
+The SSD detector is the other way round: it is wired to the camera, and it sends boxes but no picture. Built in its camera mode, the program captures the sensor's scaled 256 by 256 output, runs the detector and writes, for every frame, a short detection record: the frame number, the boxes, scores and class ids, and the stage times. Capture, prepare and detect take 89.3 ms a frame, and with the serial writes a frame comes about every 92 ms, 10.9 a second. The camera captures the next frame while the detector works on the last one, so the frame the detector sees is 100 to 200 ms old. I decoded its records from the board with my scanner, with no CRC failure and no gap in the numbering. The page reads those records too: it draws each one's boxes and class names on a plain 256 by 256 background, with the stage times, and marks it "boxes only".
 
-At the default score threshold of 0.5 nothing I pointed the camera at scored high enough to draw a box, so those records are empty. The records I decoded came from a build with the threshold lowered to 0.25, and I have not checked their boxes against what was in front of the lens. The [camera mode of the SSD example](https://github.com/itohio/EasyRobot/tree/49713da63bc37c4864cd86c9986c6fc95a1d968c/drivers/unitv/examples/ssd) is on main, but the code in this post is the version in the try-it below.
+At the default score threshold of 0.5 most of the records I decoded are empty, and I have not checked the few boxes against what was in front of the lens. A mode with the threshold lowered to 0.25 exists for scenes where the model is unsure. The [camera mode of the SSD example](https://github.com/itohio/EasyRobot/tree/6ee4483fd931f3312849d54a72eb109a9562e6d0/drivers/unitv/examples/ssd) is on main.
 
 ## Try it
 
@@ -107,7 +107,7 @@ git clone \
 https://github.com/itohio/EasyRobot
 cd EasyRobot
 git checkout \
-dd28f15a850e32471ef7335ebb6c0cc0a37dac1f
+6ee4483fd931f3312849d54a72eb109a9562e6d0
 go run \
   ./drivers/unitv/examples/yolo/replay
 go test ./x/devices/camera/frame \
