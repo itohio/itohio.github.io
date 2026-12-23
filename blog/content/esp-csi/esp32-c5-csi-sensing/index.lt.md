@@ -19,13 +19,13 @@ tags:
 keywords: ["ESP32-C5 CSI", "WiFi CSI buvimo aptikimas", "WiFi kvėpavimo aptikimas", "LHCP RHCP antenų izoliacija", "ESP32 kanalo būsenos informacija"]
 ---
 
-Pagaliau turėjau laisvo laiko ir išbandžiau WiFi jutimą pats, su keliais pakeitimais. Išsiskiria dvi problemos: tiesioginis signalas tarp antenų per stiprus, o CSI užstringa, kai lyderis prisijungia prie namų maršrutizatoriaus. Pirmoji neišspręsta. Antrajai yra priežastis, prisijungimas prie maršrutizatoriaus, o jutimo versija jos išvengia, nes pati kuria prieigos tašką.
+Pagaliau turėjau laisvo laiko ir išbandžiau WiFi jutimą pats, su keliais pakeitimais. Išsiskiria dvi problemos: tiesioginis signalas tarp antenų per stiprus, o kanalo būsenos informacija (CSI), kuria plokštės jaučia aplinką, užstringa, kai plokštė prisijungia prie namų maršrutizatoriaus. Pirmoji neišspręsta. Antrajai yra priežastis, prisijungimas prie maršrutizatoriaus, o jutimo versija jos išvengia, nes pati kuria prieigos tašką.
 
-Kodas yra prototipas: [xpol-csi](https://github.com/itohio/xpol-csi/tree/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52) GitHub, ESP-IDF C++ su PlatformIO, dviem XIAO ESP32-C5 plokštėms su viena LHCP ir viena RHCP antena. Dalis tolesnių CSI eksperimentų labai susiję su FPV.
+Kodas yra prototipas: [xpol-csi](https://github.com/itohio/xpol-csi/tree/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52) GitHub, ESP-IDF C++ su PlatformIO, dviem Seeed Studio XIAO ESP32-C5 plokštėms su viena kairinės (LHCP) ir viena dešininės (RHCP) apskritiminės poliarizacijos antena.
 
 ## Įranga
 
-Dvi Seeed Studio XIAO ESP32-C5 plokštės, sulituotos šalia viena kitos. Jos bendrauja UART ir turi bendrą maitinimą.
+Dvi plokštės sulituotos šalia viena kitos. Jos bendrauja UART ir turi bendrą maitinimą.
 
 - Plokštės pačios nusprendžia, kuri yra **lyderis**, o kuri **sekėja**.
 - Lyderis per savo WiFi prieigos tašką talpina web programėlę.
@@ -40,7 +40,7 @@ Programinė įranga yra ESP-IDF. TinyGo atnaujinti atsisakiau, nes tai pareikala
 
 ## LHCP iš vienos pusės, RHCP iš kitos
 
-Judesys daugiausia yra atspindys. Idėja: vienoje plokštėje kairinės, kitoje dešininės apskritiminės poliarizacijos antena, kad poliarizacija iš dalies filtruotų atspindžius.
+Judesys daugiausia yra atspindys. Idėja: vienoje plokštėje LHCP, kitoje RHCP antena, kad poliarizacija iš dalies filtruotų atspindžius.
 
 Darbinė prielaida: atspindys pakeičia sukimosi kryptį, todėl priešingos krypties antena turėtų labiau teikti pirmenybę atspindėtai energijai nei tiesioginiam keliui.
 
@@ -55,19 +55,15 @@ Tiesioginis signalas tarp antenų yra per stiprus. Kas negerai su geometrija:
 - Šalia antenų yra metalinė lentyna.
 - Antenos prastai sulygiuotos.
 
-Ekranui panaudojau dūmų nusiurbėjo filtro putas, kurios gulėjo be darbo. Jų varža apie 600 kΩ per 5 mm, tad nusprendžiau, kad tai geriau nei nieko kaip savadarbis RF sugėriklis. Tiesioginio signalo tai neįveikė.
+Ekranui panaudojau dūmų nusiurbėjo filtro putas, kurios gulėjo be darbo. Jų varža apie 600 kΩ per 5 mm, tad nusprendžiau, kad tai geriau nei nieko kaip savadarbis RF sugėriklis. Tiesioginio signalo tai neįveikė. Ar putos apskritai ką nors sugeria WiFi dažniais, nežinoma. Tai išsiaiškinti reikėtų dviejų kryptinių arba rago antenų, kurių neturiu, nors galbūt pasigaminsiu, ir bekyšulinės kameros, kurios irgi neturiu. Taigi putos yra spėjimas.
 
 > Preview note, removed before publishing: photo slot 3 of 6. The separator with the foam absorber between the two antennas.
 
-Perkeliodamas antenas pasiekiau **26 dB** atskyrimą. Paskui klijai sukietėjo, ir atskyrimas grįžo į maždaug **4–8 dB**.
-
-Atskyrimo skaičiai yra RSSI.
-
-Ar putos apskritai ką nors sugeria WiFi dažniais, nežinoma. Tai išsiaiškinti reikėtų dviejų kryptinių arba rago antenų, kurių neturiu, nors galbūt pasigaminsiu, ir bekyšulinės kameros, kurios irgi neturiu. Taigi putos yra spėjimas.
+Perkeliodamas antenas pasiekiau **26 dB** atskyrimą. Paskui klijai sukietėjo, ir atskyrimas grįžo į maždaug **4–8 dB**. Atskyrimo skaičiai yra RSSI.
 
 ## Kaip atrodo jutimas
 
-Lyderio web programėlė realiu laiku rodo CSI subnešlius, spektrogramas ir kvėpavimo kreivę.
+Lyderio web programėlė realiu laiku rodo kvėpavimo kreivę, spektrogramas ir CSI subnešlius.
 
 > Preview note, removed before publishing: photo slot 4 of 6. A screenshot of the web app showing the breathing trace.
 
@@ -75,13 +71,13 @@ Lyderio web programėlė realiu laiku rodo CSI subnešlius, spektrogramas ir kv�
 
 > Preview note, removed before publishing: photo slot 6 of 6. A screenshot of the CSI traces, the subcarrier plot.
 
-Kvėpavimo grafiką gavau, kai atskyrimas buvo didelis. Tačiau spektrogramose matosi triukšmas, tad kvėpavimo kreivė gali būti tiesiog triukšmas. Ar kvėpavimas tikras, neaišku.
+Kvėpavimo grafiką gavau, kai atskyrimas buvo didelis. Tačiau spektrogramose matosi triukšmas, tad kvėpavimo kreivė gali būti tiesiog triukšmas.
 
 ## Maršrutizatoriaus strigimas
 
 Vienu metu talpinti prieigos tašką ir srautu siųsti dvejetainius kadrus į web programėlę, kartu su realaus laiko jutimo duomenimis ir kanalo subnešliais, veikia. Čia problemų nėra.
 
-CSI sugadina prisijungimas prie maršrutizatoriaus. Plokštei, kurios stotis prisijungusi prie namų maršrutizatoriaus, CSI buferis užstringa per 40–120 sekundžių nuo įjungimo, su savo prieigos tašku ar be jo. Sekėja niekada neprisijungia prie tinklo ir niekada neužstrigo.
+CSI sugadina prisijungimas prie maršrutizatoriaus. Plokštei, kurios WiFi stotis (kliento pusė) prisijungusi prie namų maršrutizatoriaus, CSI buferis užstringa per 40–120 sekundžių nuo įjungimo, su savo prieigos tašku ar be jo. Sekėja niekada neprisijungia prie tinklo ir niekada neužstrigo.
 
 Strigimo detalės:
 
@@ -95,6 +91,6 @@ Todėl programinė įranga kiekvienai versijai turi vieną tinklo režimą. Vers
 
 Buvimo, judesio ir kvėpavimo aptikimas veikia plokštėse. Ar kvėpavimas tikras, neaišku, nes spektrogramose matosi triukšmas. Tiesioginis kelias tarp antenų per stiprus, o klijai parodė, kokie trapūs buvo tie 26 dB. Maršrutizatoriaus strigimas turi priežastį, o jutimo versija veikia be jos. Repo [STATE.md](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/STATE.md) aprašo dabartinę eksperimento būseną.
 
-Tai pirmieji žingsniai link kažko įdomesnio.
+Tai pirmieji žingsniai link kažko įdomesnio. Dalis tolesnių CSI eksperimentų labai susiję su FPV.
 
 > Preview note, removed before publishing: the Lithuanian text needs a native read before it goes live.
