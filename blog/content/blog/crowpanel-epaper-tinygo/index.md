@@ -183,4 +183,4 @@ The code is in [EasyRobot](https://github.com/itohio/EasyRobot).
 
 ## What the panel is for
 
-This panel is the desk display of my AI agent team. [abugaga](https://github.com/itohio/abugaga) runs agents on my projects, and the panel shows what each of them is doing. Fast refresh is what lets it redraw as they work. How the agents get their work done is a post of its own.
+This panel is the desk display of my AI agent team. abugaga runs agents on my projects, and the panel shows what each of them is doing. Fast refresh is what lets it redraw as they work. How the agents get their work done is a post of its own.
