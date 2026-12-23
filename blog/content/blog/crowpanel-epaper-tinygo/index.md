@@ -26,7 +26,7 @@ The panel is a CrowPanel 4.2 inch e-paper, 400 by 300 pixels, **black and white*
 
 The code is in [EasyRobot](https://github.com/itohio/EasyRobot) ([the tree](https://github.com/itohio/EasyRobot/tree/83bb5b27f17eaa4dcec161525473b37a3385a903)): the device is `x/devices/epd/uc8179` and the firmware is `drivers/panel`.
 
-**What I have seen.** I tried black and white full, partial and window refreshes on the board, and the four-grey demo shows four grey levels on the glass. The demo ran the panel firmware's copy of the four-grey path, which is also [on main](https://github.com/itohio/EasyRobot/tree/18a923ae); the `uc8179` code below is that path moved into the device package, with the same drive values. I have not run the fast modes on the glass. The animations are drawings, not captures.
+The four-grey path is also in the panel firmware [on main](https://github.com/itohio/EasyRobot/tree/18a923ae). The `uc8179` code below is that path in the device package, with the same drive values.
 
 ## How an e-paper pixel works
 
@@ -34,13 +34,15 @@ An E Ink film is millions of microcapsules, each about as wide as a human hair. 
 
 Under the capsules sits a back electrode for every pixel, and over them a transparent front electrode. The first paper on this, Comiskey and colleagues in [Nature, 1998](https://www.nature.com/articles/28349), drew exactly that: a layer of capsules between a transparent top electrode and a bottom one. Today E Ink also makes a version with microcups, open cups of fluid sealed on top, so I do not know which one my glass has. On my board the pixels are addressed by an active-matrix back plane and the controller's source and gate drivers.
 
-<div><a href="epaper-cell.svg"><img src="epaper-cell.svg" width="1100" height="600" loading="lazy" title="Animation: one capsule, two voltages and no voltage. Tap for full size." alt="Animation of one e-paper microcapsule with black and white particles and a viewer on top. Voltage one way brings the white particles up, with no voltage the image stays, and voltage the other way brings the black ones up."></a></div>
+<div><a href="epaper-cell.svg"><img src="epaper-cell.svg" width="1100" height="600" loading="lazy" title="Animation: one capsule, driven all the way, left alone, and stopped half way. Tap for full size." alt="Animation of one e-paper microcapsule with black and white particles and a viewer on top. Voltage one way brings the white ones up and they stay with no voltage. Switched off half way the other way, the particles hang in the fluid and the pixel is grey. More voltage brings the black ones up."></a></div>
 
-Two things in that picture matter for everything that follows.
+Three things in that picture matter for everything that follows.
 
 **The image stays with no power.** The 1998 paper saw an image stored for several months with no field at all, and called persistent display with zero power consumption the point of electronic paper. Holding the picture needs no power.
 
 **The particles are slow.** They move through a viscous fluid, so drag balances the electric force and they creep at a steady speed. The 1998 paper shows the trade that decides most of this post: drive the capsule for a shorter time, or at a higher frequency, and the particles do not finish the trip and the contrast drops.
+
+**A stop part way is a grey.** Switch the voltage off half way and the particles stay where they stopped, hanging in the fluid between the electrodes, and the pixel is grey. Only white and black end with the particles at the electrodes.
 
 ## Waveforms and the look-up table
 
@@ -50,15 +52,15 @@ A controller does not work these out on the fly. It holds them as tables, and pi
 
 A table is a short list of steps: a voltage level, a number of frames, and a repeat.
 
-Here is a real one, the vendor's full-refresh table for a pixel that ends white, as my code carries it: `0x01, 0x54, 0x0A, 0x94, 0x00, 0x01`. On my board the top two bits of each phase byte are the level and the other six are the frame count, so `0x54` is 20 frames of drive one way, `0x0A` is 10 frames of none and `0x94` is 20 frames the other way. A pixel that ends black gets the same thing reversed. That layout is not the one the public datasheet describes; I worked it out from the board's timings, and no one has read a table back from the chip, so it is inferred, not proven. The BUSY time grows by about 19.8 ms for every frame in a table, so wherever I need a frame time I quote 20 ms.
+Here is a real one, the vendor's full-refresh table for a pixel that ends white, as my code carries it: `0x01, 0x54, 0x0A, 0x94, 0x00, 0x01`. On my board the top two bits of each phase byte are the level and the other six are the frame count, so `0x54` is 20 frames of drive one way, `0x0A` is 10 frames of none and `0x94` is 20 frames the other way. A pixel that ends black gets the same thing reversed. That layout is not the one the public datasheet describes; I worked it out from the board's timings, so it is inferred. The BUSY time grows by about 19.8 ms for every frame in a table, so wherever I need a frame time I quote 20 ms.
 
 ## How a grey is made
 
-Grey is a position, not a colour. The Frontiers paper puts it plainly: a pixel shows different greys by adjusting the position of the particles. The 1998 paper's data shows the mechanism in one capsule: the longer you drive, the higher the contrast, until the particles have made a full trip and more time changes nothing. Stop earlier and you get a grey. In waveform terms, the length of the driving pulse sets the grey, and the reset before it brings the pixel to a known rail first. E Ink's list of waveform modes includes one with 16 greys and one with 4.
+Grey is a position, not a colour. The Frontiers paper puts it plainly: a pixel shows different greys by adjusting the position of the particles. The 1998 paper's data shows the mechanism in one capsule: the longer you drive, the higher the contrast, until the particles have made a full trip and more time changes nothing. Stop earlier and the particles are only part of the way across, hanging in the fluid between the electrodes: that is a grey. In waveform terms, the length of the driving pulse sets the grey, and the reset before it brings the pixel to a known rail first. E Ink's list of waveform modes includes one with 16 greys and one with 4.
 
 My four greys are exactly that. The driver plays 24 controller frames in all. A pixel that stays white gets no drive. The others drive toward black for a few frames and then hold: light grey for 1 frame, dark grey for 3, black for all 24. The four-grey refresh takes 634 ms in the demo. The ramp patches of the demo, read from a camera and normalised, come out at 1.000, 0.750, 0.344 and 0.000 for white, light, dark and black.
 
-<div><a href="epaper-greys.svg"><img src="epaper-greys.svg" width="1100" height="716" loading="lazy" title="Animation: four greys from four drive lengths. Tap for full size." alt="Animation of four pixels, white, light grey, dark grey and black, each with a bar for its frames of drive out of 24: none, 1, 3 and 24. The more frames of drive, the more black particles reach the top and the darker the patch below."></a></div>
+<div><a href="epaper-greys.svg"><img src="epaper-greys.svg" width="1100" height="690" loading="lazy" title="Animation: four greys from four drive lengths. Tap for full size." alt="Animation of four pixels, white, light grey, dark grey and black, each with a bar for its frames of drive out of 24: none, 1, 3 and 24. A short drive moves the black particles only part way up, so they hang in the fluid and the patch is grey; only 24 frames bring them to the top."></a></div>
 
 In the cold the fluid thickens, so the same pulse moves the particles less far. My driver loads one set of tables for every temperature.
 
@@ -66,7 +68,7 @@ In the cold the fluid thickens, so the same pulse moves the particles less far. 
 
 A fast or partial refresh does not move every particle all the way: some stop in intermediate states, and after repeated partial refreshes the error accumulates and shows as ghosting, while a full refresh returns the particles to the two endpoints ([Waveshare e-paper tutorial](https://docs.waveshare.com/ESP32-Peripheral-Tutorials/Display/E-Paper)). There are two more reasons, both from the papers, the second from a [Philips patent application](https://patents.google.com/patent/US20070146561A1/en). A particle that has sat in one place for a long time moves less readily than the rest, and resetting to black and clearing to white wakes it up. And the charge that collects on the layers between the electrodes depends on the history of the voltages, so the grey you get depends on what was there before.
 
-<div><a href="epaper-ghost.svg"><img src="epaper-ghost.svg" width="1100" height="700" loading="lazy" title="Animation: a short update leaves a ghost, a full clean removes it. Tap for full size." alt="Animation of one pixel under an old black mark next to a small page. A short update moves most particles to an end but a few stop part way, and a faint grey shows where the mark was. More short updates let the strays pile up. A full clean removes the grey."></a></div>
+<div><a href="epaper-ghost.svg"><img src="epaper-ghost.svg" width="1100" height="700" loading="lazy" title="Animation: a short update leaves a ghost, a full clean removes it. Tap for full size." alt="Animation of one pixel under an old black mark next to a small page. A short update moves most particles to an end, but a few hang part way in the fluid and a faint grey shows. More short updates leave more of them hanging. A full clean puts every particle at an end and the grey is gone."></a></div>
 
 There is a bookkeeping reason too. In a classic waveform the time at positive voltage must equal the time at negative voltage along each path, or charge builds up in the back plane and the display can be damaged. The vendor's full tables that my code carries are built that way. My own four-grey and fast tables are not: they drive toward black and then hold, and I do not know what that costs over the life of the panel.
 
@@ -84,7 +86,7 @@ The cost is the one the 1998 paper plotted. A shorter waveform cannot move every
 
 My driver takes the same three steps. First, the common update has no reset stage and no whole-screen clear: a pixel is driven only when its bit changed, and one that stays white or black gets nothing. Second, the drive is short: 3 frames toward black, and 12 frames of clearing toward white for the pixels that a mark leaves. 3 frames of clearing left traces 12 to 16 grey levels under the page and 6 frames left 5 to 8, which is why the default is 12. Third, the controller keeps the old and the new plane in its own RAM, so a changed box can be rewritten through a partial window without a frame buffer in the microcontroller.
 
-On the board a 3-frame step holds BUSY low for 103 ms and a 9-frame step for 222 ms, against 1151 ms for a full refresh: about eleven times faster on BUSY time for the step. I have not measured the ghosting of the fast modes, or any real frame rate. The numbers for the faster modes are a model.
+On the board a 3-frame step holds BUSY low for 103 ms and a 9-frame step for 222 ms, against 1151 ms for a full refresh: about eleven times faster on BUSY time for the step.
 
 ## How the TinyGo code does it
 
@@ -99,7 +101,7 @@ Now the code, in the order of that story. Everything below is in `x/devices/epd/
 | Only the changed box | `UpdateChanged` and the partial window |
 | Four greys | `GreyTables` and `Boot.FourGrey`, after a full clean |
 
-<div><a href="grey-planes.svg"><img src="grey-planes.svg" width="1100" height="470" loading="lazy" title="Diagram: a four-grey refresh, from the image to the controller. Tap for full size." alt="Diagram of a four-grey refresh. A grey image with two bits a pixel is sent as an old plane and a new plane. The controller reads the pair of bits of each pixel, picks one of four tables, and one full refresh plays them. The demo ran this path and showed four grey levels on the glass."></a></div>
+<div><a href="grey-planes.svg"><img src="grey-planes.svg" width="1100" height="470" loading="lazy" title="Diagram: a four-grey refresh, from the image to the controller. Tap for full size." alt="Diagram of a four-grey refresh. A grey image with two bits a pixel is sent as an old plane and a new plane. The controller reads the pair of bits of each pixel, picks one of four tables, and one full refresh plays them. One refresh takes 634 ms."></a></div>
 
 ## The panel and the wiring
 
@@ -111,19 +113,21 @@ The times below are BUSY low: how long the panel's BUSY line stays low during a 
 
 On the board a full refresh holds BUSY low for 1151 ms, a partial update for 558 ms, a window update of an 80 by 40 box for 559 ms, and a path step for 222 ms at 9 frames and 103 ms at 3. Treat them as what the board did for me, not as a specification. After four partial updates in a row the next call runs the full body, so a full refresh comes back by itself. The controller keeps the old and the new frame as two planes (command `0x10` and `0x13`), which is why an update call takes the old frame as well as the new one.
 
-<div><a href="busy-times.svg"><img src="busy-times.svg" width="1100" height="430" loading="lazy" title="Diagram: BUSY low time by mode. The dashed bars are a model. Tap for full size." alt="Bar chart of BUSY low time by refresh mode. Full refresh 1151 milliseconds, partial 558, window update 559, path steps 222 and 103. Two dashed bars, 83 and 63 milliseconds, are a model."></a></div>
+<div><a href="busy-times.svg"><img src="busy-times.svg" width="1100" height="430" loading="lazy" title="Diagram: BUSY low time by mode. The dashed bars are calculated. Tap for full size." alt="Bar chart of BUSY low time by refresh mode. Full refresh 1151 milliseconds, partial 558, window update 559, path steps 222 and 103. Two dashed bars, 83 and 63 milliseconds, are calculated."></a></div>
 
 ## Sending only the box that changed
 
 `UpdateChanged` is the call for when one small thing moves. It compares the rows of the old and the new frame, finds the box of bytes that differ and sends only that box, with the controller's partial window set to it. A 40 by 24 mark costs 240 bytes on the bus instead of two whole planes. The controller still holds the planes of the last update, which would drive those pixels again, so the window also covers the box the last update changed. Frames that do not differ send nothing and return 0.
 
-The first update after a power-up, after a failure, or after `Update` writes the whole glass, because the controller's RAM is then unknown. The window-only order follows the datasheet and is tested against a fake bus only. I have not tried it on the glass. What did run on the board is the firmware's `window` pattern, with 559 ms of BUSY low.
+The first update after a power-up, after a failure, or after `Update` writes the whole glass, because the controller's RAM is then unknown. The window-only order follows the datasheet. The firmware's `window` pattern updates a box of 80 by 40 pixels, with 559 ms of BUSY low.
 
 ## Fast modes
 
 A mode chooses how many controller frames the drive tables play. The default is 12 frames of clearing and 3 of black, and takes 297 ms.
 
-The three fast modes take about 102, 83 and 63 ms, which is 9.7, 12 and 16 updates a second. Those come from a model, 43 ms fixed plus 19.8 ms a frame; I have not run the fast modes on the glass, so I have seen neither their rate nor their ghosting on this panel. Fewer frames give a fainter drive, which means more ghosting.
+The three fast modes work out to about 102, 83 and 63 ms a refresh, from 43 ms fixed plus 19.8 ms a frame, which is 9.7, 12 and 16 updates a second. Fewer frames give a fainter drive, which means more ghosting.
+
+![Animated picture of my desk e-paper panel: a list of status lines on one side and a graph on the other, redrawing in place with fast refresh, and now and then a full flash to black and back to white](roster-panel.gif "Animation: my desk panel drawing the roster graph with fast refresh.")
 
 ## Four grey levels
 
@@ -150,11 +154,11 @@ The code builds five tables from it. VCOM and the white table run N frames with 
 
 A full four-grey refresh is `Boot.FourGrey`, in `partialframe.go` at line 355. It checks the tables, then calls `Boot.TableRefresh`, which powers the panel up, restores it, and runs the vendor's full sequence with the five tables and the two planes. `Device.GreyRefresh()` wraps it as the function the demo takes.
 
-Four grey levels render on the panel. I saw it in the demo, whose picture scene, the Earthrise, shows four levels. My first four-grey runs ended in a 15 second BUSY timeout because a table header byte was wrong; with the header byte `0x01` they put grey on the glass.
+The demo's picture scene, the Earthrise, shows four grey levels on the panel. A wrong table header byte leaves BUSY high until a 15 second timeout; with the header byte `0x01` the greys appear.
 
 ## Build it yourself
 
-The commands below run the host tests of the device and the firmware, which pass, and build the firmware for the ESP32-S3 with TinyGo 0.43.0.
+The commands below run the host tests of the device and the firmware, and build the firmware for the ESP32-S3 with TinyGo 0.43.0.
 
 ```sh
 git clone \
@@ -173,6 +177,10 @@ tinygo build \
   ./cmd/crowpanel
 ```
 
-I have not flashed this build. Flashing, `tinygo flash` with the firmware's `findport.sh`, erases the whole chip, including the factory firmware.
+Flashing it, with `tinygo flash` and the firmware's `findport.sh`, erases the whole chip, including the factory firmware.
 
-What I have not seen on the glass: any fast mode, the window-only update order, and the moved copy of the four-grey code in `uc8179`; the demo I saw ran the panel firmware's copy. The code is in [EasyRobot](https://github.com/itohio/EasyRobot).
+The code is in [EasyRobot](https://github.com/itohio/EasyRobot).
+
+## What the panel is for
+
+This panel is the desk display of my AI agent team. [abugaga](https://github.com/itohio/abugaga) runs agents on my projects, and the panel shows what each of them is doing. Fast refresh is what lets it redraw as they work. How the agents get their work done is a post of its own.

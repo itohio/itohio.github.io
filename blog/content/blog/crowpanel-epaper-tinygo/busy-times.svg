@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="430" viewBox="0 0 1100 430" role="img" aria-labelledby="t1 d1">
 <title id="t1">Diagram: how long the panel's BUSY line stays low, by refresh mode</title>
-<desc id="d1">BUSY low time by refresh mode. The solid bars are the board's refresh times; the two dashed bars are a model.</desc>
+<desc id="d1">BUSY low time by refresh mode. The solid bars are the board's refresh times; the two dashed bars are calculated.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 20px; font-weight: 700; }
@@ -20,7 +20,7 @@
 <defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a8a4a"/></marker></defs>
 <rect class="bgbox" x="8" y="8" width="1084" height="414" rx="12"/>
 <text class="t" x="28" y="42">Diagram: BUSY low time by refresh mode</text>
-<text class="n" x="28" y="62">Solid bars: the board. Dashed bars: a model. BUSY low time, not call time.</text>
+<text class="n" x="28" y="62">Solid bars: the board. Dashed bars: calculated. BUSY low time, not call time.</text>
 <line class="g" x1="290.0" y1="84" x2="290.0" y2="370"/>
 <text class="n" x="290.0" y="82" text-anchor="middle">0 ms</text>
 <line class="g" x1="480.0" y1="84" x2="480.0" y2="370"/>
@@ -46,11 +46,11 @@
 <text class="s" x="278" y="271" text-anchor="end">path step, 3 frames</text>
 <rect class="meas" x="290" y="252" width="65.2" height="26" rx="3"/>
 <text class="s" x="363.2" y="271">103 ms</text>
-<text class="s" x="278" y="309" text-anchor="end">fast mode 2 (model)</text>
+<text class="s" x="278" y="309" text-anchor="end">fast mode 2 (calculated)</text>
 <rect class="mod" x="290" y="290" width="52.6" height="26" rx="3"/>
-<text class="s" x="350.6" y="309">83 ms, model</text>
-<text class="s" x="278" y="347" text-anchor="end">fast mode 1 (model)</text>
+<text class="s" x="350.6" y="309">83 ms, calculated</text>
+<text class="s" x="278" y="347" text-anchor="end">fast mode 1 (calculated)</text>
 <rect class="mod" x="290" y="328" width="39.9" height="26" rx="3"/>
-<text class="s" x="337.9" y="347">63 ms, model</text>
-<text class="n" x="28" y="396">The whole call takes longer than BUSY: 2.31 s for the full refresh. The model bars come from 43 ms plus 19.8 ms a frame.</text>
+<text class="s" x="337.9" y="347">63 ms, calculated</text>
+<text class="n" x="28" y="396">The whole call takes longer than BUSY: 2.31 s for the full refresh. The dashed bars are 43 ms plus 19.8 ms a frame.</text>
 </svg>
