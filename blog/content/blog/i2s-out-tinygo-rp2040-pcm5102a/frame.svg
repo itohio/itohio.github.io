@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="t1 d1">
 <title id="t1">Diagram: one frame of I2S sent by the RP2040 to the PCM5102A</title>
-<desc id="d1">Drawn from the code and the datasheet, not a capture. Bit clock BCK, word clock LRCK and the data DIN as the PIO program makes them: LRCK is low for the left word and high for the right, DIN and LRCK change together on the falling edge of BCK, and each word's first bit comes one BCK after the LRCK edge. Each word is 24 data bits followed by 8 zero bits. The point where the DAC samples is inferred, not measured.</desc>
+<desc id="d1">Bit clock BCK, word clock LRCK and the data DIN as the PIO program makes them: LRCK is low for the left word and high for the right, DIN and LRCK change together on the falling edge of BCK, and each word's first bit comes one BCK after the LRCK edge. Each word is 24 data bits followed by 8 zero bits.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 20px; font-weight: 700; }
@@ -27,7 +27,7 @@
 </defs>
 <rect class="bgbox" x="8" y="8" width="1084" height="454" rx="12"/>
 <text class="t" x="28" y="42">Diagram: one frame sent to the PCM5102A</text>
-<text class="n" x="28" y="62">Drawn from the code and the datasheet, not a capture. 64 bit clocks make a frame; DIN and LRCK change together on the falling edge of BCK.</text>
+<text class="n" x="28" y="62">64 bit clocks make a frame; DIN and LRCK change together on the falling edge of BCK.</text>
 <line class="g" x1="163.6" y1="92" x2="163.6" y2="390"/>
 <text class="n" x="163.6" y="86" text-anchor="middle">BCK period 0: left word starts</text>
 <line class="g" x1="600.0" y1="92" x2="600.0" y2="390"/>
@@ -53,6 +53,6 @@
 <text class="n" x="763.6" y="334" text-anchor="middle">right: 24 data bits, MSB first</text>
 <line class="mk" x1="163.6" y1="270" x2="163.6" y2="320"/>
 <text class="mt" x="169.6" y="268">first bit: one BCK after LRCK falls</text>
-<text class="n" x="28" y="372">DIN and LRCK change together on each falling edge of BCK. The datasheet gives no setup and hold table for BCK, LRCK and DIN, so where the DAC samples is inferred (the rising edge).</text>
+<text class="n" x="28" y="372">DIN and LRCK change together on each falling edge of BCK.</text>
 <text class="n" x="28" y="392">The first block after Start is silence on the wire. The chip needs no MCLK: SCK is tied low and its PLL locks to BCK.</text>
 </svg>

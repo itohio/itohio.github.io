@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="430" viewBox="0 0 1100 430" role="img" aria-labelledby="t1 d1">
 <title id="t1">Diagram: from the PCM1802 pin to a signed sample in TinyGo</title>
-<desc id="d1">Drawn from the code, not a capture. The PCM1802 DOUT goes to a PIO state machine that shifts bits in, most significant first, and pushes a 32-bit word every 32 bits. Words go through the receive FIFO and, by two DMA channels in turn, into a 128-word block in RAM. The program calls Take, reads the words in b.RX, which are left word then right word, and turns each word into a signed 24-bit sample by shifting it right by 8.</desc>
+<desc id="d1">The PCM1802 DOUT goes to a PIO state machine that shifts bits in, most significant first, and pushes a 32-bit word every 32 bits. Words go through the receive FIFO and, by two DMA channels in turn, into a 128-word block in RAM. The program calls Take, reads the words in b.RX, which are left word then right word, and turns each word into a signed 24-bit sample by shifting it right by 8.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 20px; font-weight: 700; }
@@ -27,7 +27,7 @@
 </defs>
 <rect class="bgbox" x="8" y="8" width="1084" height="414" rx="12"/>
 <text class="t" x="28" y="42">Diagram: from the pin to a signed sample</text>
-<text class="n" x="28" y="62">Drawn from the code, not a capture. Blue is the chip and the PIO, green is the data, orange is the program.</text>
+<text class="n" x="28" y="62">Blue is the chip and the PIO, green is the data, orange is the program.</text>
 <rect class="hw" x="28" y="100" width="170" height="86" rx="8"/><text class="h" x="113.0" y="124" text-anchor="middle">PCM1802</text><text class="s" x="113.0" y="144" text-anchor="middle">DOUT on GP13</text><text class="n" x="113.0" y="162" text-anchor="middle">drives the data</text>
 <rect class="gui" x="248" y="100" width="200" height="86" rx="8"/><text class="h" x="348.0" y="124" text-anchor="middle">PIO0, state machine 0</text><text class="s" x="348.0" y="144" text-anchor="middle">shifts bits in, MSB first</text><text class="n" x="348.0" y="162" text-anchor="middle">pushes a word every 32 bits</text>
 <rect class="gui" x="498" y="100" width="170" height="86" rx="8"/><text class="h" x="583.0" y="124" text-anchor="middle">RX FIFO</text><text class="s" x="583.0" y="144" text-anchor="middle">4 words deep</text><text class="n" x="583.0" y="162" text-anchor="middle">DMA channels 2 and 3</text>

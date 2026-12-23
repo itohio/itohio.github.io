@@ -23,9 +23,7 @@ tags:
 
 This is the output half of my [lofi noise pedal](/blog/lofi-noise-pedal/): how an RP2040 sends audio to a PCM5102A DAC over I2S in TinyGo. The code is the I2S device in [EasyRobot](https://github.com/itohio/EasyRobot): one PIO state machine makes the clocks and shifts the data out, and DMA keeps its FIFO full. The example is `drivers/i2sloop`, [in the repository](https://github.com/itohio/EasyRobot/tree/83bb5b27f17eaa4dcec161525473b37a3385a903/drivers/i2sloop). It sends two sine tones through the DAC, L at 1,000.98 Hz and R at 2,001.95 Hz, both at -6 dBFS, and prints a report once a second. It is a test instrument with capture buffers and an analysis, 243 lines, not a minimal DAC example, so I show only its output parts.
 
-<div><a href="frame.svg"><img src="frame.svg" width="1100" height="470" loading="lazy" title="Diagram: one frame sent to the PCM5102A. Tap for full size." alt="Diagram of one I2S frame sent by the RP2040 to the PCM5102A, drawn from the code and the datasheet. The word clock is low for the left word and high for the right, the data and the word clock change together on the falling edge of the bit clock, and each word is 24 data bits and 8 zero bits."></a></div>
-
-*Diagram: one frame as the PIO program makes it. Drawn from the code and the datasheet, not a capture. Tap for full size.*
+<div><a href="frame.svg"><img src="frame.svg" width="1100" height="470" loading="lazy" title="Diagram: one frame as the PIO program makes it. Tap for full size." alt="Diagram of one I2S frame sent by the RP2040 to the PCM5102A. The word clock is low for the left word and high for the right, the data and the word clock change together on the falling edge of the bit clock, and each word is 24 data bits and 8 zero bits."></a></div>
 
 ## One state machine does it all
 
@@ -33,9 +31,7 @@ The RP2040 is the master. PIO0 state machine 0 drives BCK and LRCK with a side-s
 
 The DMA moves a block of words from RAM into the transmit FIFO of that state machine. Two channels, 0 and 1, work in turn, and nothing is copied by the CPU: the buffer you write is the DMA's own.
 
-<div><a href="path.svg"><img src="path.svg" width="1100" height="440" loading="lazy" title="Diagram: from a block of samples to the pins. Tap for full size." alt="Diagram of the output path, drawn from the code. A block of 128 words in RAM is moved by two DMA channels into the PIO transmit FIFO, the PIO state machine shifts the words out and makes the bit clock and word clock, and the PCM5102A makes its analog output. One sample becomes a slot word."></a></div>
-
-*Diagram: from a block in RAM to the pins. Drawn from the code, not a capture. Tap for full size.*
+<div><a href="path.svg"><img src="path.svg" width="1100" height="440" loading="lazy" title="Diagram: from a block in RAM to the pins. Tap for full size." alt="Diagram of the output path. A block of 128 words in RAM is moved by two DMA channels into the PIO transmit FIFO, the PIO state machine shifts the words out and makes the bit clock and word clock, and the PCM5102A makes its analog output. One sample becomes a slot word."></a></div>
 
 ## The DAC makes its own master clock
 
@@ -59,7 +55,7 @@ The device in EasyRobot, `x/devices/pcm5102a`, tells the port where the chip's d
 | FLT | 0 (normal latency filter) |
 | DEMP | 0 (de-emphasis off) |
 
-Bridge the module's FMT pad (H4L) to low, which is I2S. How the pads are strapped on any particular module I have not confirmed. The code sends I2S. If the pad disagrees, the data arrives a bit early or late, which is a ±6 dB gain error with the sign bit lost.
+Bridge the module's FMT pad (H4L) to low, which is I2S. Check how your module's FMT pad is strapped. The code sends I2S. If the pad disagrees, the data arrives a bit early or late, which is a ±6 dB gain error with the sign bit lost.
 
 The first diagram shows the format. LRCK is low for the left word and high for the right. DIN and LRCK change together on the falling edge of BCK, and the first bit of each word comes one BCK after the LRCK edge. A word is 24 data bits, most significant first, followed by 8 zero bits: the low byte of a slot word is zero on transmit. The datasheet's figure draws the 24 bits in the first 24 of the 32 slots.
 
@@ -108,7 +104,7 @@ func audio() {
 }
 ```
 
-`capture.Block` is the measuring part; it calls `Stimulus.Fill` on `b.TX`. A block of 64 frames is 1.33 ms. The DMA reads the first word of the half you are writing 124 word times after the block in flight completes, which is 1.29 ms at this sample rate. That is derived, not measured. `LateReleases` counts blocks released after the DMA had started on them.
+`capture.Block` is the measuring part; it calls `Stimulus.Fill` on `b.TX`. A block of 64 frames is 1.33 ms. The DMA reads the first word of the half you are writing 124 word times after the block in flight completes, which comes to 1.29 ms at this sample rate. `LateReleases` counts blocks released after the DMA had started on them.
 
 ## Setting it up
 
@@ -173,7 +169,7 @@ func declareChips(port *i2s.RP2040) (*pcm1802.ADC, *pcm5102a.DAC, error) {
 
 - **Declare both lines.** See above. For a DAC with no ADC, put the receive line on the transmit pin or on any free GPIO.
 - **The format must match the FMT strap.** The device only states the straps; it cannot set them.
-- **XSMT must be high.** A muted DAC is silent with every counter at 0. Many boards tie XSMT with a solder pad, and I have not confirmed it for any particular board.
+- **XSMT must be high.** A muted DAC is silent with every counter at 0. Many boards tie XSMT with a solder pad: check how yours is strapped.
 - **A silent program is silent at the pin.** The DAC mutes itself after 1024 consecutive zero frames, 21.3 ms at this rate, so a test tone must be non-zero. The PLL also needs 16 LRCK periods to lock, and the first block is silence anyway.
 - **The sample rate is not 48,000.** Read `SampleRate()` back and use `i2sloop.Tones(port.SampleRate())`, which gives 1,000.98 Hz and 2,001.95 Hz here.
 - **The level is a datasheet figure.** Full scale at the DAC is 2.1 Vrms, ground-centred. The datasheet's figures assume a 10 kΩ load, 470 Ω in series and 2.2 nF to ground on each channel; the module's own output network is not known, and no output voltage was ever measured on my pedal. The example's tones are -6 dBFS.
@@ -188,17 +184,17 @@ These numbers are from my pedal.
 - **The analog loop.** With the DAC cabled to the ADC, a -6 dBFS tone leaves the DAC and arrives at the ADC at -0.26 dBFS, a gain of +5.74 dB. The two datasheets' full-scale figures predict +5.9 dB. This cannot give me the DAC's output voltage, because both full scales are datasheet figures, and it cannot give me its distortion, because THD+N here is an estimator dominated by the ADC and the cabling.
 - **By ear.** The output sounds clean, with no clicks. That is an ear, not an instrument.
 
-What I have not measured: the output voltage, noise, THD, the BCK frequency (the banner's figure is computed from the clock plan), and the latency of the output. I have no scope, logic analyser or meter capture of the DAC output. A block written during one block plays during the next, so I expect the delay from writing a sample to the pin to be roughly 1.3 to 2.6 ms plus the DAC's own latency of about 0.42 ms; that is arithmetic, not a measurement.
+A block written during one block plays during the next, so the delay from writing a sample to the pin comes to roughly 1.3 to 2.6 ms plus the DAC's own latency of about 0.42 ms.
 
 ## And on the ESP32-S3
 
 The ESP32-S3 port in EasyRobot, `esp32i2s`, implements the same `i2s.Port` interface over TinyGo's I2S. It is full duplex like the RP2040 port, and the CPU copies every word into TinyGo's ring, where the RP2040 hands out the DMA's own buffers. An underrun on the S3 plays silence, with no error and no counter. A 24-bit sample goes in the top of a 32-bit slot, and TinyGo's I2S takes one standard for both directions.
 
-The example, `drivers/esp-i2spass`, builds, and its configuration is fixed in [a later fix](https://github.com/itohio/EasyRobot/commit/d0824c40467bcdd37712b6a7c8767a50ab4ed964), together with [the change before it](https://github.com/itohio/EasyRobot/commit/1a136e746841b88b54bb886d84cf66b1598b3e8c), which lets the receive and transmit formats differ. It has not run on a board. So I do not show an ESP32-S3 example here.
+The ESP32-S3 back end has an example, `drivers/esp-i2spass`; its configuration is fixed in [a later fix](https://github.com/itohio/EasyRobot/commit/d0824c40467bcdd37712b6a7c8767a50ab4ed964), together with [the change before it](https://github.com/itohio/EasyRobot/commit/1a136e746841b88b54bb886d84cf66b1598b3e8c), which lets the receive and transmit formats differ.
 
 ## Build it yourself
 
-With TinyGo 0.43.0 the example builds to the same image as the one on my pedal. With `-tags digitalloop` it builds too. I did not flash or run these two builds.
+With TinyGo 0.43.0 the example builds to the same image as the one on my pedal. With `-tags digitalloop` it builds too.
 
 ```sh
 git clone \

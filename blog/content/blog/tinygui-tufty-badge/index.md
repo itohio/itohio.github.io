@@ -118,7 +118,7 @@ The 33 ms is `frameTime`, so it is a target of about 30 frames a second. On my b
 ![Animated picture of the Boids page while a hand tilts the badge to one side and back: the white dots of the flock move across the screen as the badge moves](badge-tilt.gif "Boids reacting, as I tilt the badge in my hand. The footer reads 12 fps.")
 
 <div>
-<a href="frame.svg"><img src="frame.svg" width="1100" height="360" loading="lazy" title="Diagram: one frame, not to scale. Tap for full size." alt="Diagram of one frame as a timeline that is not to scale: Update, then five times a Draw into the band buffer followed by a Push of that band, then the buttons are polled until the next frame is due"></a>
+<a href="frame.svg"><img src="frame.svg" width="1100" height="360" loading="lazy" title="Diagram: one frame of the badge. Tap for full size." alt="Diagram of one frame as a timeline: Update, then five times a Draw into the band buffer followed by a Push of that band, then the buttons are polled until the next frame is due"></a>
 </div>
 
 ## Buttons

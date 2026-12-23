@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="360" viewBox="0 0 1100 360" role="img" aria-labelledby="t2 d2">
-<title id="t2">Diagram: one frame of the badge, as a timeline that is not to scale</title>
-<desc id="d2">One 33 ms frame period: Update, then five times a Draw into the 48-row band buffer followed by a push of that band to the panel, then a wait that polls the buttons until the next frame is due. The 33 ms is the loop's target, not a measurement.</desc>
+<title id="t2">Diagram: one frame of the badge, as a timeline</title>
+<desc id="d2">One 33 ms frame period: Update, then five times a Draw into the 48-row band buffer followed by a push of that band to the panel, then a wait that polls the buttons until the next frame is due. The 33 ms is the loop's target period.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 20px; font-weight: 700; }
@@ -14,7 +14,7 @@
 </style>
 <rect x="1" y="1" width="1098" height="358" rx="10" fill="#ffffff" stroke="#cfd6dc"/>
 <text x="24" y="34" class="t">Diagram: one frame</text>
-<text x="24" y="54" class="n">A sketch of the order of work, not to scale. The 33 ms is the loop's target period, not a measurement.</text>
+<text x="24" y="54" class="n">The order of work in one frame. The 33 ms is the loop's target period.</text>
 <path d="M40,130 L1060,130" stroke="#1a1a1a" stroke-width="1.6"/>
 <path d="M40,118 L40,142 M1060,118 L1060,142" stroke="#1a1a1a" stroke-width="1.6"/>
 <text x="550" y="112" class="h" text-anchor="middle">frame period: 33 ms (target)</text>

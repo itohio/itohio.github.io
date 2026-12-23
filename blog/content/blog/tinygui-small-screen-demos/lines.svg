@@ -12,7 +12,7 @@
 </style>
 <rect x="1" y="1" width="1098" height="418" rx="10" fill="#ffffff" stroke="#cfd6dc"/>
 <text x="24" y="34" class="t">Diagram: the waterer's UI code, in lines</text>
-<text x="24" y="54" class="n">Non-blank, non-comment lines. Bars are drawn to the same scale: 2 px per line. "About" marks a figure that was estimated, not counted again.</text>
+<text x="24" y="54" class="n">Non-blank, non-comment lines. Bars are drawn to the same scale: 2 px per line. "About" marks an estimate.</text>
 
 <text x="24" y="92" class="h">Wider count: ui.go, the UI part of waterer.go, main.go and constants</text>
 <rect x="24" y="104" width="376" height="30" class="bw"/><text x="410" y="125" class="s">188  before the port</text>

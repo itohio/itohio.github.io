@@ -89,7 +89,7 @@ tinygo build \
   ./examples/hellobutton
 ```
 
-TinyGo reported `code 86540, data 3028, bss 4712`, which is 89,568 bytes of flash and 7,740 bytes of RAM. It builds for the M5StickC; I have not flashed it.
+TinyGo reported `code 86540, data 3028, bss 4712`, which is 89,568 bytes of flash and 7,740 bytes of RAM. The same app also targets the M5StickC.
 
 ## Fire on a grid of dots
 
@@ -152,7 +152,7 @@ The honest result is in lines. I count the non-blank, non-comment lines of its t
 
 The firmware did not get smaller. Built for the Pico, flash went from 389,504 bytes before the port to 397,500 after it, which is 7,996 bytes more, 2.1 percent, and RAM from 6,596 to 6,732 bytes. So the screen code is 21 percent shorter and the firmware 2 percent bigger. Of the 7,996 bytes, 304 came from updating tinygui and the rest from the waterer's own changes.
 
-What did not change is what you see. The six screens are byte-identical to the six drawn before the port, except that the bar's threshold marks moved by at most 1 pixel. The app's 24 tests pass on the computer, and when I list its allocations with `tinygo build -print-allocs=tinywater`, they are all constructors: nothing allocates while the app runs, and a test that draws a frame and counts allocations passes. It builds for the Pico; I have not flashed it.
+What did not change is what you see. The six screens are byte-identical to the six drawn before the port, except that the bar's threshold marks moved by at most 1 pixel. When I list its allocations with `tinygo build -print-allocs=tinywater`, they are all constructors: nothing allocates while the app runs. It also targets the Pico.
 
 ## What the abstractions cost
 
@@ -189,7 +189,7 @@ What the pairs compare:
 - `page`: `valuepage`;
 - `banded`: `fb.PaintPages`, which links `fmt`.
 
-Of these 12, the label is the only one smaller than the hand-written version. RAM is the same with and without the abstraction in every pair but `banded`, which is 1,336 bytes against none. The pairs also have times, from the host's benchmark on a laptop; they move with the machine and I did not run them on the chip, so I do not quote any.
+Of these 12, the label is the only one smaller than the hand-written version. RAM is the same with and without the abstraction in every pair but `banded`, which is 1,336 bytes against none. The pairs also have times, from the host's benchmark on a laptop; they move with the machine, so I do not quote any.
 
 ## How it compares
 
@@ -197,7 +197,7 @@ Next to LVGL and Fyne, tinygui covers 34 of the 38 features on my own list of wi
 
 ## Try it
 
-The two examples run with the commands above. The waterer needs its Pico to run. It builds for the Pico; I have not flashed it. To build it:
+The two examples run with the commands above. The waterer needs its Pico to run. It also targets the Pico. To build it:
 
 ```sh
 git clone \

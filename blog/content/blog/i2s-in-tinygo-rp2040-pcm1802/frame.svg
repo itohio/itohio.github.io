@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" role="img" aria-labelledby="t1 d1">
 <title id="t1">Diagram: one frame of I2S from the PCM1802, left-justified and, below it, I2S</title>
-<desc id="d1">Drawn from the datasheet and the code, not a capture. Seventy bit-clock periods are shown. In the left-justified format the word clock LRCK is high for 32 bit clocks for the left word and low for 32 for the right word, and the first data bit, the most significant, appears at the LRCK edge. Bits 1 to 24 follow, most significant first, then 8 bits the datasheet does not specify. In the I2S format below, LRCK is low for the left word and the first bit comes one bit clock after the LRCK edge.</desc>
+<desc id="d1">Seventy bit-clock periods are shown. In the left-justified format the word clock LRCK is high for 32 bit clocks for the left word and low for 32 for the right word, and the first data bit, the most significant, appears at the LRCK edge. Bits 1 to 24 follow, most significant first, then 8 bits the datasheet does not specify. In the I2S format below, LRCK is low for the left word and the first bit comes one bit clock after the LRCK edge.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 20px; font-weight: 700; }
@@ -27,7 +27,7 @@
 </defs>
 <rect class="bgbox" x="8" y="8" width="1084" height="544" rx="12"/>
 <text class="t" x="28" y="42">Diagram: one frame from the PCM1802</text>
-<text class="n" x="28" y="62">Drawn from the datasheet and the code, not a capture. 64 bit clocks (BCK) make a frame; the chip changes DOUT after each BCK falling edge.</text>
+<text class="n" x="28" y="62">64 bit clocks (BCK) make a frame; the chip changes DOUT after each BCK falling edge.</text>
 <line class="g" x1="150.0" y1="100" x2="150.0" y2="520"/>
 <line class="g" x1="561.4" y1="100" x2="561.4" y2="520"/>
 <line class="g" x1="972.9" y1="100" x2="972.9" y2="520"/>

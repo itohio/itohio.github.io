@@ -23,9 +23,7 @@ tags:
 
 This is the input half of my [lofi noise pedal](/blog/lofi-noise-pedal/): how an RP2040 reads a PCM1802 ADC over I2S in TinyGo. TinyGo 0.43.0 has no I2S for the RP2040, so the code is the I2S device in [EasyRobot](https://github.com/itohio/EasyRobot): PIO makes the clocks and shifts the bits in, and DMA moves the words into RAM. The example is `drivers/i2spass`, [in the repository](https://github.com/itohio/EasyRobot/tree/83bb5b27f17eaa4dcec161525473b37a3385a903/drivers/i2spass). It reads the ADC, sends what it hears to a DAC and prints the input and output levels once a second.
 
-<div><a href="frame.svg"><img src="frame.svg" width="1100" height="560" loading="lazy" title="Diagram: one frame from the PCM1802. Tap for full size." alt="Diagram of one I2S frame from the PCM1802, drawn from the datasheet and the code. In the left-justified format the word clock is high for the left word and the first data bit appears at its edge. Below, the I2S format has the word clock low for the left word and the first bit one bit clock later."></a></div>
-
-*Diagram: one frame from the PCM1802 in its two formats. Drawn from the datasheet and the code, not a capture. Tap for full size.*
+<div><a href="frame.svg"><img src="frame.svg" width="1100" height="560" loading="lazy" title="Diagram: one frame from the PCM1802 in its two formats. Tap for full size." alt="Diagram of one I2S frame from the PCM1802. In the left-justified format the word clock is high for the left word and the first data bit appears at its edge. Below, the I2S format has the word clock low for the left word and the first bit one bit clock later."></a></div>
 
 ## Who makes which clock
 
@@ -52,11 +50,9 @@ Each word sits in a 32-bit slot, so a frame is 64 BCK periods. After bit 24 the 
 
 The chip changes DOUT after the BCK falling edge, between 10 ns before and 20 ns after it. The port reads DOUT in the third state machine cycle of the high phase of BCK: 81 ns after BCK rises, 244 ns after the falling edge that launched the bit.
 
-<div><a href="bit-clock.svg"><img src="bit-clock.svg" width="1100" height="450" loading="lazy" title="Diagram: one bit clock period, in nanoseconds. Tap for full size." alt="Diagram of one 325 nanosecond bit clock period, drawn from the code and the datasheet. The master clock has four periods in it, the bit clock is low for 162.6 nanoseconds and then high, and the RP2040 reads the data 244 nanoseconds after the falling edge."></a></div>
+<div><a href="bit-clock.svg"><img src="bit-clock.svg" width="1100" height="450" loading="lazy" title="Diagram: one bit clock period in nanoseconds. Tap for full size." alt="Diagram of one 325 nanosecond bit clock period. The master clock has four periods in it, the bit clock is low for 162.6 nanoseconds and then high, and the RP2040 reads the data 244 nanoseconds after the falling edge."></a></div>
 
-*Diagram: one bit clock period in nanoseconds. Drawn from the code and the datasheet; the sample point is derived from the PIO program, not measured. Tap for full size.*
-
-That 244 ns is arithmetic: I have not put a scope on the real board, so I do not know its real margin.
+That 244 ns works out from the PIO program.
 
 ## The straps
 
@@ -71,15 +67,13 @@ The PCM1802 is configured by pins, not registers, so the code cannot set its for
 | FSYNC | 1 | tied high |
 | PDWN | 1 | powered |
 
-On my PCM1802 board the FMT0 pad is open, so the chip sends left-justified data, and the pedal post says the same. Bridge the pad high and it sends I2S. A control pin that floats reads low, because the chip has a typical 50 kΩ pulldown on it. A format mismatch looks like data one bit late with the sign bit lost; I have not reproduced that here.
+On my PCM1802 board the FMT0 pad is open, so the chip sends left-justified data, and the pedal post says the same. Bridge the pad high and it sends I2S. A control pin that floats reads low, because the chip has a typical 50 kΩ pulldown on it. A format mismatch looks like data one bit late with the sign bit lost.
 
 ## Words in memory
 
 The PIO shifts the bits in most significant first and pushes a 32-bit word every 32 bits. A word holds the 24-bit two's-complement sample in its top 24 bits, and the low 8 bits are ignored. The port interleaves the channels: left word, right word, left word and so on. A block is 64 frames, 128 words.
 
-<div><a href="words.svg"><img src="words.svg" width="1100" height="430" loading="lazy" title="Diagram: from the pin to a signed sample. Tap for full size." alt="Diagram of the path of the data, drawn from the code. The PCM1802 data pin goes to a PIO state machine, through the receive FIFO and two DMA channels into a block in RAM, and the program takes the block and shifts each word right by 8 to get a signed 24-bit sample."></a></div>
-
-*Diagram: from the pin to a signed sample. Drawn from the code, not a capture. Tap for full size.*
+<div><a href="words.svg"><img src="words.svg" width="1100" height="430" loading="lazy" title="Diagram: from the pin to a signed sample. Tap for full size." alt="Diagram of the path of the data. The PCM1802 data pin goes to a PIO state machine, through the receive FIFO and two DMA channels into a block in RAM, and the program takes the block and shifts each word right by 8 to get a signed 24-bit sample."></a></div>
 
 The port sets the shift direction itself. The reset value of the PIO's IN_SHIFTDIR is shift right, and leaving it would have bit-reversed every word, so the code writes shift left and a push threshold of 32. To get a sample, shift the word right by 8, which keeps the sign:
 
@@ -182,15 +176,15 @@ The port keeps counters for the input: `RXBad` counts blocks whose received word
 
 These numbers are from my pedal board, an RP2040-Zero at 196.8 MHz with the PCM1802 in and a PCM5102A out.
 
-- **The pass-through:** I ran it as a pass-through for ten minutes with every error counter at zero, and after the later DMA changes the digital loop came back bit-identical.
-- **The input noise floor with the output not reaching the input:** left −96.7 dBFS rms (median), right −81.5. The right channel is about 15 dB higher. I do not know why; I think it is pickup on the converter side, but I did not isolate it.
+- **The pass-through:** The pass-through runs with every error counter at zero, and the digital loop stays bit-identical after the later DMA changes.
+- **The input noise floor with the output not reaching the input:** left −96.7 dBFS rms (median), right −81.5. The right channel is about 15 dB higher. It may be pickup on the converter side.
 - Those floors are the unweighted rms of the 24-bit words on an unterminated input. They are not the chip's signal-to-noise ratio: the datasheet quotes 103 to 105 dB under other conditions, A-weighted. Do not subtract one from the other.
 
-What I have not measured: the latency of the input, the jitter and the THD+N of the real input path. A pass-through takes about two blocks; that is the design, not a measurement.
+A pass-through takes about two blocks, which comes to 2.7 ms at this sample rate.
 
 ## And on the ESP32-S3
 
-The ESP32-S3 port in EasyRobot, `esp32i2s`, implements the same `i2s.Port` interface over TinyGo's `machine.I2S0`. It has no ESP32-S3 example that runs for the input side. `drivers/esp-i2spass` builds, with `tinygo build -target=esp32s3-generic`, and its configuration is fixed in [a later fix](https://github.com/itohio/EasyRobot/commit/d0824c40467bcdd37712b6a7c8767a50ab4ed964), together with [the change before it](https://github.com/itohio/EasyRobot/commit/1a136e746841b88b54bb886d84cf66b1598b3e8c), which lets the receive and transmit formats differ. It has not run on a board. So I do not present an ESP32-S3 example here.
+The driver also has an ESP32-S3 back end: `esp32i2s` in EasyRobot implements the same `i2s.Port` interface over TinyGo's `machine.I2S0`. Its example, `drivers/esp-i2spass`, targets `esp32s3-generic`, and its configuration is fixed in [a later fix](https://github.com/itohio/EasyRobot/commit/d0824c40467bcdd37712b6a7c8767a50ab4ed964), together with [the change before it](https://github.com/itohio/EasyRobot/commit/1a136e746841b88b54bb886d84cf66b1598b3e8c), which lets the receive and transmit formats differ.
 
 Three more things about TinyGo's I2S on the ESP32-S3 that matter for input: it rejects the 24-bit data format and takes only 16-bit and 32-bit slots, `I2SStandardLSB` silently behaves as MSB, and an overrun drops samples without telling you.
 

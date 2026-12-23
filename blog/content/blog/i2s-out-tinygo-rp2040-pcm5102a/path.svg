@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="440" viewBox="0 0 1100 440" role="img" aria-labelledby="t1 d1">
 <title id="t1">Diagram: from a block of samples to the PCM5102A pins</title>
-<desc id="d1">Drawn from the code, not a capture. A block of 128 words in RAM is moved by DMA into the PIO transmit FIFO, the PIO state machine shifts the words out on GP12 and makes BCK on GP10 and LRCK on GP11, and the PCM5102A turns them into the analog output. One sample, 4204263, becomes the slot word 0x4026E700.</desc>
+<desc id="d1">A block of 128 words in RAM is moved by DMA into the PIO transmit FIFO, the PIO state machine shifts the words out on GP12 and makes BCK on GP10 and LRCK on GP11, and the PCM5102A turns them into the analog output. One sample, 4204263, becomes the slot word 0x4026E700.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 20px; font-weight: 700; }
@@ -27,7 +27,7 @@
 </defs>
 <rect class="bgbox" x="8" y="8" width="1084" height="424" rx="12"/>
 <text class="t" x="28" y="42">Diagram: from a block of samples to the pins</text>
-<text class="n" x="28" y="62">Drawn from the code, not a capture. Blue is the RP2040 side, green the data, orange the program.</text>
+<text class="n" x="28" y="62">Blue is the RP2040 side, green the data, orange the program.</text>
 <rect class="app" x="28" y="96" width="170" height="86" rx="8"/><text class="h" x="113.0" y="120" text-anchor="middle">Your program</text><text class="s" x="113.0" y="140" text-anchor="middle">Take, fill b.TX, Release</text><text class="n" x="113.0" y="158" text-anchor="middle">128 words = 64 frames</text>
 <rect class="hw" x="244" y="96" width="170" height="86" rx="8"/><text class="h" x="329.0" y="120" text-anchor="middle">Block in RAM</text><text class="s" x="329.0" y="140" text-anchor="middle">tx [2][128]uint32</text><text class="n" x="329.0" y="158" text-anchor="middle">the DMA reads it as is</text>
 <rect class="gui" x="460" y="96" width="170" height="86" rx="8"/><text class="h" x="545.0" y="120" text-anchor="middle">DMA channels 0 and 1</text><text class="s" x="545.0" y="140" text-anchor="middle">ping-pong, chained</text><text class="n" x="545.0" y="158" text-anchor="middle">paced by the TX FIFO</text>
