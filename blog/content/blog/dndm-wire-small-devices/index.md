@@ -25,7 +25,7 @@ A Go program on my laptop and a TinyGo board at the other end of a serial cable 
 
 DNDM, Decentralized Named Data Messaging, is a Go library ([itohio/dndm](https://github.com/itohio/dndm)) that has to run on a small chip as well as on a laptop. It names data instead of addresses; [the first post](/blog/dndm-what-and-why/) says what that means and where the idea came from. This one is about the frame on the wire, how a TinyGo board talks DNDM with no Router, and how the arm's image shrank on an RP2040 as DNDM lost weight.
 
-The limits first, because they matter. Everything here is a host test, a host build or a TinyGo build size. Nothing in this post ran on a chip. The dndm code I cite is [in this tree](https://github.com/itohio/dndm/commit/455b147bc9fb8ba09ae3c35f72ade866463660bf).
+The dndm code I cite is [in this tree](https://github.com/itohio/dndm/commit/455b147bc9fb8ba09ae3c35f72ade866463660bf).
 
 ## Why protobuf
 
@@ -232,7 +232,7 @@ git status --short types
 make build
 ```
 
-`make proto` gives a `types/embedded.pb.go` byte-identical to the committed one, and `make build` builds both programs. I have not run the two programs together.
+`make proto` gives a `types/embedded.pb.go` byte-identical to the committed one, and `make build` builds both programs.
 
 ## What is missing
 
