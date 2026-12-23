@@ -22,7 +22,7 @@ A robot has a temperature sensor, a screen and a logger. The logger wants every 
 
 DNDM stands for Decentralized Named Data Messaging. It is a Go library for decentralised, distributed and modular robot software, inspired by LibP2P, Named Data Networks, Pub/Sub architectures and ROS. The code is on GitHub: [itohio/dndm](https://github.com/itohio/dndm). This post is the idea: the problem, the answer that named data networking gives, and how DNDM takes it and changes it.
 
-One limit first: I have not run DNDM on a robot. The code this post describes is [here](https://github.com/itohio/dndm/tree/455b147bc9fb8ba09ae3c35f72ade866463660bf/).
+The code this post describes is [here](https://github.com/itohio/dndm/tree/455b147bc9fb8ba09ae3c35f72ade866463660bf/).
 
 ## Where it came from
 
@@ -72,4 +72,4 @@ What it solves: a publisher and a subscriber meet by route name and type, with n
 
 ## Where it stands
 
-DNDM is a Go library. Besides the routes above it has a link protocol and codec for small devices, and a mesh of peers. I have not run it on a robot; the robot diagram in the README is a design drawing. The wire, and how small devices speak it, are in [the next post](/blog/dndm-wire-small-devices/).
+DNDM is a Go library. Besides the routes above it has a link protocol and codec for small devices, and a mesh of peers. The robot diagram in the README is a design drawing. The wire, and how small devices speak it, are in [the next post](/blog/dndm-wire-small-devices/).
