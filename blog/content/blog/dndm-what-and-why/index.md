@@ -28,7 +28,7 @@ The code this post describes is [here](https://github.com/itohio/dndm/tree/455b1
 
 DNDM comes from work on distributed, decentralised, autonomous routing protocols, mainly the data mesh part that I found during research, and from named data networks. Distributed networks and autonomous routing interest me a great deal, so I tried to build a named-data-network variant of my own. I had been working on one for my autonomous robot anyway, and DNDM is that attempt.
 
-Before the Go library there was an earlier version in Python, in my personal repositories. It worked very well, but slowly. I wanted to fold DNDM into EasyRobot, but decided a separate library was best.
+Before the Go library there was an earlier version in Python, in my personal repositories: [EasyVision](https://github.com/foxis/EasyVision), which used Pyro for RPC. It worked really nicely over a 1 Gbps link inside a cluster, but I could not get decent frame rates for stereo images, because every frame was copied between processes. I tried shared buffers and clever tricks, and it was still slow and inefficient. Later I started learning Go, and found it much more fun to think asynchronously and to share by communicating rather than communicate by sharing. I also wanted type safety. The first version of DNDM in Go was a kind of clone of the Python one. I wanted to fold DNDM into EasyRobot, but decided a separate library was best.
 
 ## The problem: who talks to whom
 
