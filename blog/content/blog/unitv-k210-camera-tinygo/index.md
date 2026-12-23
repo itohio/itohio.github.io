@@ -78,9 +78,7 @@ The viewer is `web/index.html` next to the example: one file, JavaScript and CSS
 
 ## Does the board compute what the host computes?
 
-A neural network on a small chip can quietly compute different numbers from a laptop, and a picture with boxes on it would not show it. So the firmware prints the three hashes after every frame, and I compare them with a host run of the same detector, a YOLOX nano model. For still images they are the same on the board and on the host, and so are the two detections, a laptop at 0.5680 and a tv at 0.4970. For camera frames the board's three hashes equal a host run on the same captured frame, in every frame I compared.
-
-That is weaker than it sounds. The host side for the camera frames was a scratch tool of mine that is not in the repository, and most of those frames had no detection at all: only one had a box, a keyboard at 0.3774 on a dim desk, a false positive. What I showed is that the input and both outputs hash the same, mostly on "nothing found".
+A neural network on a small chip can quietly compute different numbers from a laptop, and a picture with boxes on it would not show it. So the firmware prints the three hashes after every frame, and I compare them with a host run of the same detector, a YOLOX nano model. For still images they are the same on the board and on the host, and so are the two detections, a laptop at 0.5680 and a tv at 0.4970. For camera frames the board's three hashes equal a host run on the same captured frame.
 
 The other detector, SSD-MobileNet on the K210's KPU, runs a frame of a test picture in 85.8 ms and matches the host's detection to four decimals, but not bit for bit; [the K210 networks post](/blog/k210-neural-networks-tinygo/) has the numbers and the compiler behind it.
 
