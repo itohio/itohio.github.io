@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="400" viewBox="0 0 620 400" role="img" aria-labelledby="t1 d1">
+<title id="t1">Diagram: WiFi paths between two boards, one of them reflected by a breathing person</title>
+<desc id="d1">A transmitting board on the left and a receiving board on the right. A dashed grey line is the direct path. A grey line bounces off a wall at the top and is static. An orange line bounces off a person in the middle; the chest moves by a small distance, so this path changes length by delta d, and the received signal changes with it.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 22px; }
+  .h { font-weight: 700; }
+  .n { fill: #444; }
+  .bgbox { fill: #ffffff; stroke: #d5dade; stroke-width: 1; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 2; }
+  .c5 { fill: #f2f4f6; stroke: #7b858f; stroke-width: 2; }
+  .c1 { fill: #fde9d4; stroke: #c2650a; stroke-width: 2; }
+  .c3 { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 2; }
+  .blue { fill: none; stroke: #1f4fcf; stroke-width: 3; }
+  .org { fill: none; stroke: #c2650a; stroke-width: 3.5; }
+  .gry { fill: none; stroke: #7b858f; stroke-width: 3; }
+  .dash { fill: none; stroke: #7b858f; stroke-width: 3; stroke-dasharray: 8 6; }
+  .red { fill: none; stroke: #b81f5c; stroke-width: 3.5; }
+  .g { stroke: #c9ced3; stroke-width: 1; }
+  .ax { stroke: #1a1a1a; stroke-width: 2; }
+</style>
+<defs>
+  <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2650a"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7b858f"/></marker>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b81f5c"/></marker>
+  <pattern id="hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#9aa3ab" stroke-width="3"/></pattern>
+</defs>
+<rect class="bgbox" x="4" y="4" width="612" height="392" rx="12"/>
+<line class="gry" x1="60" y1="60" x2="560" y2="60" style="stroke-width:6"/>
+<text x="310" y="42" text-anchor="middle">wall</text>
+<rect class="hw" x="24" y="300" width="110" height="60" rx="8"/><text class="h" x="79" y="338" text-anchor="middle">TX</text>
+<rect class="hw" x="486" y="300" width="110" height="60" rx="8"/><text class="h" x="541" y="338" text-anchor="middle">RX</text>
+<path class="gry" d="M90,300 L310,62 L530,300" marker-end="url(#ag)"/>
+<path class="dash" d="M134,330 L486,330" marker-end="url(#ag)"/>
+<text x="310" y="362" text-anchor="middle" class="n">direct</text>
+<circle cx="310" cy="190" r="22" fill="#fde9d4" stroke="#c2650a" stroke-width="2"/>
+<path d="M270,290 Q270,222 310,222 Q350,222 350,290 Z" fill="#fde9d4" stroke="#c2650a" stroke-width="2"/>
+<path d="M256,290 Q256,222 296,222" fill="none" stroke="#b81f5c" stroke-width="2.5" stroke-dasharray="5 4"/>
+<path class="org" d="M100,300 L282,238 L520,300" marker-end="url(#ao)"/>
+<path d="M270,268 L258,268" stroke="#b81f5c" stroke-width="3" marker-end="url(#ar)"/>
+<text class="h" x="230" y="292" text-anchor="end" style="fill:#b81f5c">Δd</text>
+<text x="310" y="146" text-anchor="middle">person</text>
+</svg>

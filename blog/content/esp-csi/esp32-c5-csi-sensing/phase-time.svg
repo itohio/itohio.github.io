@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="360" viewBox="0 0 620 360" role="img" aria-labelledby="t2 d2">
+<title id="t2">Diagram: the phase of one subcarrier while a person breathes (illustrative)</title>
+<desc id="d2">Phase in degrees against time over 20 seconds. The curve is a smooth wave with five cycles, 15 breaths a minute, swinging 30 degrees above and below the middle, 60 degrees peak to peak, which is what a 5 millimetre chest movement gives at 5 GHz. The drawing is illustrative, not a recording.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 22px; }
+  .h { font-weight: 700; }
+  .n { fill: #444; }
+  .bgbox { fill: #ffffff; stroke: #d5dade; stroke-width: 1; }
+  .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 2; }
+  .c5 { fill: #f2f4f6; stroke: #7b858f; stroke-width: 2; }
+  .c1 { fill: #fde9d4; stroke: #c2650a; stroke-width: 2; }
+  .c3 { fill: #eaf6ee; stroke: #1a8a4a; stroke-width: 2; }
+  .blue { fill: none; stroke: #1f4fcf; stroke-width: 3; }
+  .org { fill: none; stroke: #c2650a; stroke-width: 3.5; }
+  .gry { fill: none; stroke: #7b858f; stroke-width: 3; }
+  .dash { fill: none; stroke: #7b858f; stroke-width: 3; stroke-dasharray: 8 6; }
+  .red { fill: none; stroke: #b81f5c; stroke-width: 3.5; }
+  .g { stroke: #c9ced3; stroke-width: 1; }
+  .ax { stroke: #1a1a1a; stroke-width: 2; }
+</style>
+<defs>
+  <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c2650a"/></marker>
+  <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7b858f"/></marker>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b81f5c"/></marker>
+  <pattern id="hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#9aa3ab" stroke-width="3"/></pattern>
+</defs>
+<rect class="bgbox" x="4" y="4" width="612" height="352" rx="12"/>
+<line class="g" x1="100" y1="150" x2="590" y2="150"/>
+<line class="g" x1="100" y1="68" x2="590" y2="68"/><text x="92" y="76" text-anchor="end">+30°</text>
+<line class="g" x1="100" y1="232" x2="590" y2="232"/><text x="92" y="240" text-anchor="end">-30°</text>
+<text x="92" y="158" text-anchor="end">0</text>
+<line class="ax" x1="100" y1="40" x2="100" y2="260"/><line class="ax" x1="100" y1="260" x2="590" y2="260"/>
+<line class="ax" x1="100" y1="260" x2="100" y2="268"/><text x="100" y="294" text-anchor="middle">0</text>
+<line class="ax" x1="222" y1="260" x2="222" y2="268"/><text x="222" y="294" text-anchor="middle">5</text>
+<line class="ax" x1="345" y1="260" x2="345" y2="268"/><text x="345" y="294" text-anchor="middle">10</text>
+<line class="ax" x1="468" y1="260" x2="468" y2="268"/><text x="468" y="294" text-anchor="middle">15</text>
+<line class="ax" x1="590" y1="260" x2="590" y2="268"/><text x="590" y="294" text-anchor="middle">20</text>
+<text x="345" y="326" text-anchor="middle" class="n">time, seconds</text>
+<path d="M100.0,150.0 L102.5,137.1 L104.9,124.5 L107.3,112.5 L109.8,101.5 L112.2,91.7 L114.7,83.3 L117.2,76.5 L119.6,71.5 L122.0,68.5 L124.5,67.5 L127.0,68.5 L129.4,71.5 L131.8,76.5 L134.3,83.3 L136.8,91.7 L139.2,101.5 L141.7,112.5 L144.1,124.5 L146.6,137.1 L149.0,150.0 L151.4,162.9 L153.9,175.5 L156.3,187.5 L158.8,198.5 L161.2,208.3 L163.7,216.7 L166.2,223.5 L168.6,228.5 L171.1,231.5 L173.5,232.5 L175.9,231.5 L178.4,228.5 L180.8,223.5 L183.3,216.7 L185.8,208.3 L188.2,198.5 L190.7,187.5 L193.1,175.5 L195.6,162.9 L198.0,150.0 L200.4,137.1 L202.9,124.5 L205.3,112.5 L207.8,101.5 L210.2,91.7 L212.7,83.3 L215.2,76.5 L217.6,71.5 L220.1,68.5 L222.5,67.5 L224.9,68.5 L227.4,71.5 L229.8,76.5 L232.3,83.3 L234.8,91.7 L237.2,101.5 L239.7,112.5 L242.1,124.5 L244.6,137.1 L247.0,150.0 L249.4,162.9 L251.9,175.5 L254.3,187.5 L256.8,198.5 L259.2,208.3 L261.7,216.7 L264.1,223.5 L266.6,228.5 L269.1,231.5 L271.5,232.5 L273.9,231.5 L276.4,228.5 L278.9,223.5 L281.3,216.7 L283.8,208.3 L286.2,198.5 L288.6,187.5 L291.1,175.5 L293.6,162.9 L296.0,150.0 L298.4,137.1 L300.9,124.5 L303.4,112.5 L305.8,101.5 L308.2,91.7 L310.7,83.3 L313.1,76.5 L315.6,71.5 L318.1,68.5 L320.5,67.5 L322.9,68.5 L325.4,71.5 L327.9,76.5 L330.3,83.3 L332.8,91.7 L335.2,101.5 L337.6,112.5 L340.1,124.5 L342.6,137.1 L345.0,150.0 L347.4,162.9 L349.9,175.5 L352.4,187.5 L354.8,198.5 L357.2,208.3 L359.7,216.7 L362.1,223.5 L364.6,228.5 L367.1,231.5 L369.5,232.5 L371.9,231.5 L374.4,228.5 L376.9,223.5 L379.3,216.7 L381.8,208.3 L384.2,198.5 L386.6,187.5 L389.1,175.5 L391.6,162.9 L394.0,150.0 L396.4,137.1 L398.9,124.5 L401.4,112.5 L403.8,101.5 L406.2,91.7 L408.7,83.3 L411.1,76.5 L413.6,71.5 L416.1,68.5 L418.5,67.5 L420.9,68.5 L423.4,71.5 L425.9,76.5 L428.3,83.3 L430.8,91.7 L433.2,101.5 L435.6,112.5 L438.1,124.5 L440.6,137.1 L443.0,150.0 L445.4,162.9 L447.9,175.5 L450.4,187.5 L452.8,198.5 L455.2,208.3 L457.7,216.7 L460.1,223.5 L462.6,228.5 L465.1,231.5 L467.5,232.5 L469.9,231.5 L472.4,228.5 L474.9,223.5 L477.3,216.7 L479.8,208.3 L482.2,198.5 L484.6,187.5 L487.1,175.5 L489.6,162.9 L492.0,150.0 L494.5,137.1 L496.9,124.5 L499.4,112.5 L501.8,101.5 L504.2,91.7 L506.7,83.3 L509.1,76.5 L511.6,71.5 L514.0,68.5 L516.5,67.5 L519.0,68.5 L521.4,71.5 L523.9,76.5 L526.3,83.3 L528.8,91.7 L531.2,101.5 L533.6,112.5 L536.1,124.5 L538.5,137.1 L541.0,150.0 L543.5,162.9 L545.9,175.5 L548.4,187.5 L550.8,198.5 L553.2,208.3 L555.7,216.7 L558.1,223.5 L560.6,228.5 L563.0,231.5 L565.5,232.5 L568.0,231.5 L570.4,228.5 L572.9,223.5 L575.3,216.7 L577.8,208.3 L580.2,198.5 L582.6,187.5 L585.1,175.5 L587.5,162.9 L590.0,150.0" fill="none" stroke="#1f4fcf" stroke-width="4"/>
+<path d="M124,68 L124,232" stroke="#b81f5c" stroke-width="3" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<text class="h" x="134" y="28" style="fill:#b81f5c">60° peak to peak</text>
+<text x="590" y="26" text-anchor="end" class="n">illustrative</text>
+</svg>
