@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="330" viewBox="0 0 1100 330" role="img" aria-labelledby="t3 d3">
 <title id="t3">Diagram: a small device on the DNDM wire through the edge package</title>
-<desc id="d3">Drawn from the edge package documentation, not a capture. On the left a host: a Router with a remote endpoint, unchanged. In the middle a plain stream, any io.ReadWriter such as a serial line, carrying frames: the device state goes to the host, the target and config come back. On the right the device: an edge Node, which is a remote endpoint over the stream, with an Out for the state and an In for each of the target and config, and no Router, no Container and no typed-bus converters.</desc>
+<desc id="d3">On the left a host: a Router with a remote endpoint, unchanged. In the middle a plain stream, any io.ReadWriter such as a serial line, carrying frames: the device state goes to the host, the target and config come back. On the right the device: an edge Node, which is a remote endpoint over the stream, with an Out for the state and an In for each of the target and config, and no Router, no Container and no typed-bus converters.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 20px; font-weight: 700; }

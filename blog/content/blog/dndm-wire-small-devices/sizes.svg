@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="400" viewBox="0 0 1100 400" role="img" aria-labelledby="t2 d2">
 <title id="t2">Diagram: the arm image on an RP2040 after each DNDM change</title>
-<desc id="d2">Drawn from TinyGo size output, not a capture. Flash and static RAM of one program, the arm stand-in built for waveshare-rp2040-zero, at four dndm versions. Start: 894.6 KB flash, 115.3 KB RAM. Mocks moved out: 790.3 KB and 58.8 KB. Logging opt-in: 536.7 KB and 35.9 KB. Route hash opt-in: 486.5 KB and 35.9 KB.</desc>
+<desc id="d2">Flash and static RAM of one program, the arm stand-in built for waveshare-rp2040-zero, at four dndm versions. Start: 894.6 KB flash, 115.3 KB RAM. Mocks moved out: 790.3 KB and 58.8 KB. Logging opt-in: 536.7 KB and 35.9 KB. Route hash opt-in: 486.5 KB and 35.9 KB.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 20px; font-weight: 700; }
@@ -52,5 +52,5 @@
 <rect class="bar2" x="790" y="276" width="77.8" height="34" rx="3"/><text class="s" x="873.8" y="298">35.9</text>
 <line class="g" x1="290" y1="98" x2="290" y2="330"/><line class="g" x1="790" y1="98" x2="790" y2="330"/>
 <text class="n" x="28" y="356">The stand-in is waveshare-rp2040-zero, standing in for the XIAO RP2040. RAM is data + bss, not heap or stacks.</text>
-<text class="n" x="28" y="374">The logging step is measured against the 790.2 KB re-measurement of the mocks step. These are build sizes; nothing ran on a board.</text>
+<text class="n" x="28" y="374">These are build sizes.</text>
 </svg>

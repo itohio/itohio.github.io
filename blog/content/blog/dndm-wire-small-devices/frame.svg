@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="450" viewBox="0 0 1100 450" role="img" aria-labelledby="t1 d1">
 <title id="t1">Diagram: one DNDM frame, 119 bytes, byte by byte</title>
-<desc id="d1">Drawn from the bytes of the EasyRobot golden test, not a capture, with the header timestamp fixed at 1234567890. A frame the arm sends is 123 bytes. An example frame of 119 bytes: a 4-byte magic number fa da be da, a 4-byte body length of 111, a 4-byte header length of 69, the 69-byte header, a 4-byte message length of 34 and the 34-byte message. The header holds a timestamp varint of 6 bytes, a type field of 2 bytes, a 2-byte route tag and length, and 59 bytes of route text. The message holds two repeated float fields of 14 bytes each and a 6-byte timestamp.</desc>
+<desc id="d1">The header timestamp is fixed at 1234567890. A frame the arm sends is 123 bytes. An example frame of 119 bytes: a 4-byte magic number fa da be da, a 4-byte body length of 111, a 4-byte header length of 69, the 69-byte header, a 4-byte message length of 34 and the 34-byte message. The header holds a timestamp varint of 6 bytes, a type field of 2 bytes, a 2-byte route tag and length, and 59 bytes of route text. The message holds two repeated float fields of 14 bytes each and a 6-byte timestamp.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 20px; font-weight: 700; }
@@ -64,6 +64,6 @@
 <text class="hx" x="478" y="351">12 0c 00 00 00 00 00 00 00 00 00 00 00 00</text><text class="n" x="478" y="370">joint_velocities, field 2: 14 B, three zero floats</text>
 <rect class="c4" x="910" y="330" width="160" height="52"/>
 <text class="hx" x="918" y="351">18 d2 85 d8 cc 04</text><text class="n" x="918" y="370">timestamp, field 3: 6 B</text>
-<text class="n" x="28" y="404">The first bar is to scale. The two zoomed rows are not. All numbers are big-endian lengths and protobuf varints. The frame has no checksum.</text>
+<text class="n" x="28" y="404">The two zoomed rows are enlarged. All numbers are big-endian lengths and protobuf varints. The frame has no checksum.</text>
 <text class="n" x="28" y="424">Header timestamp fixed at 1234567890 (5-byte varint). A frame the arm sends carries the time in nanoseconds: 9 bytes, 123 bytes in all.</text>
 </svg>

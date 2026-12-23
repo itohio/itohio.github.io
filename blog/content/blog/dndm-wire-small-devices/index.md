@@ -57,9 +57,7 @@ message Control {
 
 A packet is a message. `Counter` goes from the device to the host, `Control` the other way. The other two, `Request` and `Response`, are a call and its answer.
 
-<div><a href="one-proto.svg"><img src="one-proto.svg" width="1100" height="780" loading="lazy" title="Animation: one proto file becomes a typed message on both sides. Tap for full size." alt="Animation of a proto file with a Counter message turned by one command into a Counter type in a host and a device program. The host sets Value to 7, two bytes cross the wire, the device decodes 7. A new field is added; an older device still reads 7. A dashed TypeScript box says not in my repo."></a></div>
-
-*Illustration: one proto file, one command, the same typed message on both sides, and what happens when a field is added. The two wire bytes are the encoding rule above worked out, not a capture. Tap for full size.*
+<div><a href="one-proto.svg"><img src="one-proto.svg" width="1100" height="780" loading="lazy" title="Animation: one proto file, one command, the same typed message on both sides. Tap for full size." alt="Animation of a proto file with a Counter message turned by one command into a Counter type in a host and a device program. The host sets Value to 7, two bytes cross the wire, the device decodes 7. A new field is added; an older device still reads 7. A dashed TypeScript box says not in my repo."></a></div>
 
 One command, `make proto`, turns that file into Go with `buf` and a pinned `protoc-gen-go`, and the generated `.pb.go` files are committed. EasyRobot does the same, with 28 generated files under `types/` ([its `buf.gen.yaml`](https://github.com/itohio/EasyRobot/blob/dd28f15a/proto/buf.gen.yaml) lists the Go plugin only).
 
@@ -98,9 +96,7 @@ A frame is a big-endian preamble followed by a body. The preamble is a 4-byte ma
 
 The header is a protobuf message ([the header definition](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/proto/types/core/header.proto#L24-L31)): `receive_timestamp` = 1, which the receiver overwrites on arrival, `timestamp` = 2, `type` = 3 (`MESSAGE` = 1), `want_result` = 4, `signature` = 5 and `route` = 6, a string. The example payload is the arm's `ManipulatorState` ([its definition](https://github.com/itohio/EasyRobot/blob/a44a3ac6/proto/types/control/manipulator.proto#L87-L91)): `joint_angles` = 1 and `joint_velocities` = 2, both repeated floats, and `timestamp` = 3, an int64.
 
-<div><a href="frame.svg"><img src="frame.svg" width="1100" height="450" loading="lazy" title="Diagram: one DNDM frame, byte by byte. Tap for full size." alt="Diagram of a 119-byte DNDM frame drawn from the test that pins it. A 4-byte magic number, a body length of 111 and a header length of 69 come first. The 69-byte header holds a timestamp, a type, and a 59-byte route text. A message length of 34 and the 34-byte message follow."></a></div>
-
-*Diagram: the 119-byte example frame, with its header timestamp fixed at 1234567890. Drawn from the bytes of the golden test, not a capture; a frame the arm sends is 123 bytes. The first bar is to scale and the two zoomed rows are not. Tap for full size.*
+<div><a href="frame.svg"><img src="frame.svg" width="1100" height="450" loading="lazy" title="Diagram: the 119-byte example frame, byte by byte. Tap for full size." alt="Diagram of a 119-byte DNDM frame. A 4-byte magic number, a body length of 111 and a header length of 69 come first. The 69-byte header holds a timestamp, a type, and a 59-byte route text. A message length of 34 and the 34-byte message follow."></a></div>
 
 | Bytes | Field | Value |
 |---|---|---|
@@ -126,9 +122,7 @@ The frame has no checksum. Neither `codec` nor `network/stream` has a CRC or a c
 
 The `edge` package connects a small device, such as a microcontroller on a serial line, to a DNDM host with no Router, no Container and no typed-bus converters on the device. A `Node` is a remote endpoint over a plain stream on one link. The host side does not change: a Router with a remote endpoint on the other end of the line sees the device as any other remote peer. `Publish` and `Subscribe` register typed routes. `Out.Send` never waits, and `In` delivers what the host sends.
 
-<div><a href="edge.svg"><img src="edge.svg" width="1100" height="330" loading="lazy" title="Diagram: a device on the DNDM wire through edge. Tap for full size." alt="Diagram of a host and a small device joined by a plain stream. The host has a Router and a remote endpoint. The device has an edge Node over the stream with no Router, holding one Out for the state and two Ins for the target and the config. State goes to the host; target and config come back."></a></div>
-
-*Diagram: the host, the line and the device. Drawn from the package documentation, not a capture. Tap for full size.*
+<div><a href="edge.svg"><img src="edge.svg" width="1100" height="330" loading="lazy" title="Diagram: the host, the line and the device. Tap for full size." alt="Diagram of a host and a small device joined by a plain stream. The host has a Router and a remote endpoint. The device has an edge Node over the stream with no Router, holding one Out for the state and two Ins for the target and the config. State goes to the host; target and config come back."></a></div>
 
 This is the example from the package documentation ([the file](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/edge/doc.go#L15-L34); the leading `//` and tab are removed):
 
@@ -163,9 +157,7 @@ The package is small: `New`, `Run` and `Close`; `Publish[T]` gives an `*Out[T]` 
 
 The sizes are what TinyGo 0.43.0 (Go 1.27.2) prints with `-size`: flash, and static RAM (data and bss), with no heap or stacks. As DNDM lost weight, the arm's image on an RP2040 fell from 894.6 KB to 486.5 KB of flash, and from 115.3 KB to 35.9 KB of RAM.
 
-<div><a href="sizes.svg"><img src="sizes.svg" width="1100" height="400" loading="lazy" title="Diagram: the arm image on an RP2040 after each dndm change. Tap for full size." alt="Bar chart drawn from TinyGo size output. Flash falls from 894.6 KB to 790.3, 536.7 and 486.5 KB over four dndm versions, and static RAM falls from 115.3 KB to 58.8, 35.9 and 35.9 KB. One program, one target; only dndm changes."></a></div>
-
-*Diagram: flash and static RAM of one program at four dndm versions. Drawn from the size output, not a capture. Tap for full size.*
+<div><a href="sizes.svg"><img src="sizes.svg" width="1100" height="400" loading="lazy" title="Diagram: flash and static RAM of one program at four dndm versions. Tap for full size." alt="Bar chart of TinyGo size output. Flash falls from 894.6 KB to 790.3, 536.7 and 486.5 KB over four dndm versions, and static RAM falls from 115.3 KB to 58.8, 35.9 and 35.9 KB. One program, one target; only dndm changes."></a></div>
 
 | Build | Flash B | RAM B |
 |---|---|---|
