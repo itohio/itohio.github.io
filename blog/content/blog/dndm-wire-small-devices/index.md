@@ -25,7 +25,7 @@ A Go program on my laptop and a TinyGo board at the other end of a serial cable 
 
 DNDM, Decentralized Named Data Messaging, is a Go library ([itohio/dndm](https://github.com/itohio/dndm)) that has to run on a small chip as well as on a laptop. It names data instead of addresses; [the first post](/blog/dndm-what-and-why/) says what that means and where the idea came from. This one is about the frame on the wire, how a TinyGo board talks DNDM with no Router, and how the arm's image shrank on an RP2040 as DNDM lost weight.
 
-The dndm code I cite is [in this tree](https://github.com/itohio/dndm/commit/455b147bc9fb8ba09ae3c35f72ade866463660bf).
+The dndm code I cite is [in this tree](https://github.com/itohio/dndm/commit/b8259bb5e44db5683152726b0a4d4a08b1909ece).
 
 ## Why protobuf
 
@@ -41,7 +41,7 @@ What decides it for me is the numbered field. A field's number is what identifie
 
 ## One .proto, typed code on both sides
 
-The smallest real file in the dndm repository is the example's `embedded.proto`: four messages in 27 lines. These are the first two ([the file](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/examples/embedded/proto/types/embedded.proto#L6-L14)):
+The smallest real file in the dndm repository is the example's `embedded.proto`: four messages in 27 lines. These are the first two ([the file](https://github.com/itohio/dndm/blob/b8259bb5e44db5683152726b0a4d4a08b1909ece/examples/embedded/proto/types/embedded.proto#L6-L14)):
 
 ```protobuf
 // Counter message sent by embedded device
@@ -57,11 +57,19 @@ message Control {
 
 A packet is a message. `Counter` goes from the device to the host, `Control` the other way. The other two, `Request` and `Response`, are a call and its answer.
 
-<div><a href="one-proto.svg"><img src="one-proto.svg" width="1100" height="780" loading="lazy" title="Animation: one proto file, one command, the same typed message on both sides. Tap for full size." alt="Animation of a proto file with a Counter message turned by one command into a Counter type in a host and a device program. The host sets Value to 7, two bytes cross the wire, the device decodes 7. A new field is added; an older device still reads 7. A dashed TypeScript box says not in my repo."></a></div>
+<div><a href="one-proto.svg"><img src="one-proto.svg" width="1100" height="780" loading="lazy" title="Animation: one proto file, one command, the same typed message on both sides. Tap for full size." alt="Animation of a proto file with a Counter message turned by one command into a Counter type in a host and a device program. The host sets Value to 7, two bytes cross the wire, the device decodes 7. A new field is added; an older device still reads 7. A TypeScript payloads box shows the same proto file generating TypeScript too."></a></div>
 
 One command, `make proto`, turns that file into Go with `buf` and a pinned `protoc-gen-go`, and the generated `.pb.go` files are committed. EasyRobot does the same, with 28 generated files under `types/` ([its `buf.gen.yaml`](https://github.com/itohio/EasyRobot/blob/dd28f15a/proto/buf.gen.yaml) lists the Go plugin only).
 
-Both halves of the example then use the same generated type. The device makes a producer of `*types.Counter` ([device code](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/examples/embedded/embedded/main.go#L52-L58)), and the [host](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/examples/embedded/host/main.go#L58-L64) makes a consumer of the same type on the same route name:
+The same `.proto` files go to TypeScript too. dndm's [`examples/typescript`](https://github.com/itohio/dndm/tree/b8259bb5e44db5683152726b0a4d4a08b1909ece/examples/typescript) generates TypeScript from `link.proto` and `addrbook.proto` with [protobuf-es](https://github.com/bufbuild/protobuf-es), and Go and TypeScript read each other's payloads from golden files that are checked in. Each side compares the decoded fields, including a 64-bit integer above 2^53 that TypeScript reads as a `bigint`. The example covers payloads, not frames: the header, the length prefixes and the links are Go only, and dndm has no TypeScript client. The generation command is the example's own:
+
+```sh
+cd examples/typescript && npm ci --ignore-scripts && npm run gen
+```
+
+On every push and pull request to main, [CI](https://github.com/itohio/dndm/blob/b8259bb5e44db5683152726b0a4d4a08b1909ece/.github/workflows/go.yml) lints the protos, regenerates the Go and TypeScript code from clean, and fails on any difference from what is committed.
+
+Both halves of the example then use the same generated type. The device makes a producer of `*types.Counter` ([device code](https://github.com/itohio/dndm/blob/b8259bb5e44db5683152726b0a4d4a08b1909ece/examples/embedded/embedded/main.go#L52-L58)), and the [host](https://github.com/itohio/dndm/blob/b8259bb5e44db5683152726b0a4d4a08b1909ece/examples/embedded/host/main.go#L58-L64) makes a consumer of the same type on the same route name:
 
 ```go
 	// Create Counter producer
@@ -73,9 +81,9 @@ Both halves of the example then use the same generated type. The device makes a 
 	defer counterProducer.Close()
 ```
 
-The type parameter is the contract. If I ask for a `*types.Control` on that route, or send a `Counter` where a `Control` is expected, the compiler stops me instead of the wire. The edge package does the same with [`Publish[T proto.Message]` and `Subscribe[T proto.Message]`](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/edge/edge.go#L125), and the route a message travels on is its message name plus a path (`proto.MessageName(msg) + "@" + path`, in [the route code](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/route.go#L71-L73)). The arm firmware in EasyRobot and the host use the same `manipulator.proto` messages, so a frame the arm sends is the host's `ManipulatorState` with no hand-written decoder between them.
+The type parameter is the contract. If I ask for a `*types.Control` on that route, or send a `Counter` where a `Control` is expected, the compiler stops me instead of the wire. The edge package does the same with [`Publish[T proto.Message]` and `Subscribe[T proto.Message]`](https://github.com/itohio/dndm/blob/b8259bb5e44db5683152726b0a4d4a08b1909ece/edge/edge.go#L125), and the route a message travels on is its message name plus a path (`proto.MessageName(msg) + "@" + path`, in [the route code](https://github.com/itohio/dndm/blob/b8259bb5e44db5683152726b0a4d4a08b1909ece/route.go#L71-L73)). The arm firmware in EasyRobot and the host use the same `manipulator.proto` messages, so a frame the arm sends is the host's `ManipulatorState` with no hand-written decoder between them.
 
-The schema carries its own rules too. DNDM's link layer file sets them in a comment for every generator (`uint32` for ids and counters, enums that start at `*_UNSPECIFIED = 0`, field numbers 1 to 15 only for per-frame fields) and reserves `7 to 15` for future data-path fields ([the file](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/proto/types/link/link.proto#L5-L12)). The TinyGo arm uses protobuf-go-lite types.
+The schema carries its own rules too. DNDM's link layer file sets them in a comment for every generator (`uint32` for ids and counters, enums that start at `*_UNSPECIFIED = 0`, field numbers 1 to 15 only for per-frame fields) and reserves `7 to 15` for future data-path fields ([the file](https://github.com/itohio/dndm/blob/b8259bb5e44db5683152726b0a4d4a08b1909ece/proto/types/link/link.proto#L5-L12)). The TinyGo arm uses protobuf-go-lite types.
 
 The arm's own file shows the numbers at work. These are the fields `ManipulatorTarget` has after its first three ([in the arm's proto file](https://github.com/itohio/EasyRobot/blob/dd28f15a/proto/types/control/manipulator.proto#L80-L85)):
 
@@ -92,9 +100,9 @@ Each comment says what absence means. A sender that does not set `mode` is read 
 
 ## One frame, byte by byte
 
-A frame is a big-endian preamble followed by a body. The preamble is a 4-byte magic number and a 4-byte body length. The body is a 4-byte header length, the encoded `types.Header`, a 4-byte message length and the encoded message ([the top of the codec](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/codec/codec.go#L1-L10)). A reader refuses a body shorter than 8 bytes or longer than 4 MiB, and a header longer than 2,048 bytes.
+A frame is a big-endian preamble followed by a body. The preamble is a 4-byte magic number and a 4-byte body length. The body is a 4-byte header length, the encoded `types.Header`, a 4-byte message length and the encoded message ([the top of the codec](https://github.com/itohio/dndm/blob/b8259bb5e44db5683152726b0a4d4a08b1909ece/codec/codec.go#L1-L10)). A reader refuses a body shorter than 8 bytes or longer than 4 MiB, and a header longer than 2,048 bytes.
 
-The header is a protobuf message ([the header definition](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/proto/types/core/header.proto#L24-L31)): `receive_timestamp` = 1, which the receiver overwrites on arrival, `timestamp` = 2, `type` = 3 (`MESSAGE` = 1), `want_result` = 4, `signature` = 5 and `route` = 6, a string. The example payload is the arm's `ManipulatorState` ([its definition](https://github.com/itohio/EasyRobot/blob/a44a3ac6/proto/types/control/manipulator.proto#L87-L91)): `joint_angles` = 1 and `joint_velocities` = 2, both repeated floats, and `timestamp` = 3, an int64.
+The header is a protobuf message ([the header definition](https://github.com/itohio/dndm/blob/b8259bb5e44db5683152726b0a4d4a08b1909ece/proto/types/core/header.proto#L24-L31)): `receive_timestamp` = 1, which the receiver overwrites on arrival, `timestamp` = 2, `type` = 3 (`MESSAGE` = 1), `want_result` = 4, `signature` = 5 and `route` = 6, a string. The example payload is the arm's `ManipulatorState` ([its definition](https://github.com/itohio/EasyRobot/blob/a44a3ac6/proto/types/control/manipulator.proto#L87-L91)): `joint_angles` = 1 and `joint_velocities` = 2, both repeated floats, and `timestamp` = 3, an int64.
 
 <div><a href="frame.svg"><img src="frame.svg" width="1100" height="450" loading="lazy" title="Diagram: the 119-byte example frame, byte by byte. Tap for full size." alt="Diagram of a 119-byte DNDM frame. A 4-byte magic number, a body length of 111 and a header length of 69 come first. The 69-byte header holds a timestamp, a type, and a 59-byte route text. A message length of 34 and the 34-byte message follow."></a></div>
 
@@ -116,7 +124,7 @@ The example fixes the header timestamp. The arm stamps each frame it sends with 
 
 The route is `MessageName@path`: `types.control.ManipulatorState@easyrobot.manipulator.planar`. That is an example route; the arm firmware uses `easyrobot.manipulator.raw`. The route text is 59 of the 119 bytes, and a hashed route, `prefix#hash`, is the shorter id. The hasher is handed in by the caller.
 
-The frame has no checksum. Neither `codec` nor `network/stream` has a CRC or a checksum. A reader finds a frame by the magic number and the length checks. When the magic is wrong or the length is out of range, [`FrameReader.Next`](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/codec/frame_reader.go#L79) drops to `resync`, which searches for the next magic. That is the first bug in the list at the end.
+The frame has no checksum. Neither `codec` nor `network/stream` has a CRC or a checksum. A reader finds a frame by the magic number and the length checks. When the magic is wrong or the length is out of range, [`FrameReader.Next`](https://github.com/itohio/dndm/blob/b8259bb5e44db5683152726b0a4d4a08b1909ece/codec/frame_reader.go#L79) drops to `resync`, which searches for the next magic. That is the first bug in the list at the end.
 
 ## A small device on the wire: edge
 
@@ -124,7 +132,7 @@ The `edge` package connects a small device, such as a microcontroller on a seria
 
 <div><a href="edge.svg"><img src="edge.svg" width="1100" height="330" loading="lazy" title="Diagram: the host, the line and the device. Tap for full size." alt="Diagram of a host and a small device joined by a plain stream. The host has a Router and a remote endpoint. The device has an edge Node over the stream with no Router, holding one Out for the state and two Ins for the target and the config. State goes to the host; target and config come back."></a></div>
 
-This is the example from the package documentation ([the file](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/edge/doc.go#L15-L34); the leading `//` and tab are removed):
+This is the example from the package documentation ([the file](https://github.com/itohio/dndm/blob/b8259bb5e44db5683152726b0a4d4a08b1909ece/edge/doc.go#L15-L34); the leading `//` and tab are removed):
 
 ```go
 link := devices.NewBlockingSerial(machine.Serial) // any io.ReadWriter
@@ -201,7 +209,7 @@ Each of these has a test that fails before the fix and passes after it.
 - **A `Container` hung on a closed link,** because the close callback waited for its own reader. The callback now forgets the endpoint instead of closing it again.
 - **A closed `Stream` still wrote,** and `Close` hung on a stuck link. It now returns `ErrClosed` without touching the link.
 
-One bug is open: a bare hashed route id fails `RouteFromString` on the remote endpoint, and [a test](https://github.com/itohio/dndm/blob/455b147bc9fb8ba09ae3c35f72ade866463660bf/route_hash_test.go#L44) pins it.
+One bug is open: a bare hashed route id fails `RouteFromString` on the remote endpoint, and [a test](https://github.com/itohio/dndm/blob/b8259bb5e44db5683152726b0a4d4a08b1909ece/route_hash_test.go#L44) pins it.
 
 ## Try it
 
@@ -225,7 +233,7 @@ git clone \
   https://github.com/itohio/dndm
 cd dndm
 git checkout \
-  455b147bc9fb8ba09ae3c35f72ade866463660bf
+  b8259bb5e44db5683152726b0a4d4a08b1909ece
 cd examples/embedded
 make proto
 git status --short types
@@ -236,4 +244,4 @@ make build
 
 ## What is missing
 
-There is no TypeScript client generated from the same `.proto` files, no CI step that lints the schema and checks the generated files are fresh, no `Poll()` for boards with 32 KiB of RAM, and the hashed-route bug is open. The code is in [itohio/dndm](https://github.com/itohio/dndm) and the arm is in [EasyRobot](https://github.com/itohio/EasyRobot).
+There is no TypeScript client for dndm itself (the example covers payloads, not frames), no `Poll()` for boards with 32 KiB of RAM, and the hashed-route bug is open. The code is in [itohio/dndm](https://github.com/itohio/dndm) and the arm is in [EasyRobot](https://github.com/itohio/EasyRobot).
