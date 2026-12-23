@@ -1,6 +1,6 @@
 ---
 title: "DNDM wire: one .proto, typed packets, small devices"
-date: 2026-12-18T04:30:00+02:00
+date: 2026-12-23T10:55:00+02:00
 draft: false
 slug: dndm-wire-small-devices
 description: "Why I chose protobuf for DNDM, how one .proto gives host and TinyGo device the same typed packets, one frame byte by byte, and what it costs on an RP2040."
@@ -88,7 +88,7 @@ The arm's own file shows the numbers at work. These are the fields `ManipulatorT
   EaseCurve curve = 6;
 ```
 
-Each comment says what absence means. A sender that does not set `mode` is read as `TRACK`, which is the old behaviour, so a sender built from the older file and a receiver built from the newer one still agree. No old firmware has parsed a new message on a board.
+Each comment says what absence means. A sender that does not set `mode` is read as `TRACK`, which is the old behaviour, so a sender built from the older file and a receiver built from the newer one still agree.
 
 ## One frame, byte by byte
 
@@ -205,7 +205,7 @@ One bug is open: a bare hashed route id fails `RouteFromString` on the remote en
 
 ## Try it
 
-To run the golden frame tests from a clone of EasyRobot, both of which pass:
+To run the golden frame tests from a clone of EasyRobot:
 
 ```sh
 git clone \
