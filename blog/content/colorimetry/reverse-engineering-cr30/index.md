@@ -127,7 +127,7 @@ This project opened my eyes to the incredible complexity of color science. I had
 The [CIE 1931 color space](https://en.wikipedia.org/wiki/CIE_1931_color_space) was developed based on experiments with human observers. The [CIE 1964 color space](https://en.wikipedia.org/wiki/CIE_1964_color_space) uses a 10° observer angle, which is more representative of real-world viewing conditions. The angle is based on the portion of fovea involved in color-seeing. This comes from the fact that eyes dos not see the whole scene that average human can see - the brain actually constructs the scene from many small images collected by the eye during saccades - but that is yet another rabbit hole to dive in!
 
 ### Spectral Analysis
-Converting spectral data to color values involves integrating the spectral power distribution with [color matching functions](https://en.wikipedia.org/wiki/Color_matching_functions). The math is surprisingly elegant:
+Converting spectral data to color values involves integrating the spectral power distribution with [color matching functions](https://en.wikipedia.org/wiki/CIE_1931_color_space#Color_matching). The math is surprisingly elegant:
 
 ```python
 def spectrum_to_xyz(spd, cmf_x, cmf_y, cmf_z):
