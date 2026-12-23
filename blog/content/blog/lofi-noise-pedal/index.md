@@ -201,7 +201,7 @@ The hard part of TinyGo was the audio core. One allocation on core 1 ends with t
 
 ## Build it
 
-The pedal is TinyGo firmware for the RP2040-Zero (TinyGo 0.43.0), on top of EasyRobot and tinygui, with the wiring tables above. The code is not published yet.
+The pedal is TinyGo firmware for the RP2040-Zero (TinyGo 0.43.0), on top of EasyRobot and tinygui, with the wiring tables above. The code is on GitHub: [itohio/lofi-pedal](https://github.com/itohio/lofi-pedal).
 
 ## What is next
 
