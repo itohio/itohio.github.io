@@ -123,11 +123,11 @@ The first update after a power-up, after a failure, or after `Update` writes the
 
 ## Fast modes
 
-A mode chooses how many controller frames the drive tables play. The default is 12 frames of clearing and 3 of black, and takes 297 ms.
+A mode chooses how many controller frames the drive tables play. The default is 12 frames of clearing and 3 of black, and holds BUSY low for 297 ms. A whole step takes about half a second, and it is the mode my desk panel runs.
 
-The three fast modes work out to about 102, 83 and 63 ms a refresh, from 43 ms fixed plus 19.8 ms a frame, which is 9.7, 12 and 16 updates a second. Fewer frames give a fainter drive, which means more ghosting.
+The three faster modes work out to about 102, 83 and 63 ms a refresh, from 43 ms fixed plus 19.8 ms a frame, which is 9.7, 12 and 16 updates a second. Fewer frames give a fainter drive, which means more ghosting.
 
-![Animated picture of my desk e-paper panel: a list of status lines on one side and a graph on the other, redrawing in place with fast refresh, and now and then a full flash to black and back to white](roster-panel.gif "Animation: my desk panel drawing the roster graph with fast refresh.")
+![Animated picture of my desk e-paper panel: a list of status lines on one side and a graph on the other, redrawing in place in the default fast mode, and now and then a full flash to black and back to white](roster-panel.gif "Animation: my desk panel redrawing the roster graph in the default fast mode, about half a second a step.")
 
 ## Four grey levels
 
