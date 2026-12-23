@@ -1,6 +1,6 @@
 ---
 title: "How e-paper works, and how I drive it from TinyGo"
-date: 2026-12-18T02:45:00+02:00
+date: 2026-12-23T10:10:00+02:00
 draft: false
 slug: crowpanel-epaper-tinygo
 description: "How e-paper particles, waveforms and greys work, why the screen needs cleaning, and how TinyGo drives a CrowPanel 4.2 inch with fast refresh and four greys."
