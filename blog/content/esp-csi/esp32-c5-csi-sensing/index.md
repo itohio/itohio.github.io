@@ -67,8 +67,6 @@ A breath is slow. My firmware looks for breathing between [0.12 and 0.70 Hz](htt
 
 <div><a href="phase-time.svg"><img src="phase-time.svg" width="620" height="360" loading="lazy" title="Diagram: the phase of one subcarrier while someone breathes, 15 breaths a minute. Illustrative, not a recording. Tap for full size." alt="Plot of phase in degrees against time over 20 seconds. A smooth wave with five cycles swings 30 degrees above and below zero, 60 degrees peak to peak, which a 5 millimetre chest movement gives at 5 GHz. The drawing is illustrative, not a recording."></a></div>
 
-> Preview note, removed before publishing: photo slot 1 of 6. A screenshot of the CSI traces, the subcarrier plot, from the leader's web app.
-
 ## CSI in C++ on ESP-IDF
 
 My code is [xpol-csi](https://github.com/itohio/xpol-csi/tree/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52): ESP-IDF C++ built with PlatformIO, for two Seeed Studio XIAO ESP32-C5 boards.
@@ -76,10 +74,6 @@ My code is [xpol-csi](https://github.com/itohio/xpol-csi/tree/86cbc1ddaa37cdd97e
 Both boards illuminate the room with ESP-NOW (Espressif's connectionless protocol) broadcast frames at 100 Hz, on one channel the leader picks at boot, and each senses the other's frames. The CSI path is five calls: [turn on promiscuous mode, register the promiscuous callback, set the CSI config, register the CSI callback and enable CSI](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/src/radio.cpp#L408-L413). Promiscuous mode means the radio passes up every frame it hears, not only those addressed to the board. The [callback](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/src/radio.cpp#L169-L211) runs in the WiFi task, so it only drops bad frames and copies the subcarriers into a ring buffer. A consumer task reads the ring, keeps the amplitude of 16 selected subcarriers and runs the filters. The [DSP section](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/README.md#dsp) of the README describes them: a motion detector and a breathing detector that look for a line in the breathing band.
 
 The boards decide on their own which one is the leader and which is the follower. The leader hosts a web app over its own access point and shows the data in real time: the breathing trace, the spectrograms and the CSI subcarriers.
-
-> Preview note, removed before publishing: photo slot 2 of 6. A screenshot of the web app showing the breathing trace.
-
-> Preview note, removed before publishing: photo slot 3 of 6. A screenshot of a spectrogram.
 
 One thing in this code needs care. A board whose WiFi station (the client side) is associated to a home router gets a frozen CSI buffer within 40 to 120 seconds of power-on: valid frames, byte-for-byte identical values, and only a power cut clears it. So the firmware has one network mode per build: `step4_*` runs its own access point and is the one for sensing, and `debug_*` joins the router and is not.
 
@@ -90,8 +84,6 @@ TinyGo is Go for tiny spaces, and that is where I want this code. TinyGo's WiFi 
 What is missing is glue, and it is small: switch CSI on at init, pass a config, and copy each callback's subcarriers into a ring buffer that Go can read. Rust's [esp-radio](https://github.com/esp-rs/esp-hal/blob/main/esp-radio/src/wifi/csi.rs) did the same on the same blobs. The C5 is the other half: TinyGo's development branch has a [XIAO ESP32-C5 target](https://github.com/tinygo-org/tinygo/blob/dev/targets/xiao-esp32c5.json), and espradio builds WiFi for it.
 
 I am experimenting with that glue, and the aim is to merge it into espradio upstream, so that "CSI in TinyGo" is a package anyone can import. The C++ firmware stays the reference for what the Go version has to match.
-
-> Preview note, removed before publishing: place the first CSI-in-TinyGo result here, if it lands before this post goes live. Until then the section stays as written.
 
 ## The two-antenna idea
 
@@ -105,11 +97,9 @@ The numbers are in the [experiment notes](https://github.com/itohio/xpol-csi/blo
 
 I did get a rather good signal-to-noise ratio by moving the antennas by hand. Moving them puts an absorber into the immediate path, or slightly detunes the antennas. Their tuning is the open question, and my tinySA spectrum analyser can show it. I wanted a proof of concept in one or two evenings, and it slightly worked.
 
-> Preview note, removed before publishing: photo slot 4 of 6. The proof of concept: both C5 boards soldered side by side, with the UART and power wires visible.
+![A white rod with a printed antenna wrapped round its end, a foam block above it and the antenna cable running off to the right](c5-antenna.jpg "One of the antennas, on its white rod, with its cable.")
 
-> Preview note, removed before publishing: photo slot 5 of 6. The two antennas, one LHCP and one RHCP, in place on the boards.
-
-> Preview note, removed before publishing: photo slot 6 of 6. The separator with the foam absorber between the two antennas.
+![Two printed antennas on one white rod, one above and one below a pair of black foam slabs that sit between them](c5-absorber.jpg "The two antennas with the foam absorber between them.")
 
 ## Where things stand
 
