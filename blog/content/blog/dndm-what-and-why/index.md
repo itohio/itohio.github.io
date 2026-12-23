@@ -48,9 +48,7 @@ Named data networking, NDN, is a research project that changes what a packet nam
 
 It is driven by the receiver. A consumer sends an **Interest** packet that carries the name of the data it wants. When it reaches a node that has the data, a **Data** packet comes back along the path the Interest took, carrying the name, the content and the producer's signature. Neither packet carries any host or interface address. A router can keep the Data in a **Content Store**, so that it can answer the next Interest for the same name itself.
 
-<div><a href="named-data.svg"><img src="named-data.svg" width="1100" height="620" loading="lazy" title="Animation: asking by address, by NDN name and by DNDM route. Tap for full size." alt="Animation in three parts. By address, a robot and a UI need the sensor address and every client is told when it moves. In NDN an Interest for a name crosses routers, Data returns, and a router answers a second Interest from its copy. In DNDM an intent and an interest on a route are linked."></a></div>
-
-*Illustration: three ways to get data from a sensor to a robot. Drawn by me from the descriptions above, not from the papers' figures and not a measurement. Tap for full size.*
+<div><a href="named-data.svg"><img src="named-data.svg" width="1100" height="620" loading="lazy" title="Animation: three ways to get data from a sensor to a robot. Tap for full size." alt="Animation in three parts. By address, a robot and a UI need the sensor address and every client is told when it moves. In NDN an Interest for a name crosses routers, Data returns, and a router answers a second Interest from its copy. In DNDM an intent and an interest on a route are linked."></a></div>
 
 Two properties matter to me. The consumer never names a host. And what comes back is meaningful wherever it came from, which is why a router can cache it, and it carries the producer's signature.
 
