@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="470" viewBox="0 0 1100 470" role="img" aria-labelledby="t1 d1">
 <title id="t1">Diagram: who owns what when DMA is a device of its own</title>
-<desc id="d1">Drawn from the code, not a capture. The program claims DMA channels and PIO state machines from their devices and hands them to the I2S port. The I2S port reaches the channels only through the DMA device's methods. A script checks that no file outside the DMA device names a DMA register.</desc>
+<desc id="d1">The program claims DMA channels and PIO state machines from their devices and hands them to the I2S port. The I2S port reaches the channels only through the DMA device's methods. A script checks that no file outside the DMA device names a DMA register.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
   .t { font-size: 20px; font-weight: 700; }
@@ -31,7 +31,7 @@
 </defs>
 <rect class="bgbox" x="8" y="8" width="1084" height="454" rx="12"/>
 <text class="t" x="28" y="42">Diagram: DMA as its own device, handed to the device that needs it</text>
-<text class="n" x="28" y="62">Drawn from the code, not a capture. RP2040 only: the ESP32-S3 port has no DMA device of its own.</text>
+<text class="n" x="28" y="62">RP2040 only: the ESP32-S3 port has no DMA device of its own.</text>
 <rect class="app" x="28" y="100" width="210" height="100" rx="8"/><text class="h" x="133.0" y="124" text-anchor="middle">Your program</text><text class="s" x="133.0" y="144" text-anchor="middle">main.go</text><text class="n" x="133.0" y="162" text-anchor="middle">claims, then hands in</text>
 <rect class="hw" x="330" y="90" width="230" height="60" rx="8"/><text class="h" x="445.0" y="114" text-anchor="middle">dma.Chip</text><text class="s" x="445.0" y="134" text-anchor="middle">12 channels, one allocator</text>
 <rect class="hw" x="330" y="170" width="230" height="60" rx="8"/><text class="h" x="445.0" y="194" text-anchor="middle">pio.PIO0</text><text class="s" x="445.0" y="214" text-anchor="middle">state machines and slots</text>
@@ -46,5 +46,5 @@
 <line class="sig" x1="775" y1="220" x2="775" y2="298" marker-end="url(#m)"/>
 <text class="n" x="785" y="262">only through these</text>
 <rect class="gry" x="28" y="320" width="540" height="90" rx="8"/><text class="h" x="298.0" y="344" text-anchor="middle">The gate: scripts/check-dma-owner.sh</text><text class="s" x="298.0" y="364" text-anchor="middle">fails when a file outside x/devices/dma names a DMA register,</text><text class="n" x="298.0" y="382" text-anchor="middle">an IRQ_DMA constant or the DMA base address</text>
-<text class="n" x="28" y="440">On a clean copy of 83bb5b27 the gate said: ok, 1609 Go files outside x/devices/dma name no DMA register. The same check exists for PIO.</text>
+
 </svg>
