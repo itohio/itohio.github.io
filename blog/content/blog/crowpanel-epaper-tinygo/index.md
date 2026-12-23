@@ -80,7 +80,7 @@ The four-grey refresh needs the clean for one more reason. Its tables only drive
 
 ## How the refresh gets fast
 
-The way to fast is to skip the stages that exist for cleaning. E Ink's own waveform modes show it: a mode called DU is very fast and non-flashing, but only for pixels going to black or white; A2 is fast and non-flashing for page turning and simple animation, at reduced contrast, and the vendor recommends a white image before and after a run of them. E Ink's own FAQ says an update can take as little as 120 ms for the whole display, that because the ink holds its image only the regions that change need updating, and that current production modules do not support video rate updates.
+The way to fast is to skip the stages that exist for cleaning. [E Ink's own manual for a 13.3-inch kit](https://shopkits.eink.com/en/download/0223011714bb676200/User%20Manual%20-%2013.3%27%27ePaper%20Display%20%28VB3300-NCB%29.pdf) shows it: it lists a waveform that does not flash and updates only the pixels that changed, driving each of them to black or white and nothing in between, for pen input and fast menu updates. E Ink's own FAQ says an update can take as little as 120 ms for the whole display, that because the ink holds its image only the regions that change need updating, and that current production modules do not support video rate updates.
 
 The cost is the one the 1998 paper plotted. A shorter waveform cannot move every particle to an endpoint, so some are left behind, and that is ghosting. Frontiers makes the same point from the other side: in a classic waveform most of the time goes into the reset and clear stages, which is what faster designs shorten, and some give up the DC balance rule to do it.
 
