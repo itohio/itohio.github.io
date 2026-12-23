@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" role="img" aria-labelledby="t2 d2">
-<title id="t2">Diagram: the waterer's UI code in lines over three passes, and what the firmware cost</title>
+<title id="t2">Diagram: the waterer's UI code in lines, and what the firmware cost</title>
 <desc id="d2">Two groups of bars. On a wider count that included parts of waterer.go and main.go, the UI was 188 lines before the port to tinygui and about 190 after the first pass. On the same two files, ui.go and buttons.go, it was 179 lines after the first pass, 156 after the second and 142 after the third. A note below gives the flash change: 389,504 bytes before the port and 397,500 after, 7,996 bytes more, and RAM 6,596 to 6,732 bytes.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
