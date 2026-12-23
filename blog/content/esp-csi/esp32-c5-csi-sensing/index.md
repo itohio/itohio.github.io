@@ -1,7 +1,7 @@
 ---
-title: "ESP32-C5 CSI Sensing with LHCP and RHCP Antennas"
+title: "Life Signs Detected: Breathing from ESP32 WiFi CSI"
 date: 2026-10-21
-description: "Two ESP32-C5 boards with LHCP and RHCP antennas sense motion, presence and breathing from WiFi CSI. The direct path is too strong; joining a router freezes CSI."
+description: "Star Trek's tricorder reads life signs. An ESP32 can read breathing from WiFi CSI. Why it works, my ESP-IDF code, the TinyGo path and a two-antenna idea."
 draft: false
 toc: true
 categories:
@@ -13,82 +13,80 @@ tags:
   - wifi-sensing
   - presence-detection
   - breathing-detection
+  - tinygo
   - lhcp
   - rhcp
-  - antennas
-keywords: ["ESP32-C5 CSI", "WiFi CSI presence detection", "WiFi breathing detection", "LHCP RHCP antenna isolation", "ESP32 channel state information"]
+keywords: ["ESP32 CSI", "WiFi CSI breathing detection", "ESP32-C5 CSI", "WiFi sensing TinyGo", "life signs detection with WiFi"]
 ---
 
-I finally had some free time to try WiFi sensing myself, with a few tweaks. Two problems stand out: the direct signal between the antennas is too strong, and the channel state information (CSI) the boards sense with freezes when a board joins a home router. The first is open. The second has a trigger, the router join, and the sensing build avoids it by running its own access point.
+"Life signs detected." That line runs through popular and not-so-popular science fiction, and it fascinates me. In Star Trek the [tricorder](https://en.wikipedia.org/wiki/Tricorder) is the best-known case: a hand-held device that makes detailed examinations of living things, and a medical version that collects bodily information about a patient. Someone points it at a room, and it knows who is in there and whether they are breathing. It is fiction, and I have a drawer of ESP32 boards. I wanted to see how close the drawer gets.
 
-The code is a prototype: [xpol-csi](https://github.com/itohio/xpol-csi/tree/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52) on GitHub, ESP-IDF C++ built with PlatformIO, for two Seeed Studio XIAO ESP32-C5 boards with one left-hand (LHCP) and one right-hand (RHCP) circularly polarized antenna.
+## Life signs with radio
 
-## The setup
+The physics is old. A person who breathes moves their chest by millimetres, and that motion changes a radio reflection. MIT's [Vital-Radio](https://people.csail.mit.edu/fadel/papers/vitalradio-paper.pdf) described it in 2015 this way: when the chest expands it comes closer to the antenna and the signal comes back sooner, and when it contracts the signal takes longer. The system tracked breathing and heart rate without touching the person, from 8 meters away and from another room.
 
-The two boards are soldered side by side. They share UART and power, so they can talk to each other.
+Chips for this have existed for years. They were special chips:
 
-- The boards decide on their own which one is the **leader** and which is the **follower**.
-- The leader hosts a web app over its own WiFi access point.
-- Both boards illuminate the room with ESP-NOW broadcast frames at 100 Hz, on one channel the leader picks at boot, and each senses the other's frames.
-- The follower reports its features to the leader over UART. The filtering that finds motion, human presence and breathing runs on the boards, and the [DSP section](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/README.md#dsp) of the README describes it.
+- Infineon's [BGT60TR13C](https://www.infineon.com/cms/en/product/sensor/radar-sensors/radar-sensors-for-iot/60ghz-radar/bgt60tr13c/) is a 60 GHz radar sensor whose listed applications include heart monitoring, sleeping monitoring and elderly monitoring.
+- Texas Instruments' [IWR6843](https://www.ti.com/product/IWR6843) is a 60 GHz mmWave radar sensor for motion and fall detection, and TI's analog design journal has an article on building a contactless vital-signs sensor with mmWave.
+- Acconeer's [pulsed coherent radars](https://www.acconeer.com/products/) sense distance, presence and micro-motion.
 
-I wanted to be able to switch WiFi channels, but then the access point would not work.
+What changed is that a hobby board now gives access to the WiFi radio in a way that lets me measure the same reflections. The ESP32 hands over the channel estimate of every packet it receives, and a body that breathes in the path of those packets leaves its mark on that estimate. Researchers showed in 2015 that [off-the-shelf WiFi can track breathing and heart rate during sleep](https://www.winlab.rutgers.edu/~yychen/papers/Tracking%20Vital%20Signs%20During%20Sleep%20Leveraging%20Off-the-shelf%20WiFi.pdf). The ESP32 puts that experiment on my desk.
 
-The firmware is ESP-IDF. I opted out of updating TinyGo for this, since that needed too much effort for a one-night experiment.
+So, life signs, detected with the WiFi radio of a hobby board. Star Trek was right all along. Most of its tech is possible. It is not attainable yet because it has lacked proper focus and resources.
 
-> Preview note, removed before publishing: photo slot 1 of 6. The proof of concept: both C5 boards soldered side by side, with the UART and power wires visible.
+## How CSI works on the ESP32
 
-## LHCP on one side, RHCP on the other
+WiFi sends data on many narrow carriers at once (OFDM subcarriers). The receiver has to know how each carrier was changed on the way, or it could not decode anything, so it estimates it from training symbols at the start of every packet. That estimate is the channel state information, CSI. [Espressif's documentation](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32c5/api-guides/wifi.html) describes it for the ESP32-C5 as the channel frequency responses of the subcarriers, estimated when packets arrive from a transmitter, each stored as two signed bytes, the imaginary part first and the real part second. A callback delivers them with the packet's RSSI, noise floor and timestamp.
 
-Motion is predominantly a reflection. The idea is to put the LHCP antenna on one board and the RHCP antenna on the other, so the polarization acts as a rough filter on reflections.
+Two numbers per subcarrier is a lot of information. A body in the room changes how the signal bounces, so the numbers change. People walking change them a lot. Breathing changes them a little: the [esp-csi](https://github.com/espressif/esp-csi) project says CSI is sensitive enough to sense subtle actions in a static environment, such as breathing and chewing.
 
-My working assumption is that a reflection flips the handedness, so the opposite-handed antenna should prefer reflected energy over the direct path.
+The size of the effect is arithmetic. A chest moves a few millimetres, and a reflection travels there and back, so the path changes by about twice that. At 5 GHz the wavelength is 60 mm, so a 5 mm chest movement changes the path by 10 mm, which is about a sixth of a wavelength or 60 degrees of phase. At 2.4 GHz the wavelength is 125 mm and the same movement gives about 29 degrees. That is why 5 GHz helps, and why the C5, which has 5 GHz WiFi 6, is the board I used.
 
-> Preview note, removed before publishing: photo slot 2 of 6. The two antennas, one LHCP and one RHCP, in place on the boards.
+I use amplitude, not phase. The two boards have separate crystals, so the phase between them drifts and is not usable, while the amplitude of each subcarrier follows the body. Each subcarrier is also affected differently, because each has a different wavelength and a different multipath: some move a lot with breathing and some barely. The paper above picks the subcarriers whose amplitude varies the most and filters the series to the breathing band. That is the shape of every CSI breathing detector, mine included.
 
-## The direct path problem
+> Preview note, removed before publishing: photo slot 1 of 6. A screenshot of the CSI traces, the subcarrier plot, from the leader's web app.
 
-The direct signal between the two antennas is far too strong. What I know is wrong with the geometry:
+## CSI in C++ on ESP-IDF
 
-- The antennas are close together, so the separation is a near-field one.
-- The shield between them is smaller than the minimum it should be, and it sits at a non-ideal distance.
-- A metal shelf is right next to the antennas.
-- The antennas are poorly aligned.
+My code is [xpol-csi](https://github.com/itohio/xpol-csi/tree/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52): ESP-IDF C++ built with PlatformIO, for two Seeed Studio XIAO ESP32-C5 boards, one with a left-hand (LHCP) and one with a right-hand (RHCP) circularly polarized antenna. The two boards are soldered side by side and share UART and power.
 
-For the shield, I had fume extractor filter foam lying around. It measures about 600 kΩ over 5 mm, so I figured it would be better than nothing as a makeshift RF absorber. It did not fix the direct signal. Whether the foam absorbs anything at WiFi frequencies is unknown. Finding out takes two directional or horn antennas, which I do not have, though I might build one, and an anechoic chamber, which I do not have either. So the foam is a guess.
+Both boards illuminate the room with ESP-NOW broadcast frames at 100 Hz, on one channel the leader picks at boot, and each senses the other's frames. The CSI path is four calls: [turn on promiscuous mode, set the CSI config, register a callback and enable CSI](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/src/radio.cpp#L408-L413). The [callback](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/src/radio.cpp#L169-L211) runs in the WiFi task, so it only drops bad frames and copies the subcarriers into a ring buffer. A consumer task reads the ring, keeps the amplitude of 16 selected subcarriers and runs the filters. The [DSP section](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/README.md#dsp) of the README describes them: a motion detector and a breathing detector that look for a line in the breathing band.
 
-> Preview note, removed before publishing: photo slot 3 of 6. The separator with the foam absorber between the two antennas.
+The boards decide on their own which one is the leader and which is the follower. The leader hosts a web app over its own access point and shows the data in real time: the breathing trace, the spectrograms and the CSI subcarriers.
 
-I tried moving the antennas around and reached **26 dB** of separation. Then the glue settled, and the separation went back to about **4 to 8 dB**. The separation figures are RSSI.
+> Preview note, removed before publishing: photo slot 2 of 6. A screenshot of the web app showing the breathing trace.
 
-## What the sensing looks like
+> Preview note, removed before publishing: photo slot 3 of 6. A screenshot of a spectrogram.
 
-The leader's web app shows the data in real time: the breathing trace, the spectrograms and the CSI subcarriers.
+One thing in this code needs care. A board whose WiFi station (the client side) is associated to a home router gets a frozen CSI buffer within 40 to 120 seconds of power-on: valid frames, byte-for-byte identical values, and only a power cut clears it. So the firmware has one network mode per build: `step4_*` runs its own access point and is the one for sensing, and `debug_*` joins the router and is not.
 
-> Preview note, removed before publishing: photo slot 4 of 6. A screenshot of the web app showing the breathing trace.
+## From C++ to TinyGo
 
-> Preview note, removed before publishing: photo slot 5 of 6. A screenshot of a spectrogram.
+TinyGo is Go for tiny spaces, and that is where I want this code. TinyGo's WiFi package for the ESP chips is [espradio](https://github.com/tinygo-org/espradio). It has no CSI API, but the CSI code is already there: Espressif's WiFi blobs, which espradio links for the ESP32, C3, S3, C5 and C6, contain `esp_wifi_set_csi` and its friends. Espradio's init sets [`csi_enable = 0`](https://github.com/tinygo-org/espradio/blob/d9a7d2abc8b0c3caf0ec5b455ef05917c052fcfc/radio.c#L238), and nothing in espradio registers a CSI callback.
 
-> Preview note, removed before publishing: photo slot 6 of 6. A screenshot of the CSI traces, the subcarrier plot.
+What is missing is glue, and it is small: switch CSI on at init, pass a config, and copy each callback's subcarriers into a ring buffer that Go can read. Rust's [esp-radio](https://github.com/esp-rs/esp-hal/blob/main/esp-radio/src/wifi/csi.rs) did the same on the same blobs. The C5 is the other half: TinyGo's development branch has a [XIAO ESP32-C5 target](https://github.com/tinygo-org/tinygo/blob/dev/targets/xiao-esp32c5.json), and espradio builds WiFi for it.
 
-I got the breathing plot when the separation was high. The spectrograms, however, show noise, so the breathing trace might be just noise too.
+I am experimenting with that glue, and the aim is to merge it into espradio upstream, so that "CSI in TinyGo" is a package anyone can import. The C++ firmware stays the reference for what the Go version has to match.
 
-## The router freeze
+> Preview note, removed before publishing: place the first CSI-in-TinyGo result here, if it lands before this post goes live. Until then the section stays as written.
 
-Hosting an access point and streaming binary frames to the web app, with real-time sensing data and the channel subcarriers, works at the same time. That part is fine.
+## The two-antenna idea
 
-Joining a router is what breaks CSI. A board whose WiFi station (the client side) is associated to the home router gets a frozen CSI buffer within 40 to 120 seconds of power-on, with or without its own access point. The follower never joins a network and never froze.
+Motion is predominantly a reflection, and the direct signal between the two boards is the thing that spoils the measurement. So the idea: put an antenna null in the null of another antenna, and use opposing polarizations, LHCP on one board and RHCP on the other. My assumption is that a reflection flips the handedness, so the opposite-handed antenna should prefer reflected energy over the direct path.
 
-The details of the freeze:
+It slightly flopped. Even with the nulls aligned and the polarizations opposed, the immediate reflection off the environment still overwhelms the ADC on the second board.
 
-- CSI keeps reporting valid frames, but all the values are identical. The packets are byte-for-byte the same.
-- It survives soft resets and resets.
-- It goes away only after a power cut. Both USB cables come out, because the boards' 5 V rails are joined.
+I did get a rather good signal-to-noise ratio by moving the antennas by hand. Moving them puts an absorber into the immediate path, or slightly detunes the antennas. Their tuning is the open question, and my tinySA can show it. I wanted a proof of concept in one or two evenings, and it slightly worked.
 
-So the firmware has one network mode per build. The `step4_*` build runs the access point and is the one for sensing. The `debug_*` build joins the router and gives a frozen leader receiver, so it is not for sensing.
+> Preview note, removed before publishing: photo slot 4 of 6. The proof of concept: both C5 boards soldered side by side, with the UART and power wires visible.
+
+> Preview note, removed before publishing: photo slot 5 of 6. The two antennas, one LHCP and one RHCP, in place on the boards.
+
+> Preview note, removed before publishing: photo slot 6 of 6. The separator with the foam absorber between the two antennas.
 
 ## Where things stand
 
-The boards run filters for presence, motion and breathing. A person moving near them is detected, and no sleep session showed a breathing line. Whether the breathing is real is open, because the spectrograms show noise. The direct path between the antennas is too strong, and the glue showed how fragile 26 dB was. The router freeze has its trigger, and the sensing build runs without it. The repo's [STATE.md](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/STATE.md) holds the experiment's current state.
+The boards run filters for presence, motion and breathing, and a person moving near them is detected. No sleep session showed a breathing line, and what looks like breathing in the spectrograms can be noise. The two-antenna idea is the open part, and the router freeze has its trigger. The core is CSI, and getting it into TinyGo, from the fascination that started with Star Trek and life signs detected.
 
-These are the first steps into something more interesting. Some of the next CSI experiments have a lot to do with FPV.
+Some of the next CSI experiments have a lot to do with FPV.

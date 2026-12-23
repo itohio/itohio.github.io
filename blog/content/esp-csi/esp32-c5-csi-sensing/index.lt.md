@@ -1,7 +1,7 @@
 ---
-title: "ESP32-C5 CSI jutimas su LHCP ir RHCP antenomis"
+title: "Gyvybės ženklai aptikti: kvėpavimas iš ESP32 WiFi CSI"
 date: 2026-10-21
-description: "Dvi ESP32-C5 plokštės su LHCP ir RHCP antenomis iš WiFi CSI jaučia judesį, buvimą ir kvėpavimą. Tiesioginis kelias per stiprus, o maršrutizatorius stabdo CSI."
+description: "Star Trek tricorderis skaito gyvybės ženklus, o ESP32 kvėpavimą gali skaityti iš WiFi CSI. Kodėl veikia, ESP-IDF kodas, TinyGo ir dviejų antenų idėja."
 draft: false
 toc: true
 categories:
@@ -13,84 +13,82 @@ tags:
   - wifi-sensing
   - presence-detection
   - breathing-detection
+  - tinygo
   - lhcp
   - rhcp
-  - antennas
-keywords: ["ESP32-C5 CSI", "WiFi CSI buvimo aptikimas", "WiFi kvėpavimo aptikimas", "LHCP RHCP antenų izoliacija", "ESP32 kanalo būsenos informacija"]
+keywords: ["ESP32 CSI", "WiFi CSI kvėpavimo aptikimas", "ESP32-C5 CSI", "WiFi jutimas TinyGo", "gyvybės ženklų aptikimas WiFi"]
 ---
 
-Pagaliau turėjau laisvo laiko ir išbandžiau WiFi jutimą pats, su keliais pakeitimais. Išsiskiria dvi problemos: tiesioginis signalas tarp antenų per stiprus, o kanalo būsenos informacija (CSI), kuria plokštės jaučia aplinką, užstringa, kai plokštė prisijungia prie namų maršrutizatoriaus. Pirmoji neišspręsta. Antrajai yra priežastis, prisijungimas prie maršrutizatoriaus, o jutimo versija jos išvengia, nes pati kuria prieigos tašką.
+„Gyvybės ženklai aptikti.“ Ši frazė driekiasi per populiarią ir ne tokią populiarią mokslinę fantastiką, ir mane ji žavi. Žvaigždžių kelio (Star Trek) [tricorderis](https://en.wikipedia.org/wiki/Tricorder) yra žinomiausias pavyzdys: rankinis prietaisas, kuriuo išsamiai ištiriami gyvi daiktai, o medicininė jo versija renka kūno duomenis apie pacientą. Nukreipi jį į kambarį, ir jis žino, kas ten yra ir ar kvėpuoja. Tai fantastika, o aš turiu stalčių ESP32 plokščių. Norėjau pamatyti, kiek arti to stalčius priartėja.
 
-Kodas yra prototipas: [xpol-csi](https://github.com/itohio/xpol-csi/tree/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52) GitHub, ESP-IDF C++ su PlatformIO, dviem Seeed Studio XIAO ESP32-C5 plokštėms su viena kairinės (LHCP) ir viena dešininės (RHCP) apskritiminės poliarizacijos antena.
+## Gyvybės ženklai radijo bangomis
 
-## Įranga
+Fizika sena. Kvėpuojantis žmogus krūtinę pajudina milimetrais, ir tas judesys pakeičia radijo atspindį. MIT [Vital-Radio](https://people.csail.mit.edu/fadel/papers/vitalradio-paper.pdf) 2015 metais tai aprašė taip: kai krūtinė išsiplečia, ji priartėja prie antenos ir signalas grįžta greičiau, o kai susitraukia, signalas užtrunka ilgiau. Sistema sekė kvėpavimą ir širdies ritmą nesiliesdama prie žmogaus, iš 8 metrų atstumo ir iš kito kambario.
 
-Dvi plokštės sulituotos šalia viena kitos. Jos bendrauja UART ir turi bendrą maitinimą.
+Tokių lustų būta jau seniai. Tai buvo specialūs lustai:
 
-- Plokštės pačios nusprendžia, kuri yra **lyderis**, o kuri **sekėja**.
-- Lyderis per savo WiFi prieigos tašką talpina web programėlę.
-- Abi plokštės apšviečia kambarį ESP-NOW transliuojamais kadrais 100 Hz dažniu, viename kanale, kurį paleidimo metu parenka lyderis, ir kiekviena jaučia kitos kadrus.
-- Sekėja siunčia savo požymius lyderiui per UART. Judesį, žmogaus buvimą ir kvėpavimą randantis filtravimas veikia pačiose plokštėse, o jį aprašo README [DSP skyrius](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/README.md#dsp).
+- Infineon [BGT60TR13C](https://www.infineon.com/cms/en/product/sensor/radar-sensors/radar-sensors-for-iot/60ghz-radar/bgt60tr13c/) yra 60 GHz radaro jutiklis, kurio nurodytos paskirtys apima širdies, miego ir vyresnio amžiaus žmonių stebėseną.
+- Texas Instruments [IWR6843](https://www.ti.com/product/IWR6843) yra 60 GHz mmWave radaro jutiklis judesiui ir kritimams aptikti, o TI analoginio dizaino žurnale yra straipsnis apie bekontaktį gyvybinių rodiklių jutiklį su mmWave.
+- Acconeer [impulsiniai koherentiniai radarai](https://www.acconeer.com/products/) jaučia atstumą, buvimą ir mikrojudesį.
 
-Norėjau turėti galimybę keisti WiFi kanalus, bet tada prieigos taškas neveikė.
+Pasikeitė tai, kad dabar hobio plokštė suteikia prieigą prie WiFi radijo taip, kad galiu išmatuoti tuos pačius atspindžius. ESP32 atiduoda kiekvieno gauto paketo kanalo įvertį, o kvėpuojantis kūnas tų paketų kelyje palieka žymę tame įvertyje. 2015 metais tyrėjai parodė, kad [įprasta WiFi įranga gali sekti kvėpavimą ir širdies ritmą miegant](https://www.winlab.rutgers.edu/~yychen/papers/Tracking%20Vital%20Signs%20During%20Sleep%20Leveraging%20Off-the-shelf%20WiFi.pdf). ESP32 tą eksperimentą atkelia ant mano stalo.
 
-Programinė įranga yra ESP-IDF. TinyGo atnaujinti atsisakiau, nes tai pareikalautų per daug pastangų vienos nakties eksperimentui.
+Taigi gyvybės ženklai, aptikti hobio plokštės WiFi radiju. Žvaigždžių kelias buvo teisus visą laiką. Dauguma jo technologijų įmanomos. Kol kas jos nepasiekiamos, nes joms trūko tinkamo dėmesio ir išteklių.
 
-> Preview note, removed before publishing: photo slot 1 of 6. The proof of concept: both C5 boards soldered side by side, with the UART and power wires visible.
+## Kaip CSI veikia ESP32
 
-## LHCP iš vienos pusės, RHCP iš kitos
+WiFi duomenis siunčia daugeliu siaurų nešlių vienu metu (OFDM subnešliai). Imtuvas turi žinoti, kaip kiekvieną nešlį pakeitė kelias, antraip nieko neiššifruotų, todėl kiekvieno paketo pradžioje jis tai įvertina iš mokymo simbolių. Tas įvertis ir yra kanalo būsenos informacija, CSI. [Espressif dokumentacija](https://docs.espressif.com/projects/esp-idf/en/v5.5.1/esp32c5/api-guides/wifi.html) ESP32-C5 atveju aprašo ją kaip subnešlių kanalo dažnines charakteristikas, įvertintas gavus paketą iš siųstuvo, kiekvieną saugomą dviem ženklinais baitais: pirmiausia menamoji dalis, paskui realioji. Paketo RSSI, triukšmo lygį ir laiko žymą atgalinis iškvietimas (callback) pateikia kartu.
 
-Judesys daugiausia yra atspindys. Idėja: vienoje plokštėje LHCP, kitoje RHCP antena, kad poliarizacija iš dalies filtruotų atspindžius.
+Du skaičiai kiekvienam subnešliui yra daug informacijos. Kūnas kambaryje keičia signalo atšokimą, todėl skaičiai keičiasi. Einantis žmogus juos keičia stipriai. Kvėpavimas keičia juos šiek tiek: [esp-csi](https://github.com/espressif/esp-csi) projektas teigia, kad CSI pakankamai jautrus pajusti subtiliems veiksmams nejudančioje aplinkoje, pavyzdžiui, kvėpavimui ir kramtymui.
 
-Darbinė prielaida: atspindys pakeičia sukimosi kryptį, todėl priešingos krypties antena turėtų labiau teikti pirmenybę atspindėtai energijai nei tiesioginiam keliui.
+Poveikio dydis yra aritmetika. Krūtinė pasislenka keliais milimetrais, o atspindys keliauja ten ir atgal, todėl kelias pasikeičia maždaug dvigubai daugiau. Prie 5 GHz bangos ilgis yra 60 mm, taigi 5 mm krūtinės judesys pakeičia kelią 10 mm, tai maždaug šeštadalis bangos ilgio, arba 60 laipsnių fazės. Prie 2,4 GHz bangos ilgis yra 125 mm, ir tas pats judesys duoda apie 29 laipsnius. Todėl 5 GHz padeda ir todėl naudojau C5, turinčią 5 GHz WiFi 6.
 
-> Preview note, removed before publishing: photo slot 2 of 6. The two antennas, one LHCP and one RHCP, in place on the boards.
+Naudoju amplitudę, o ne fazę. Dvi plokštės turi atskirus kvarcus, todėl fazė tarp jų dreifuoja ir yra netinkama, o kiekvieno subnešlio amplitudė seka kūną. Be to, kiekvieną subnešlį veikia skirtingai, nes kiekvienas turi kitą bangos ilgį ir kitą daugiakelę sklaidą: vieni stipriai juda nuo kvėpavimo, kiti vos vos. Aukščiau minėtas straipsnis parenka subnešlius, kurių amplitudė kinta labiausiai, ir filtruoja eilutę iki kvėpavimo juostos. Tokia yra kiekvieno CSI kvėpavimo detektoriaus forma, įskaitant mano.
 
-## Tiesioginio kelio problema
+> Preview note, removed before publishing: photo slot 1 of 6. A screenshot of the CSI traces, the subcarrier plot, from the leader's web app.
 
-Tiesioginis signalas tarp antenų yra per stiprus. Kas negerai su geometrija:
+## CSI su C++ ant ESP-IDF
 
-- Antenos arti viena kitos, todėl atskyrimas yra artimajame lauke.
-- Tarp jų esantis ekranas mažesnis už minimalų reikiamą dydį ir stovi netinkamu atstumu.
-- Šalia antenų yra metalinė lentyna.
-- Antenos prastai sulygiuotos.
+Mano kodas yra [xpol-csi](https://github.com/itohio/xpol-csi/tree/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52): ESP-IDF C++ su PlatformIO, dviem Seeed Studio XIAO ESP32-C5 plokštėms, vienai su kairinės (LHCP), kitai su dešininės (RHCP) apskritiminės poliarizacijos antena. Abi plokštės sulituotos šalia viena kitos ir turi bendrą UART bei maitinimą.
 
-Ekranui panaudojau dūmų nusiurbėjo filtro putas, kurios gulėjo be darbo. Jų varža apie 600 kΩ per 5 mm, tad nusprendžiau, kad tai geriau nei nieko kaip savadarbis RF sugėriklis. Tiesioginio signalo tai neįveikė. Ar putos apskritai ką nors sugeria WiFi dažniais, nežinoma. Tai išsiaiškinti reikėtų dviejų kryptinių arba rago antenų, kurių neturiu, nors galbūt pasigaminsiu, ir bekyšulinės kameros, kurios irgi neturiu. Taigi putos yra spėjimas.
+Abi plokštės apšviečia kambarį ESP-NOW transliuojamais kadrais 100 Hz dažniu, viename kanale, kurį paleidimo metu parenka lyderis, ir kiekviena jaučia kitos kadrus. CSI kelią sudaro keturi iškvietimai: [įjungti promiscuous režimą, nustatyti CSI konfigūraciją, užregistruoti atgalinį iškvietimą ir įjungti CSI](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/src/radio.cpp#L408-L413). [Atgalinis iškvietimas](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/src/radio.cpp#L169-L211) veikia WiFi užduotyje, todėl jis tik išmeta blogus kadrus ir nukopijuoja subnešlius į žiedinį buferį. Vartotojo užduotis skaito žiedą, palieka 16 parinktų subnešlių amplitudę ir paleidžia filtrus. Juos aprašo README [DSP skyrius](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/README.md#dsp): judesio detektorius ir kvėpavimo detektorius, ieškantis linijos kvėpavimo juostoje.
 
-> Preview note, removed before publishing: photo slot 3 of 6. The separator with the foam absorber between the two antennas.
+Plokštės pačios nusprendžia, kuri yra lyderis, o kuri sekėja. Lyderis per savo prieigos tašką talpina web programėlę ir realiu laiku rodo duomenis: kvėpavimo kreivę, spektrogramas ir CSI subnešlius.
 
-Perkeliodamas antenas pasiekiau **26 dB** atskyrimą. Paskui klijai sukietėjo, ir atskyrimas grįžo į maždaug **4–8 dB**. Atskyrimo skaičiai yra RSSI.
+> Preview note, removed before publishing: photo slot 2 of 6. A screenshot of the web app showing the breathing trace.
 
-## Kaip atrodo jutimas
+> Preview note, removed before publishing: photo slot 3 of 6. A screenshot of a spectrogram.
 
-Lyderio web programėlė realiu laiku rodo kvėpavimo kreivę, spektrogramas ir CSI subnešlius.
+Vienam dalykui šiame kode reikia dėmesio. Plokštei, kurios WiFi stotis (kliento pusė) prisijungusi prie namų maršrutizatoriaus, CSI buferis užstringa per 40–120 sekundžių nuo įjungimo: galiojantys kadrai, bet baitas į baitą vienodos reikšmės, ir išvalo tik maitinimo atjungimas. Todėl programinė įranga kiekvienam variantui turi vieną tinklo režimą: `step4_*` kuria savo prieigos tašką ir skirtas jutimui, o `debug_*` jungiasi prie maršrutizatoriaus ir jutimui netinka.
 
-> Preview note, removed before publishing: photo slot 4 of 6. A screenshot of the web app showing the breathing trace.
+## Nuo C++ prie TinyGo
 
-> Preview note, removed before publishing: photo slot 5 of 6. A screenshot of a spectrogram.
+TinyGo yra Go mažoms erdvėms, ir būtent ten noriu šio kodo. TinyGo WiFi paketas ESP lustams yra [espradio](https://github.com/tinygo-org/espradio). CSI API jis neturi, bet CSI kodas jau yra: Espressif WiFi blob'uose, kuriuos espradio sujungia ESP32, C3, S3, C5 ir C6, yra `esp_wifi_set_csi` ir jo giminaičiai. Espradio inicializacija nustato [`csi_enable = 0`](https://github.com/tinygo-org/espradio/blob/d9a7d2abc8b0c3caf0ec5b455ef05917c052fcfc/radio.c#L238), ir espradio niekur neregistruoja CSI atgalinio iškvietimo.
 
-> Preview note, removed before publishing: photo slot 6 of 6. A screenshot of the CSI traces, the subcarrier plot.
+Trūksta klijų, ir jų nedaug: inicializuojant įjungti CSI, perduoti konfigūraciją ir kiekvieno atgalinio iškvietimo subnešlius nukopijuoti į žiedinį buferį, kurį gali skaityti Go. Rust [esp-radio](https://github.com/esp-rs/esp-hal/blob/main/esp-radio/src/wifi/csi.rs) tą patį padarė su tais pačiais blob'ais. C5 yra kita pusė: TinyGo kūrimo šakoje yra [XIAO ESP32-C5 taikinys](https://github.com/tinygo-org/tinygo/blob/dev/targets/xiao-esp32c5.json), o espradio jam sukompiliuoja WiFi.
 
-Kvėpavimo grafiką gavau, kai atskyrimas buvo didelis. Tačiau spektrogramose matosi triukšmas, tad kvėpavimo kreivė gali būti tiesiog triukšmas.
+Eksperimentuoju su tais klijais, o tikslas yra juos sujungti į espradio aukštupyje, kad „CSI TinyGo“ būtų paketas, kurį gali importuoti bet kas. C++ programinė įranga lieka etalonu, kurį Go versija turi atitikti.
 
-## Maršrutizatoriaus strigimas
+> Preview note, removed before publishing: place the first CSI-in-TinyGo result here, if it lands before this post goes live. Until then the section stays as written.
 
-Vienu metu talpinti prieigos tašką ir srautu siųsti dvejetainius kadrus į web programėlę, kartu su realaus laiko jutimo duomenimis ir kanalo subnešliais, veikia. Čia problemų nėra.
+## Dviejų antenų idėja
 
-CSI sugadina prisijungimas prie maršrutizatoriaus. Plokštei, kurios WiFi stotis (kliento pusė) prisijungusi prie namų maršrutizatoriaus, CSI buferis užstringa per 40–120 sekundžių nuo įjungimo, su savo prieigos tašku ar be jo. Sekėja niekada neprisijungia prie tinklo ir niekada neužstrigo.
+Judesys daugiausia yra atspindys, o tiesioginis signalas tarp dviejų plokščių yra tai, kas gadina matavimą. Taigi idėja: vienos antenos nulį sutapatinti su kitos antenos nuliu ir naudoti priešingas poliarizacijas, LHCP vienoje plokštėje ir RHCP kitoje. Mano prielaida: atspindys pakeičia sukimosi kryptį, todėl priešingos krypties antena turėtų labiau teikti pirmenybę atspindėtai energijai nei tiesioginiam keliui.
 
-Strigimo detalės:
+Šiek tiek nepavyko. Net kai nuliai sutapatinti, o poliarizacijos priešingos, tiesioginis atspindys nuo aplinkos vis tiek užgožia antros plokštės ADC.
 
-- CSI toliau praneša galiojančius kadrus, bet visos reikšmės vienodos. Paketai baitas į baitą vienodi.
-- Tai išlieka po programinio perkrovimo ir perkrovimo.
-- Dingsta tik atjungus maitinimą. Reikia ištraukti abu USB laidus, nes plokščių 5 V linijos sujungtos.
+Gana gerą signalo ir triukšmo santykį gavau antenas perkeldamas ranka. Perkeliant į tiesioginį kelią patenka sugėriklis arba antenos kiek išsiderina. Jų derinimas yra atviras klausimas, ir mano tinySA gali jį parodyti. Norėjau įrodyti koncepciją per vieną ar du vakarus, ir ji šiek tiek suveikė.
 
-Todėl programinė įranga kiekvienai versijai turi vieną tinklo režimą. Versija `step4_*` kuria prieigos tašką ir skirta jutimui. Versija `debug_*` jungiasi prie maršrutizatoriaus ir duoda užstrigusį lyderio imtuvą, todėl jutimui netinka.
+> Preview note, removed before publishing: photo slot 4 of 6. The proof of concept: both C5 boards soldered side by side, with the UART and power wires visible.
+
+> Preview note, removed before publishing: photo slot 5 of 6. The two antennas, one LHCP and one RHCP, in place on the boards.
+
+> Preview note, removed before publishing: photo slot 6 of 6. The separator with the foam absorber between the two antennas.
 
 ## Kur dabar esame
 
-Plokštės filtruoja buvimą, judesį ir kvėpavimą. Šalia jų judantis žmogus aptinkamas, o jokioje miego sesijoje kvėpavimo linijos nematyti. Ar kvėpavimas tikras, neaišku, nes spektrogramose matosi triukšmas. Tiesioginis kelias tarp antenų per stiprus, o klijai parodė, kokie trapūs buvo tie 26 dB. Maršrutizatoriaus strigimas turi priežastį, o jutimo versija veikia be jos. Repo [STATE.md](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/STATE.md) aprašo dabartinę eksperimento būseną.
+Plokštės paleidžia buvimo, judesio ir kvėpavimo filtrus, ir šalia judantis žmogus aptinkamas. Nė vienoje miego sesijoje kvėpavimo linijos nebuvo, o tai, kas spektrogramose atrodo kaip kvėpavimas, gali būti triukšmas. Dviejų antenų idėja yra atvira dalis, o maršrutizatoriaus strigimas turi savo priežastį. Esmė yra CSI ir jo perkėlimas į TinyGo, iš susižavėjimo, prasidėjusio nuo Star Trek ir aptiktų gyvybės ženklų.
 
-Tai pirmieji žingsniai link kažko įdomesnio. Dalis tolesnių CSI eksperimentų labai susiję su FPV.
+Kai kurie tolesni CSI eksperimentai labai susiję su FPV.
 
 > Preview note, removed before publishing: the Lithuanian text needs a native read before it goes live.
