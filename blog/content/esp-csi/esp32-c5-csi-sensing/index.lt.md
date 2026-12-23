@@ -89,7 +89,7 @@ Todėl programinė įranga kiekvienai versijai turi vieną tinklo režimą. Vers
 
 ## Kur dabar esame
 
-Buvimo, judesio ir kvėpavimo aptikimas veikia plokštėse. Ar kvėpavimas tikras, neaišku, nes spektrogramose matosi triukšmas. Tiesioginis kelias tarp antenų per stiprus, o klijai parodė, kokie trapūs buvo tie 26 dB. Maršrutizatoriaus strigimas turi priežastį, o jutimo versija veikia be jos. Repo [STATE.md](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/STATE.md) aprašo dabartinę eksperimento būseną.
+Plokštės filtruoja buvimą, judesį ir kvėpavimą. Šalia jų judantis žmogus aptinkamas, o jokioje miego sesijoje kvėpavimo linijos nematyti. Ar kvėpavimas tikras, neaišku, nes spektrogramose matosi triukšmas. Tiesioginis kelias tarp antenų per stiprus, o klijai parodė, kokie trapūs buvo tie 26 dB. Maršrutizatoriaus strigimas turi priežastį, o jutimo versija veikia be jos. Repo [STATE.md](https://github.com/itohio/xpol-csi/blob/86cbc1ddaa37cdd97ed3e778867ec442a47e1e52/STATE.md) aprašo dabartinę eksperimento būseną.
 
 Tai pirmieji žingsniai link kažko įdomesnio. Dalis tolesnių CSI eksperimentų labai susiję su FPV.
 
