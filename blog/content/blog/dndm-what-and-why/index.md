@@ -1,6 +1,6 @@
 ---
 title: "DNDM: named data messaging for robots, in Go"
-date: 2026-12-18T03:00:00+02:00
+date: 2026-12-23T10:35:00+02:00
 draft: false
 slug: dndm-what-and-why
 description: "Why a robot's programs should ask for data by name, not by address: the problem, what named data networking does, and how DNDM, my Go library, adapts it."
