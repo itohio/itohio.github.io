@@ -34,9 +34,7 @@ An E Ink film is millions of microcapsules, each about as wide as a human hair. 
 
 Under the capsules sits a back electrode for every pixel, and over them a transparent front electrode. The first paper on this, Comiskey and colleagues in [Nature, 1998](https://www.nature.com/articles/28349), drew exactly that: a layer of capsules between a transparent top electrode and a bottom one. Today E Ink also makes a version with microcups, open cups of fluid sealed on top, so I do not know which one my glass has. On my board the pixels are addressed by an active-matrix back plane and the controller's source and gate drivers.
 
-<div><a href="epaper-cell.svg"><img src="epaper-cell.svg" width="1100" height="600" loading="lazy" title="Animation: how one e-paper pixel changes. Tap for full size." alt="Animation of one e-paper microcapsule with black and white particles and a viewer on top. Voltage one way brings the white particles up, with no voltage the image stays, and voltage the other way brings the black ones up. An illustration, not a measurement."></a></div>
-
-*Animation: one capsule, two voltages and no voltage. An illustration, not a measurement; sizes and speeds are not to scale. Tap for full size.*
+<div><a href="epaper-cell.svg"><img src="epaper-cell.svg" width="1100" height="600" loading="lazy" title="Animation: one capsule, two voltages and no voltage. Tap for full size." alt="Animation of one e-paper microcapsule with black and white particles and a viewer on top. Voltage one way brings the white particles up, with no voltage the image stays, and voltage the other way brings the black ones up."></a></div>
 
 Two things in that picture matter for everything that follows.
 
@@ -60,27 +58,21 @@ Grey is a position, not a colour. The Frontiers paper puts it plainly: a pixel s
 
 My four greys are exactly that. The driver plays 24 controller frames in all. A pixel that stays white gets no drive. The others drive toward black for a few frames and then hold: light grey for 1 frame, dark grey for 3, black for all 24. The four-grey refresh takes 634 ms in the demo. The ramp patches of the demo, read from a camera and normalised, come out at 1.000, 0.750, 0.344 and 0.000 for white, light, dark and black.
 
-<div><a href="epaper-greys.svg"><img src="epaper-greys.svg" width="1100" height="716" loading="lazy" title="Animation: longer drive, a darker grey. Tap for full size." alt="Animation of four pixels, white, light grey, dark grey and black, each with a bar for its frames of drive out of 24: none, 1, 3 and 24. The more frames of drive, the more black particles reach the top and the darker the patch below. An illustration; the patch levels are measured."></a></div>
+<div><a href="epaper-greys.svg"><img src="epaper-greys.svg" width="1100" height="716" loading="lazy" title="Animation: four greys from four drive lengths. Tap for full size." alt="Animation of four pixels, white, light grey, dark grey and black, each with a bar for its frames of drive out of 24: none, 1, 3 and 24. The more frames of drive, the more black particles reach the top and the darker the patch below."></a></div>
 
-*Animation: four greys from four drive lengths. The dots are drawn, not counted; the grey levels under them are the ones on the panel. Tap for full size.*
-
-I did not look at temperature. The fluid gets thicker when it is cold, so the same pulse moves the particles less far. My driver sends no temperature command and loads one set of tables for every temperature, and I did not note the temperature of the room when I took my greys.
+In the cold the fluid thickens, so the same pulse moves the particles less far. My driver loads one set of tables for every temperature.
 
 ## Why the screen needs cleaning
 
 A fast or partial refresh does not move every particle all the way: some stop in intermediate states, and after repeated partial refreshes the error accumulates and shows as ghosting, while a full refresh returns the particles to the two endpoints ([Waveshare e-paper tutorial](https://docs.waveshare.com/ESP32-Peripheral-Tutorials/Display/E-Paper)). There are two more reasons, both from the papers, the second from a [Philips patent application](https://patents.google.com/patent/US20070146561A1/en). A particle that has sat in one place for a long time moves less readily than the rest, and resetting to black and clearing to white wakes it up. And the charge that collects on the layers between the electrodes depends on the history of the voltages, so the grey you get depends on what was there before.
 
-<div><a href="epaper-ghost.svg"><img src="epaper-ghost.svg" width="1100" height="700" loading="lazy" title="Animation: a short update leaves a ghost. Tap for full size." alt="Animation of one pixel under an old black mark next to a small page. A short update moves most particles to an end but a few stop part way, and a faint grey shows where the mark was. More short updates let the strays pile up. A full clean removes the grey. An illustration, not a measurement."></a></div>
-
-*Animation: a ghost, and its cleaning. An illustration, not a measurement: the dots are drawn, not counted. Tap for full size.*
+<div><a href="epaper-ghost.svg"><img src="epaper-ghost.svg" width="1100" height="700" loading="lazy" title="Animation: a short update leaves a ghost, a full clean removes it. Tap for full size." alt="Animation of one pixel under an old black mark next to a small page. A short update moves most particles to an end but a few stop part way, and a faint grey shows where the mark was. More short updates let the strays pile up. A full clean removes the grey."></a></div>
 
 There is a bookkeeping reason too. In a classic waveform the time at positive voltage must equal the time at negative voltage along each path, or charge builds up in the back plane and the display can be damaged. The vendor's full tables that my code carries are built that way. My own four-grey and fast tables are not: they drive toward black and then hold, and I do not know what that costs over the life of the panel.
 
 This is also why a full refresh flashes. The stages that wake the particles, reset to black then clear to white, are the ones a viewer sees as the screen going black and white before the picture appears. Waveshare calls it full-screen flashing. In my code a full refresh is the vendor table above played over an all-white old plane: every pixel runs its long drive, hold and reverse sequence, about 50 frames and 1151 ms of BUSY time.
 
-<div><a href="epaper-clean.svg"><img src="epaper-clean.svg" width="1100" height="840" loading="lazy" title="Animation: a full clean drives every pixel through black and white. Tap for full size." alt="Animation of two pixels in a full clean, slowed down. Each is driven toward the other colour for 20 frames, held for 10 frames with no drive and driven back for 20 frames, with the drive chart under each capsule. Both flash and end where they started. An illustration, not a measurement."></a></div>
-
-*Animation: a full clean, slowed down. An illustration; the real clean is about 1.15 seconds on this panel. The chart is the vendor table my code carries. Tap for full size.*
+<div><a href="epaper-clean.svg"><img src="epaper-clean.svg" width="1100" height="840" loading="lazy" title="Animation: a full clean, slowed down. Tap for full size." alt="Animation of two pixels in a full clean, slowed down. Each is driven toward the other colour for 20 frames, held for 10 frames with no drive and driven back for 20 frames, with the drive chart under each capsule. Both flash and end where they started."></a></div>
 
 The four-grey refresh needs the clean for one more reason. Its tables only drive toward black from white, so starting from whatever happens to be on the glass the entry would ghost the scene before it, and a second refresh over the picture would dose every grey pixel twice. So the grey path first runs a full refresh to white, which cost 1145 ms in the demo, and then the 634 ms grey refresh. When a clean comes back is a policy. My firmware runs the full body again after 4 partial updates; Waveshare gives 5 to 10, or once an hour, as a common practice and not a rule of the chip.
 
@@ -107,9 +99,7 @@ Now the code, in the order of that story. Everything below is in `x/devices/epd/
 | Only the changed box | `UpdateChanged` and the partial window |
 | Four greys | `GreyTables` and `Boot.FourGrey`, after a full clean |
 
-<div><a href="grey-planes.svg"><img src="grey-planes.svg" width="1100" height="470" loading="lazy" title="Diagram: two bit planes, four tables, one refresh. Tap for full size." alt="Diagram of a four-grey refresh, drawn from the code. A grey image with two bits a pixel is sent as an old plane and a new plane. The controller reads the pair of bits of each pixel, picks one of four tables, and one full refresh plays them. The demo ran this path and showed four grey levels on the glass."></a></div>
-
-*Diagram: a four-grey refresh, from the image to the controller. Drawn from the code, not a capture. Tap for full size.*
+<div><a href="grey-planes.svg"><img src="grey-planes.svg" width="1100" height="470" loading="lazy" title="Diagram: a four-grey refresh, from the image to the controller. Tap for full size." alt="Diagram of a four-grey refresh. A grey image with two bits a pixel is sent as an old plane and a new plane. The controller reads the pair of bits of each pixel, picks one of four tables, and one full refresh plays them. The demo ran this path and showed four grey levels on the glass."></a></div>
 
 ## The panel and the wiring
 
@@ -121,9 +111,7 @@ The times below are BUSY low: how long the panel's BUSY line stays low during a 
 
 On the board a full refresh holds BUSY low for 1151 ms, a partial update for 558 ms, a window update of an 80 by 40 box for 559 ms, and a path step for 222 ms at 9 frames and 103 ms at 3. Treat them as what the board did for me, not as a specification. After four partial updates in a row the next call runs the full body, so a full refresh comes back by itself. The controller keeps the old and the new frame as two planes (command `0x10` and `0x13`), which is why an update call takes the old frame as well as the new one.
 
-<div><a href="busy-times.svg"><img src="busy-times.svg" width="1100" height="430" loading="lazy" title="Diagram: BUSY low time by refresh mode. Tap for full size." alt="Bar chart of BUSY low time by refresh mode. Full refresh 1151 milliseconds, partial 558, window update 559, path steps 222 and 103. Two dashed bars, 83 and 63 milliseconds, are a model, not measured on the panel."></a></div>
-
-*Diagram: BUSY low time by mode. Solid bars are measured on the board; the dashed bars are a model. Tap for full size.*
+<div><a href="busy-times.svg"><img src="busy-times.svg" width="1100" height="430" loading="lazy" title="Diagram: BUSY low time by mode. The dashed bars are a model. Tap for full size." alt="Bar chart of BUSY low time by refresh mode. Full refresh 1151 milliseconds, partial 558, window update 559, path steps 222 and 103. Two dashed bars, 83 and 63 milliseconds, are a model."></a></div>
 
 ## Sending only the box that changed
 
