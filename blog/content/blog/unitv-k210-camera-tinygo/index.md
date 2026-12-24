@@ -4,6 +4,7 @@ date: 2026-12-25T00:05:00+02:00
 draft: false
 slug: unitv-k210-camera-tinygo
 description: "Getting a picture out of an M5Stack UnitV (K210, OV2640) with TinyGo: capture a frame, send it over a CRC-checked serial protocol, and draw it in one HTML file."
+summary: "The first picture my UnitV ever gave me was black: every pixel was zero."
 thumbnail: "thumbnail.png"
 codeMaxLines: 40
 author: admin

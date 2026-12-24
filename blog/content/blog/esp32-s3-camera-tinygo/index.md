@@ -4,6 +4,7 @@ date: 2026-12-25T00:04:00+02:00
 draft: false
 slug: esp32-s3-camera-tinygo
 description: "A camera driver, an 8 MB PSRAM driver and a USB webcam for the XIAO ESP32-S3 Sense, in TinyGo with no ESP-IDF, with frame rates and timings from my board."
+summary: "My first picture from the ESP32-S3 camera was a room: a window with white blinds, a wall, a cable, with some green smear on the wall where the colour was wrong."
 thumbnail: "thumbnail.png"
 codeMaxLines: 30
 author: admin
