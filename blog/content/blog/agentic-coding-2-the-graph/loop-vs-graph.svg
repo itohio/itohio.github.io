@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="640" viewBox="0 0 880 640" role="img" aria-labelledby="t d">
+<title id="t">Diagram: in a loop the model picks the next step, in a graph the code does</title>
+<desc id="d">Two panels with the same shape, a decision point with three ways out. In the loop panel the model decides whether to call tool A, call tool B or answer. In the graph panel the code decides: if the tests pass the next step is review, if they fail and fewer than three tries were used the next step is edit again.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px; }
+  .h { font-weight: 700; }
+  .b { fill: #e8f1f9; stroke: #0077b8; stroke-width: 4; }
+  .o { fill: #fdeedd; stroke: #c26a00; stroke-width: 4; }
+  .dm { fill: #cfe3f5; stroke: #0077b8; stroke-width: 5; }
+  .dc { fill: #fbd9a8; stroke: #c26a00; stroke-width: 5; }
+  .a { stroke: #1a1a1a; stroke-width: 5; fill: none; }
+  .bl { fill: #0b5f8f; font-weight: 700; }
+  .or { fill: #8a4a00; font-weight: 700; }
+</style>
+<defs><marker id="m" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="20" refY="12" orient="auto"><path d="M0,2 L22,12 L0,22 z" fill="#1a1a1a"/></marker></defs>
+<rect x="2" y="2" width="876" height="636" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
+<text x="40" y="52" class="h">Loop: the model picks the next step</text>
+<rect x="40" y="130" width="180" height="90" rx="14" class="b"/><text x="70" y="187">Model</text>
+<path d="M220 175 L278 175" class="a" marker-end="url(#m)"/>
+<path d="M280 175 L360 120 L440 175 L360 230 Z" class="dm"/>
+<text x="360" y="276" text-anchor="middle" class="bl">model decides</text>
+<rect x="580" y="84" width="260" height="62" rx="12" class="b"/><text x="610" y="127">call tool A</text>
+<rect x="580" y="150" width="260" height="62" rx="12" class="b"/><text x="610" y="193">call tool B</text>
+<rect x="580" y="216" width="260" height="62" rx="12" class="b"/><text x="610" y="259">answer</text>
+<path d="M440 175 L578 115" class="a" marker-end="url(#m)"/>
+<path d="M440 175 L578 181" class="a" marker-end="url(#m)"/>
+<path d="M440 175 L578 247" class="a" marker-end="url(#m)"/>
+<text x="40" y="364" class="h">Graph: the code picks the next step</text>
+<rect x="40" y="440" width="180" height="90" rx="14" class="o"/><text x="80" y="497">Test</text>
+<path d="M220 485 L278 485" class="a" marker-end="url(#m)"/>
+<path d="M280 485 L360 430 L440 485 L360 540 Z" class="dc"/>
+<text x="360" y="586" text-anchor="middle" class="or">code decides</text>
+<rect x="580" y="400" width="260" height="62" rx="12" class="o"/><text x="598" y="443">pass: review</text>
+<rect x="580" y="500" width="260" height="62" rx="12" class="o"/><text x="598" y="543">fail: edit again</text>
+<path d="M440 485 L578 431" class="a" marker-end="url(#m)"/>
+<path d="M440 485 L578 531" class="a" marker-end="url(#m)"/>
+</svg>

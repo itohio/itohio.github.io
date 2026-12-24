@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" role="img" aria-labelledby="t d">
+<title id="t">Diagram: every cycle has an exit the code checks</title>
+<desc id="d">The bug-fix graph. Plan leads to edit, edit leads to test. If the tests pass, the next step is review, then done. If they fail and fewer than three tries are used, the edge goes back to edit. If they fail and three tries are used, the edge leaves the cycle and the graph stops and asks a human.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px; }
+  .b { fill: #e8f1f9; stroke: #0077b8; stroke-width: 4; }
+  .x { fill: #fdeedd; stroke: #c26a00; stroke-width: 4; }
+  .a { stroke: #1a1a1a; stroke-width: 5; fill: none; }
+  .r { stroke: #c26a00; stroke-width: 5; fill: none; }
+  .l { fill: #8a4a00; font-weight: 700; }
+  .p { fill: #0b5f8f; font-weight: 700; }
+</style>
+<defs>
+ <marker id="m" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="20" refY="12" orient="auto"><path d="M0,2 L22,12 L0,22 z" fill="#1a1a1a"/></marker>
+ <marker id="o" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="20" refY="12" orient="auto"><path d="M0,2 L22,12 L0,22 z" fill="#c26a00"/></marker>
+</defs>
+<rect x="2" y="2" width="876" height="556" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
+<rect x="260" y="30" width="240" height="70" rx="14" class="b"/><text x="340" y="77">plan</text>
+<rect x="260" y="150" width="240" height="70" rx="14" class="b"/><text x="342" y="197">edit</text>
+<rect x="260" y="270" width="240" height="70" rx="14" class="b"/><text x="342" y="317">test</text>
+<path d="M380 100 L380 148" class="a" marker-end="url(#m)"/>
+<path d="M380 220 L380 268" class="a" marker-end="url(#m)"/>
+<path d="M260 305 L170 305 L170 185 L258 185" class="r" marker-end="url(#o)"/>
+<text x="150" y="232" text-anchor="end" class="l">fail,</text>
+<text x="150" y="274" text-anchor="end" class="l">tries &lt; 3</text>
+<rect x="600" y="270" width="260" height="70" rx="14" class="b"/><text x="650" y="317">review</text>
+<path d="M500 305 L598 305" class="a" marker-end="url(#m)"/>
+<text x="508" y="292" class="p">pass</text>
+<rect x="640" y="420" width="220" height="70" rx="14" class="b"/><text x="690" y="467">done</text>
+<path d="M730 340 L730 418" class="a" marker-end="url(#m)"/>
+<rect x="190" y="420" width="380" height="70" rx="14" class="x"/><text x="215" y="467">stop: ask a human</text>
+<path d="M380 340 L380 418" class="r" marker-end="url(#o)"/>
+<text x="398" y="392" class="l">fail, 3 tries used</text>
+</svg>

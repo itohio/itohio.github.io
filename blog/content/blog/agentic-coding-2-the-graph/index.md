@@ -1,0 +1,122 @@
+---
+title: "What an agent graph is: the code picks the next step"
+date: 2026-12-24T10:15:00+02:00
+draft: true
+slug: agentic-coding-2-the-graph
+description: "A graph moves the choice of what happens next from the model into code. What it is, the five common patterns, a bug fix drawn as a graph with working code, and when it breaks."
+author: admin
+categories:
+ - Technology
+tags:
+ - AI
+ - Agents
+ - LLM
+ - Agentic Coding
+---
+
+An article of mine went through a chain of tasks, each handled by a different AI agent: write the update, read it with fresh eyes, preview it. Every task named the task before it, and the tool that hands out work would not let an agent take it until the earlier one was accepted. One of the fresh-eyes reads was rejected once, and the work went back to the agent that had done it.
+
+Nothing in that chain asked a model what to do next. The order was written down: accepted moves on, rejected goes back. That is the shape of this post. It is the second in a series for people who are new to agentic coding, and it stands on its own.
+
+## From a loop to a graph
+
+Part 1 showed an agent as a model call in a loop. After every reply the model decides what happens next: ask for another tool, or answer. A **graph** moves that choice into code.
+
+Anthropic's "Building effective agents" draws the line this way: "Workflows are systems where LLMs and tools are orchestrated through predefined code paths. Agents, on the other hand, are systems where LLMs dynamically direct their own processes and tool usage" ([Anthropic, Dec 2024](https://www.anthropic.com/research/building-effective-agents)). A graph is the picture of a workflow.
+
+It has two parts. A **node** is one step: an LLM call, or a tool run. An **edge** is an arrow to the next step, with a condition that the code evaluates: tests pass, tests fail, fewer than three tries.
+
+<div><a href="loop-vs-graph.svg"><img src="loop-vs-graph.svg" width="880" height="640" loading="lazy" title="Diagram: in a loop the model picks the next step, in a graph the code does. Tap for full size." alt="Two panels with the same shape, a decision point with three ways out. In the loop the model decides between tool A, tool B and an answer. In the graph the code decides: tests pass go to review, tests fail go back to edit."></a></div>
+
+The claim of the diagram is that the decision point is the same in both, and only the one who decides changes. In a loop the model decides. In a graph the code does, and the model only fills in a step.
+
+## What you gain and what you give up
+
+You gain four things.
+
+- **Order you can predict.** You can read the graph and know which step can follow which.
+- **Cycles with a limit.** A retry is an edge back, and the edge carries a count.
+- **Checkpoints.** LangGraph, a library for agent graphs, saves the graph's state as checkpoints, so a run can "resume after an interruption" or "recover from a failure" ([LangGraph persistence](https://docs.langchain.com/oss/python/langgraph/persistence)).
+- **A place to stop for a human.** A node can pause the graph and wait for input ([LangGraph interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts)).
+
+You give up one thing: the model cannot take a path nobody drew. If the right next step is not an edge, it does not happen. Anthropic's advice is to find "the simplest solution possible, and only increasing complexity when needed", and it says that workflows "offer predictability and consistency for well-defined tasks" while agents are better when flexibility is needed.
+
+## Five patterns
+
+Anthropic names five common shapes of workflow. Each is a small graph:
+
+- **Prompt chaining:** a sequence of steps, each LLM call working on the output of the one before, with programmatic checks between them.
+- **Routing:** classify the input, then send it to a specialised next step.
+- **Parallelization:** run independent subtasks at once, or run the same task several times and vote, and combine the results in code.
+- **Orchestrator-workers:** one LLM breaks the task down, hands the pieces to worker LLMs, and combines what they return. Here the graph is drawn at run time by a model, so it gives up some predictability.
+- **Evaluator-optimizer:** one LLM call produces a result and another judges it, in a loop.
+
+## The bug fix from part 1, as a graph
+
+In part 1 a loop fixed a failing test: run the tests, read the file, edit, run the tests again. Here is the same job as a graph. It plans, edits, tests, and then the code decides: on a pass, go to review; on a fail, go back to edit, at most three times.
+
+```python
+from typing import TypedDict
+from langgraph.graph import StateGraph, START, END
+
+class State(TypedDict):
+    task: str
+    patch: str
+    tests_passed: bool
+    tries: int
+
+def after_test(state):
+    if state["tests_passed"]:
+        return "review"
+    if state["tries"] < 3:
+        return "edit"
+    return END                       # three tries used: stop, ask a human
+
+graph = StateGraph(State)
+graph.add_node("plan", plan)         # each node is a function you write;
+graph.add_node("edit", edit)         # plan, edit and review call a model,
+graph.add_node("test", test)         # test runs the test suite
+graph.add_node("review", review)
+graph.add_edge(START, "plan")
+graph.add_edge("plan", "edit")
+graph.add_edge("edit", "test")
+graph.add_conditional_edges("test", after_test, ["review", "edit", END])
+graph.add_edge("review", END)
+app = graph.compile()
+```
+
+The edges are plain code. `after_test` reads two fields of the state, and it never asks the model anything. The `test` node sets `tests_passed` from the test runner's result, not from a sentence the model wrote.
+
+<div><a href="bugfix-graph.svg"><img src="bugfix-graph.svg" width="880" height="560" loading="lazy" title="Diagram: every cycle has an exit the code checks. Tap for full size." alt="The bug-fix graph: plan, edit, test. A pass goes to review and done. A fail with fewer than three tries goes back to edit. A fail with three tries used leaves the cycle and stops to ask a human."></a></div>
+
+The claim of this diagram is that every cycle has an exit the code checks. The one cycle here is test back to edit, and the count on that edge is what makes it finite.
+
+The code above ran against stub nodes (plain functions that stand in for the model and the test suite) in LangGraph 1.3.6. When the second test passed, the path was plan, edit, test, edit, test, review. When the tests never passed, it was plan, edit, test, edit, test, edit, test, and then the graph ended with three edits made and the tests still failing. The graph was not run against a real model.
+
+## When it breaks
+
+**Edges that depend on parsing free text.** An edge reads a value. If that value comes from picking words out of the model's sentence, a reworded answer breaks the edge. Have the model fill in a schema, or have a tool produce the value. OpenAI's documentation separates the two cases: JSON mode and Structured Outputs both produce valid JSON, "only Structured Outputs ensure schema adherence" ([OpenAI, Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)).
+
+**Cycles with no exit.** A cycle whose condition never becomes true runs until something outside stops it. LangGraph has a limit for this, and describes the error as a graph that "reached the maximum number of steps before hitting a stop condition" ([LangGraph docs](https://docs.langchain.com/oss/python/langgraph/errors/GRAPH_RECURSION_LIMIT)). A limit like that is the last line of defence. The count on the edge is the real one.
+
+**Graphs nobody can read.** Every node and edge you add is something you must reason about and test. That is the cost side of the advice to use "the simplest solution possible". A graph with fifty nodes that nobody can hold in their head has lost the one thing it was for, which is predictability.
+
+## Who got here first
+
+- **Harel's statecharts** (1987): state machines with nested and parallel states, the lineage of "edges are conditions the code evaluates" ([DOI](https://doi.org/10.1016/0167-6423(87)90035-9)).
+- **The Workflow Patterns catalogue** (van der Aalst, ter Hofstede and colleagues, from 1999): names control-flow patterns such as sequence, choice, loop and parallel split, which agent graphs re-use ([workflowpatterns.com](http://www.workflowpatterns.com/)).
+- **ReWOO** (Xu et al. 2023): plan all the tool calls first, then run them, so the model is not re-read after every observation ([arXiv 2305.18323](https://arxiv.org/abs/2305.18323)).
+- **LLMCompiler** (Kim et al. 2023): turn a request into a graph of function calls and run the independent ones in parallel ([arXiv 2312.04511](https://arxiv.org/abs/2312.04511)).
+- **HuggingGPT** (Shen et al. 2023): a model acts as the router, planning the task and choosing specialist models for each step ([arXiv 2303.17580](https://arxiv.org/abs/2303.17580)).
+- **DSPy** (Khattab et al. 2023): writes a model pipeline as a program, "text transformation graphs" whose steps an optimiser can tune ([arXiv 2310.03714](https://arxiv.org/abs/2310.03714)).
+- **LangGraph** ([docs](https://langchain-ai.github.io/langgraph/), [repo](https://github.com/langchain-ai/langgraph)): a library for agents as graphs, with nodes, conditional edges, state and checkpoints.
+
+A contrast, so the word "graph" does not mislead: Tree of Thoughts ([arXiv 2305.10601](https://arxiv.org/abs/2305.10601)) and Graph of Thoughts ([arXiv 2308.09687](https://arxiv.org/abs/2308.09687)) are graphs over a model's reasoning steps, not graphs of control flow. The graph in this post is the second kind.
+
+## What to take away
+
+- A graph moves the next-step choice from the model into code. Nodes are model calls or tools, and edges are conditions the code evaluates.
+- Use a graph when you can draw the steps in advance. Use a loop when you cannot. Start with the simpler one that fits.
+- Put a count on every cycle, and let the graph stop and ask a human when it is used up.
+- Feed edges from tools or from schemas, not from parsing the model's prose.
+- A graph can still have a model inside every node. The next part is about several agents working together.
