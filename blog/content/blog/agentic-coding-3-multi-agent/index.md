@@ -63,7 +63,7 @@ A fix has to be a step in the design. Either the worker returns quotes with loca
 
 Most advice about multi-agent systems is anecdote. One paper counted. Cemri and colleagues collected traces, the full records of what agents said and did, from seven open-source multi-agent frameworks. They built the list of failure modes from 150 traces with expert human annotators, then used a model as a judge to label the rest. Their abstract: "This process identifies 14 unique modes, clustered into 3 categories: (i) system design issues, (ii) inter-agent misalignment, and (iii) task verification" ([Why Do Multi-Agent LLM Systems Fail?](https://arxiv.org/abs/2503.13657), current version v3, October 2025).
 
-The shares below are from Figure 1 of that version, which reports the prevalence of each mode "in our analysis of 1642 MAS execution traces". The category names changed between versions (an earlier version said "specification issues"), and a later figure over a smaller set of 210 traces gives slightly different shares, so name the version and the base when you quote it.
+The shares below are from Figure 1 of that version, which reports the prevalence of each mode "in our analysis of 1642 MAS execution traces". The category names changed between versions (the first version said "specification and system design failures"), and a later figure over a smaller set of 210 traces gives slightly different shares, so name the version and the base when you quote it.
 
 | Category | Share | A mode inside it, as the paper names it | Mode share |
 |---|---|---|---|
@@ -87,7 +87,7 @@ This list is dense. Skip to the takeaways if you only want the practice.
 
 - **AutoGen** (Wu et al. 2023) is a framework "that allows developers to build LLM applications via multiple agents that can converse with each other to accomplish tasks" ([arXiv 2308.08155](https://arxiv.org/abs/2308.08155)).
 - **CAMEL** (Li et al. 2023) has two agents take roles, "role-playing", and prompt each other toward a task, as a way to build "scalable techniques to facilitate autonomous cooperation among communicative agents" ([arXiv 2303.17760](https://arxiv.org/abs/2303.17760)).
-- **MetaGPT** (Hong et al. 2023) is the "team of roles" shape. It "encodes Standardized Operating Procedures (SOPs) into prompt sequences", so that agents with set roles can "verify intermediate results and reduce errors" ([arXiv 2308.00352](https://arxiv.org/abs/2308.00352)).
+- **MetaGPT** (Hong et al. 2023) is the team-of-roles shape. It "encodes Standardized Operating Procedures (SOPs) into prompt sequences", so that agents with set roles can "verify intermediate results and reduce errors" ([arXiv 2308.00352](https://arxiv.org/abs/2308.00352)).
 - **ChatDev** (Qian et al. 2023) is a chat-based software development framework in which "specialized agents driven by large language models (LLMs) are guided in what to communicate (via chat chain) and how to communicate (via communicative dehallucination)" ([arXiv 2307.07924](https://arxiv.org/abs/2307.07924)).
 - **Multiagent debate** (Du et al. 2023) is the debate shape, above. It reports that the approach "significantly enhances mathematical and strategic reasoning across a number of tasks" ([arXiv 2305.14325](https://arxiv.org/abs/2305.14325)).
 - **Generative Agents** (Park et al. 2023) puts "computational software agents that simulate believable human behavior" in a simulated town, and gives them memory and reflection ([arXiv 2304.03442](https://arxiv.org/abs/2304.03442)). It is a simulation, not a work tool.
