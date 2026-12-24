@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="660" viewBox="0 0 880 660" role="img" aria-labelledby="t d">
+<title id="t">Diagram: the five workflow patterns are each a small graph</title>
+<desc id="d">Five small graphs, one per pattern. Prompt chaining: step, check, step, step in a line. Routing: one step, a check, then two possible next steps. Parallelization: one step fans out to three steps that join again. Orchestrator-workers: one step hands pieces to three workers, drawn by a model at run time. Evaluator-optimizer: a step, a check, and an arrow back to the step. Each panel has an example.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px; }
+  .h { font-weight: 700; }
+  .p { fill: #f4f8fb; stroke: #c9d1d9; stroke-width: 3; }
+  .p2 { fill: #fff; stroke: #c9d1d9; stroke-width: 3; stroke-dasharray: 10 8; }
+  .n { fill: #e8f1f9; stroke: #0077b8; stroke-width: 4; }
+  .d { fill: #fbd9a8; stroke: #c26a00; stroke-width: 4; }
+  .a { stroke: #1a1a1a; stroke-width: 5; fill: none; }
+  .dsh { stroke-dasharray: 10 8; }
+</style>
+<defs><marker id="m" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="16" refY="10" orient="auto"><path d="M0,1 L18,10 L0,19 z" fill="#1a1a1a"/></marker></defs>
+<rect x="2" y="2" width="876" height="656" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
+<rect x="20" y="20" width="410" height="200" rx="14" class="p"/>
+<text x="40" y="62" class="h">Prompt chaining</text>
+<text x="40" y="206">write tests, then code</text>
+<circle cx="70" cy="120" r="20" class="n"/>
+<path d="M94 120 L150 120" class="a" marker-end="url(#m)"/>
+<path d="M156 120 L180 96 L204 120 L180 144 Z" class="d"/>
+<path d="M208 120 L264 120" class="a" marker-end="url(#m)"/>
+<circle cx="290" cy="120" r="20" class="n"/>
+<path d="M314 120 L370 120" class="a" marker-end="url(#m)"/>
+<circle cx="382" cy="120" r="20" class="n"/>
+<rect x="450" y="20" width="410" height="200" rx="14" class="p"/>
+<text x="470" y="62" class="h">Routing</text>
+<text x="470" y="206">front or back end?</text>
+<circle cx="500" cy="120" r="20" class="n"/>
+<path d="M524 120 L600 120" class="a" marker-end="url(#m)"/>
+<path d="M602 120 L630 92 L658 120 L630 148 Z" class="d"/>
+<path d="M655 106 L750 80" class="a" marker-end="url(#m)"/>
+<path d="M655 134 L750 160" class="a" marker-end="url(#m)"/>
+<circle cx="780" cy="76" r="20" class="n"/>
+<circle cx="780" cy="164" r="20" class="n"/>
+<rect x="20" y="230" width="410" height="200" rx="14" class="p"/>
+<text x="40" y="272" class="h">Parallelization</text>
+<text x="40" y="416">3 reviewers, same diff</text>
+<circle cx="70" cy="334" r="20" class="n"/>
+<path d="M92 324 L180 298" class="a" marker-end="url(#m)"/>
+<circle cx="210" cy="298" r="16" class="n"/>
+<path d="M228 298 L320 324" class="a" marker-end="url(#m)"/>
+<path d="M92 334 L180 334" class="a" marker-end="url(#m)"/>
+<circle cx="210" cy="334" r="16" class="n"/>
+<path d="M228 334 L320 334" class="a" marker-end="url(#m)"/>
+<path d="M92 344 L180 370" class="a" marker-end="url(#m)"/>
+<circle cx="210" cy="370" r="16" class="n"/>
+<path d="M228 370 L320 344" class="a" marker-end="url(#m)"/>
+<circle cx="350" cy="334" r="20" class="n"/>
+<rect x="450" y="230" width="410" height="200" rx="14" class="p"/>
+<text x="470" y="272" class="h">Orchestrator-workers</text>
+<text x="470" y="416">split a refactor</text>
+<circle cx="655" cy="308" r="18" class="n"/>
+<path d="M633 328 L545 354" class="a dsh" marker-end="url(#m)"/>
+<circle cx="545" cy="370" r="16" class="n"/>
+<path d="M655 328 L655 354" class="a dsh" marker-end="url(#m)"/>
+<circle cx="655" cy="370" r="16" class="n"/>
+<path d="M677 328 L765 354" class="a dsh" marker-end="url(#m)"/>
+<circle cx="765" cy="370" r="16" class="n"/>
+<rect x="20" y="440" width="410" height="200" rx="14" class="p"/>
+<text x="40" y="482" class="h">Evaluator-optimizer</text>
+<text x="40" y="626">write, review, repeat</text>
+<circle cx="80" cy="536" r="20" class="n"/>
+<path d="M104 536 L192 536" class="a" marker-end="url(#m)"/>
+<path d="M197 536 L225 508 L253 536 L225 564 Z" class="d"/>
+<path d="M256 536 L348 536" class="a" marker-end="url(#m)"/>
+<circle cx="370" cy="536" r="20" class="n"/>
+<path d="M225 566 L225 584 L80 584 L80 562" class="a" marker-end="url(#m)"/>
+<rect x="450" y="440" width="410" height="200" rx="14" class="p2"/>
+<circle cx="486" cy="484" r="16" class="n"/>
+<text x="520" y="495">a step</text>
+<path d="M466 540 L486 520 L506 540 L486 560 Z" class="d"/>
+<text x="520" y="551">a check by code</text>
+<path d="M464 596 L512 596" class="a dsh" marker-end="url(#m)"/><text x="520" y="607">a model draws it</text>
+</svg>
