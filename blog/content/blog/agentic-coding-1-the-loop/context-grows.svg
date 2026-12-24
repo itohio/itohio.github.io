@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="840" viewBox="0 0 1100 840" role="img" aria-labelledby="t d">
+<title id="t">Diagram: each turn adds to the context until it passes the window</title>
+<desc id="d">Four bars show the context at turn 1, 5, 10 and 20. Each bar starts with the task, then grows with every tool call and result. At turn 20 the bar passes the window line, so something has to be cut, and a harness that cuts the oldest text cuts the task first. The sizes are an illustration, not a measurement.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .h { font-size: 38px; font-weight: 700; }
+  .l { font-size: 34px; }
+  .s { font-size: 30px; fill: #333; }
+  .task { fill: #0077b8; }
+  .turn { fill: #bcd7ea; stroke: #0077b8; stroke-width: 2; }
+  .cut { fill: #f4c7c3; stroke: #b3261e; stroke-width: 3; }
+</style>
+<rect x="2" y="2" width="1096" height="836" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
+<text x="40" y="66" class="h">The context grows every turn</text>
+<text x="40" y="112" class="s">Illustration: bar length is the text sent to the model</text>
+<text x="40" y="248" class="l">Turn 1</text>
+<rect x="260" y="212" width="90" height="50" class="task"/>
+<text x="40" y="358" class="l">Turn 5</text>
+<rect x="260" y="322" width="90" height="50" class="task"/><rect x="350" y="322" width="150" height="50" class="turn"/>
+<text x="40" y="468" class="l">Turn 10</text>
+<rect x="260" y="432" width="90" height="50" class="task"/><rect x="350" y="432" width="320" height="50" class="turn"/>
+<text x="40" y="578" class="l">Turn 20</text>
+<rect x="260" y="542" width="90" height="50" class="task" stroke="#b3261e" stroke-width="6" stroke-dasharray="12 8"/><rect x="350" y="542" width="470" height="50" class="turn"/><rect x="820" y="542" width="200" height="50" class="cut"/>
+<path d="M820 150 L820 625" stroke="#b3261e" stroke-width="6" stroke-dasharray="14 10"/>
+<text x="840" y="190" class="l" style="fill:#b3261e">window</text>
+<text x="40" y="668" class="s">At turn 20 the task is the oldest text,</text><text x="40" y="706" class="s">so a harness that trims the oldest drops it first.</text>
+<rect x="40" y="745" width="38" height="38" class="task"/><text x="92" y="776" class="s">the task</text>
+<rect x="250" y="745" width="38" height="38" class="turn"/><text x="302" y="776" class="s">tool calls, results</text>
+<rect x="640" y="745" width="38" height="38" class="cut"/><text x="692" y="776" class="s">does not fit</text>
+</svg>
