@@ -67,9 +67,9 @@
 <circle cx="370" cy="536" r="20" class="n"/>
 <path d="M225 566 L225 584 L80 584 L80 562" class="a" marker-end="url(#m)"/>
 <rect x="450" y="440" width="410" height="200" rx="14" class="p2"/>
-<circle cx="486" cy="484" r="16" class="n"/>
-<text x="520" y="495">a step</text>
-<path d="M466 540 L486 520 L506 540 L486 560 Z" class="d"/>
-<text x="520" y="551">a check by code</text>
-<path d="M464 596 L512 596" class="a dsh" marker-end="url(#m)"/><text x="520" y="607">a model draws it</text>
+<circle cx="486" cy="480" r="16" class="n"/>
+<text x="520" y="491">a step</text>
+<path d="M466 530 L486 510 L506 530 L486 550 Z" class="d"/>
+<text x="520" y="528">a check or decision</text><text x="520" y="564">(code or a model)</text>
+<path d="M464 608 L512 608" class="a dsh" marker-end="url(#m)"/><text x="520" y="619">a model draws it</text>
 </svg>
