@@ -28,7 +28,7 @@ It has two parts. A **node** is one step: an LLM call, or a tool run. An **edge*
 
 The graph also carries a **state**: the values it passes from step to step, such as the task, the patch so far and how many tries are used.
 
-<div><a href="loop-vs-graph.svg"><img src="loop-vs-graph.svg" width="880" height="640" loading="lazy" title="Diagram: in a loop the model picks the next step, in a graph the code does. Tap for full size." alt="Two panels with the same shape, a decision point with three ways out. In the loop the model decides between tool A, tool B and an answer. In the graph the code decides: tests pass go to review, tests fail go back to edit."></a></div>
+<div><a href="loop-vs-graph.svg"><img src="loop-vs-graph.svg" width="880" height="640" loading="lazy" title="Diagram: in a loop the model picks the next step, in a graph the code does." alt="Two panels with the same shape, a decision point with three ways out. In the loop the model decides between tool A, tool B and an answer. In the graph the code decides: tests pass go to review, tests fail go back to edit."></a></div>
 
 *In a loop the model picks the next step; in a graph the code does. The decision point is the same, only who decides changes. In a graph the model only fills in a step.*
 
@@ -47,7 +47,7 @@ You give up one thing: the model cannot take a path nobody drew. If the right ne
 
 Anthropic names five common shapes of workflow. Each is a small graph:
 
-<div><a href="workflow-patterns.svg"><img src="workflow-patterns.svg" width="880" height="660" loading="lazy" title="Diagram: the five workflow patterns, each a small graph. Tap for full size." alt="Five small graphs. Prompt chaining: step, check, step, step in a line. Routing: one step, a check, two possible next steps. Parallelization: one step fans out to three steps that join again. Orchestrator-workers: one step hands pieces to three workers, drawn by a model at run time. Evaluator-optimizer: a step, a check, and an arrow back. Each has an example."></a></div>
+<div><a href="workflow-patterns.svg"><img src="workflow-patterns.svg" width="880" height="660" loading="lazy" title="Diagram: the five workflow patterns, each a small graph." alt="Five small graphs. Prompt chaining: step, check, step, step in a line. Routing: one step, a check, two possible next steps. Parallelization: one step fans out to three steps that join again. Orchestrator-workers: one step hands pieces to three workers, drawn by a model at run time. Evaluator-optimizer: a step, a check, and an arrow back. Each has an example."></a></div>
 
 *Each pattern is a small graph. The examples in the picture are mine, not Anthropic's.*
 
@@ -93,7 +93,7 @@ app = graph.compile()
 
 The edit node adds 1 to `tries` each time it runs; `after_test` reads it. The edges are plain code. `after_test` reads two fields of the state, and it never asks the model anything. The `test` node sets `tests_passed` from the test runner's result, not from a sentence the model wrote.
 
-<div><a href="bugfix-graph.svg"><img src="bugfix-graph.svg" width="880" height="560" loading="lazy" title="Animation: a token walks the bug-fix graph twice. Tap for full size." alt="The bug-fix graph: plan, edit, test. A pass goes to review and done. A fail with fewer than three tries goes back to edit. A fail with three tries used leaves the cycle and stops to tell a human. In the animation a token walks it twice: first the tests pass on the second try, then they never pass, the counter reaches three and the token takes the exit."></a></div>
+<div><a href="bugfix-graph.svg"><img src="bugfix-graph.svg" width="880" height="560" loading="lazy" title="Animation: a token walks the bug-fix graph twice." alt="The bug-fix graph: plan, edit, test. A pass goes to review and done. A fail with fewer than three tries goes back to edit. A fail with three tries used leaves the cycle and stops to tell a human. In the animation a token walks it twice: first the tests pass on the second try, then they never pass, the counter reaches three and the token takes the exit."></a></div>
 
 *Every cycle has an exit the code checks. The token walks the graph twice: tests that pass on the second try, then tests that never pass.*
 
