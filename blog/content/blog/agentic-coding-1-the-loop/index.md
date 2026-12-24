@@ -99,7 +99,7 @@ Notice what the harness owns. The model decides what to ask for. The harness dec
 
 **Errors multiply.** Say each step works with probability p. If steps fail independently, a job of n steps works with probability p to the power n. That is a simplification, but it shows the shape:
 
-| Chance a step works | 5 steps | 20 steps | 50 steps |
+| Per step | 5 steps | 20 steps | 50 steps |
 |---|---|---|---|
 | 99% | 95% | 82% | 61% |
 | 95% | 77% | 36% | 8% |
