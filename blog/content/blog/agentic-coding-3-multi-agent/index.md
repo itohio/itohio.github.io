@@ -30,7 +30,11 @@ A **multi-agent system** is several of those loops, each with its own context an
 
 **What you gain.** Work happens in parallel. Each agent reads only what its piece needs, so its context stays short, and the instructions written for one narrow role can be sharper than instructions written for everything.
 
-**What it costs.** Mostly tokens. In Anthropic's data, "agents typically use about 4× more tokens than chat interactions, and multi-agent systems use about 15× more tokens than chats". A token costs money, so the bill grows with it. The same post says what kind of work pays for it: "For economic viability, multi-agent systems require tasks where the value of the task is high enough to pay for the increased performance." And on coding specifically: "most coding tasks involve fewer truly parallelizable tasks than research, and LLM agents are not yet great at coordinating and delegating to other agents in real time." (LLM: large language model.)
+**What it costs.** Mostly tokens. In Anthropic's data, "agents typically use about 4× more tokens than chat interactions, and multi-agent systems use about 15× more tokens than chats". The same post says what kind of work pays for it: "For economic viability, multi-agent systems require tasks where the value of the task is high enough to pay for the increased performance." And on coding specifically: "most coding tasks involve fewer truly parallelizable tasks than research, and LLM agents are not yet great at coordinating and delegating to other agents in real time." (LLM: large language model.)
+
+<div><a href="token-cost-bars.svg"><img src="token-cost-bars.svg" width="880" height="440" loading="lazy" title="Animation: tokens used by a chat, one agent and a team of agents. Tap for full size." alt="Animation of three bars, in tokens used. A chat is 1 times, one agent about 4 times and a team of agents about 15 times, by Anthropic's own figures. The bars grow one after the other."></a></div>
+
+*A team of agents costs about 15 times the tokens of a chat, a single agent about 4 times (Anthropic's figures).*
 
 The other costs are the ones that give this part its title. Context is lost between agents. Agents disagree, or agree about something wrong. And somebody has to check the result, and in many designs nobody does.
 
@@ -38,22 +42,11 @@ The other costs are the ones that give this part its title. Context is lost betw
 
 Here is the usual shape, as an illustration (it is not a log of a real run). The question: *what do three papers on multi-agent debate conclude about when debate helps?*
 
-<div><a href="lead-sees-summaries.svg"><img src="lead-sees-summaries.svg" width="880" height="640" loading="lazy" title="Diagram: the lead agent sees only the summaries its workers send back. Tap for full size." alt="A lead agent box holds the question, the plan and three summaries. Three worker boxes below hold their own brief and the pages they read. All four boxes are dashed, each one agent's own context. An arrow labelled brief runs down from the lead to each worker, and an arrow labelled summary runs from each worker up to the lead. A wrong summary reaches the lead unchecked."></a></div>
+<div><a href="lead-sees-summaries.svg"><img src="lead-sees-summaries.svg" width="880" height="720" loading="lazy" title="Animation: the lead agent sees only the summaries its workers send back. Tap for full size." alt="Animation of a lead agent and three workers. The lead holds the question, the plan and three summaries and never sees the papers. Each worker holds its own brief and its own paper, and not the plan. All four boxes are dashed, each one agent's own context. Briefs run down to the workers, the workers read, and three summaries run back up. The second summary is wrong, shown in red, and the lead takes it in unchecked."></a></div>
 
-The diagram carries one claim: each agent sees only its own context, and the lead sees only what the workers send back. Follow it through.
+*The lead sees only what its workers send back, so one wrong summary reaches it unchecked.*
 
-1. The **lead** reads the question and writes a plan: one worker per paper.
-2. Each **worker** gets a brief, a short text of its own. Anthropic found that the brief matters more than it looks: "Each subagent needs an objective, an output format, guidance on the tools and sources to use, and clear task boundaries. Without detailed task descriptions, agents duplicate work, leave gaps, or fail to find necessary information."
-3. Each worker reads its paper in its own context. That context fills up with pages and search results the lead never sees.
-4. Each worker returns a **summary**: a few paragraphs.
-5. The lead reads three summaries and writes the answer.
-
-What each context holds is worth writing down:
-
-| Agent | Holds | Never sees |
-|---|---|---|
-| Lead | the question, its plan, three summaries | the papers themselves |
-| Worker 1 to 3 | its own brief, the text it read | the other workers' papers, the lead's plan |
+Anthropic found that the brief matters more than it looks: "Each subagent needs an objective, an output format, guidance on the tools and sources to use, and clear task boundaries. Without detailed task descriptions, agents duplicate work, leave gaps, or fail to find necessary information."
 
 Now look for the weak point. Say worker 2 reads a long paper and its summary says "debate improved accuracy on every task", when the paper reports gains on some tasks and none on others. The lead has no way to know. It cannot see the paper, and nothing in the design says that anyone compares the summary with the source. The lead writes a confident answer from a summary that was wrong in one place. That is the gap the earlier paragraph named: somebody has to check the result, and in this design nobody does. It is easy to leave that hole in a design that looks tidy on paper.
 
@@ -65,15 +58,13 @@ Most advice about multi-agent systems is anecdote. One paper counted. Cemri and 
 
 The shares below are from Figure 1 of that version, which reports the prevalence of each mode "in our analysis of 1642 MAS execution traces". The category names changed between versions (the first version said "specification and system design failures"), and a later figure over a smaller set of 210 traces gives slightly different shares, so name the version and the base when you quote it. The mode shares are parts of the category share, on the same base: in Figure 1 the five modes of the first category add up to its 44.2%.
 
-| Category | Share | A mode inside it, as the paper names it | Mode share |
-|---|---|---|---|
-| System design issues | 44.2% | Step repetition | 15.7% |
-| Inter-agent misalignment | 32.3% | Reasoning-action mismatch | 13.2% |
-| Task verification | 23.5% | Incorrect verification | 9.1% |
+<div><a href="failure-shares.svg"><img src="failure-shares.svg" width="880" height="620" loading="lazy" title="Animation: the share of multi-agent failures in each of three categories. Tap for full size." alt="Animation of three bars, the share of labelled failures in each category over 1,642 traces. System design issues 44.2 percent, inter-agent misalignment 32.3 percent, task verification 23.5 percent. A darker part of each bar is one mode inside it: step repetition 15.7 percent, reasoning-action mismatch 13.2 percent, incorrect verification 9.1 percent."></a></div>
 
-Read the first two rows together: 44.2% plus 32.3% of the labelled failures sit in how the team is set up and how its members talk. The paper also reports "41% to 86.7% failure rate" across the seven systems it studied. These are failures of open-source frameworks on the benchmarks the authors ran. They do not say what a well-designed team would do, and I do not know that either.
+*In 1,642 traces, most failures sit in how the team is set up and how its agents talk. The darker part of each bar is one mode inside the category.*
 
-I would file the branch deletion at the top under the second row: the lead and the worker held different pictures of the job, and nothing made them reconcile before the worker acted. That is a property of the design.
+Read the first two bars together: 44.2% plus 32.3% of the labelled failures sit in how the team is set up and how its members talk. The paper also reports "41% to 86.7% failure rate" across the seven systems it studied. These are failures of open-source frameworks on the benchmarks the authors ran. They do not say what a well-designed team would do, and I do not know that either.
+
+I would file the branch deletion at the top under the second bar: the lead and the worker held different pictures of the job, and nothing made them reconcile before the worker acted. That is a property of the design.
 
 ## The case against
 
