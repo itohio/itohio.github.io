@@ -125,3 +125,13 @@
     opacity: 1;
   }
 }
+
+/* Post diagrams: SVG images in post content are capped at 560px and centred, so their labels stay near body-text size on wide screens instead of growing to the full 1008px column. Photos (JPEG, PNG, WebP) are not matched. Below 560px the diagram fills the column as before.
+   Floor: a cap must never take a label under 12px. These 16 diagram files (drawn on a 1100-unit viewBox with 11 to 12 unit annotations) would drop to about 6px at 560px, so they are left at the column width as before. */
+.post_body img[src$=".svg"]:not([src="bit-clock.svg"]):not([src="block-timing.svg"]):not([src="busy-times.svg"]):not([src="cores.svg"]):not([src="edge.svg"]):not([src="frame.svg"]):not([src="grey-planes.svg"]):not([src="lines.svg"]):not([src="owners.svg"]):not([src="path.svg"]):not([src="pingpong.svg"]):not([src="signal-path.svg"]):not([src="sizes.svg"]):not([src="stack.svg"]):not([src="words.svg"]):not([src="wow.svg"]) {
+  display: block;
+  max-width: min(560px, 100%);
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+}
