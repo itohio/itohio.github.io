@@ -21,7 +21,7 @@ keywords: ["multi-agent AI systems", "AI orchestration architecture", "self-refl
 
 One of my agents ran a new gate on a commit that had already landed, and the gate refused it.
 
-The commit sat on the main branch of a private project of mine, and its author field carried my work address. The verifier who accepted it had checked that it was signed, and never looked at who wrote it. The gate, a script that runs before a push, compares author, committer and signing key with my own identity. It printed one line: the author's address was not mine. The refusal came hours late, and it covered only half of what went wrong. The other half comes at the end.
+The commit sat on the main branch of a private project of mine, with my work address as author, against a written rule. The agent who accepted it had checked that it was signed, and never looked at who wrote it. The gate, a script that runs before a push, compares author, committer and signing key with my own identity. It printed one line: the author's address was not mine. The refusal came hours late and covered half of what went wrong. The other half comes at the end.
 
 I've watched developers rebuild the same AI agent three times in a sprint. Different model, different prompt, same degrading output by iteration two. The code works. Once.
 
@@ -61,7 +61,7 @@ What I'm describing is different. The AI manager as actual orchestrator: reading
 
 ## Writing down what I want
 
-So I wrote goals down the way a company writes OKRs: an outcome, key results I can check, one file each. Agents need this more than people do, because a model that has read a goal drifts toward whatever is in front of it. So every task opens with its objective, in full, and the tool refuses to mark a goal done while a key result is open.
+So I wrote goals down the way a company writes OKRs: an outcome, key results I can check, one file each. Agents need this more than people do, because a model that has read a goal drifts toward whatever is in front of it. So every task opens with its objective, in full, and abugaga, my tool, refuses to mark a goal done while a key result is open.
 
 A goal is a place I want to be; a task is a step, and agents mix them up. A lead agent proposed closing a parent objective as done because its subtasks were accepted, while two of its done-when steps had not landed. Another time the agent I talk to had to tell a lead: do not narrow the done-when. And a goal with no live task is on no list. It is invisible.
 
@@ -71,7 +71,7 @@ What helps is reminding. Every message to an agent carries its role's skills aga
 
 Skill files fixed the memory. They did not fix the obedience.
 
-Then a reviewer, in a session of its own, told me why work kept getting stuck: a task ends at accepted, whether or not its code ever landed. Some 2,300 were accepted in three weeks, none marked landed, and 29 of 124 landing jobs stopped part-way, 11 because the main branch had moved.
+A reviewer, in a session of its own, told me why accepted work stalled before landing: a task ends at accepted, whether or not its code ever landed. Some 2,300 were accepted in three weeks, none marked landed, and 29 of 124 landing jobs stopped part-way, 11 because the main branch had moved.
 
 ## The turn: structure the model cannot edit
 
@@ -87,7 +87,7 @@ Not all of it is hard: the lock that keeps two heavy builds apart is a habit, an
 
 Ask me how far this is from the system I want, one that learns and gets better without me, and the comments are the honest answer. Two comments on a pull request of mine went out from my work account, through a tool with no gate, only a sentence in a guide. Pushes are guarded now. That path is not.
 
-I am still the router for hardware, approvals and taste, and lessons become rules when I read an incident. No measure I know of has started a change on its own. The goal I wrote for this tool says the team steers itself; none of its five key results is at target, and the one counting tasks that need no nudge has never been measured. A rule says every reject names its failure mode and a weekly report counts them; about one verdict in seven has the line, and no weekly report exists. One number did move: known SOLID violations fell from about 60 to 12, because someone counted.
+I am still the router for hardware, approvals and taste, and lessons become rules when I read an incident. No measure I know of has started a change on its own. The goal I wrote for this tool says the team steers itself; none of its five key results is at target, and the one counting tasks that need no nudge has never been measured. A rule says each rejection names the failure and a weekly report counts them; about one verdict in seven has the line, and no weekly report exists. One number did move: known SOLID violations fell from about 60 to 12, because someone counted.
 
 ## Where it started
 
