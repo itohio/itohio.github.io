@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="750" viewBox="0 0 880 750" role="img" aria-labelledby="t d">
+<title id="t">Animation: nine multi-agent ideas and studies from 2023 and 2025</title>
+<desc id="d">A timeline of nine rows. 2023: CAMEL, two agents role-play a task; Generative Agents, a simulated town; multiagent debate, models argue in rounds; ChatDev, a chain of chats between roles; MetaGPT, roles with written procedures; AutoGen, agents that converse. 2025: Cemri and colleagues, the failures counted; Anthropic, lead and workers with costs measured; Cognition, the case against. The rows appear one after another and the loop repeats every twenty-four seconds; with reduced motion all nine rows show at once.</desc>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px; }
+.b { font-weight: 700; fill: #0b5f8f; }
+.yr { font-weight: 700; }
+.dot { fill: #0077b8; stroke: #fff; stroke-width: 4; }
+.axis { stroke: #0077b8; stroke-width: 6; }
+@media (prefers-reduced-motion: no-preference) {
+.row { opacity: 0; }
+@keyframes r0{0%,4.17%{opacity:0}6.67%,94.17%{opacity:1}98.33%,100%{opacity:0}} .r0{animation:r0 24.0s linear infinite}
+@keyframes r1{0%,12.50%{opacity:0}15.00%,94.17%{opacity:1}98.33%,100%{opacity:0}} .r1{animation:r1 24.0s linear infinite}
+@keyframes r2{0%,20.83%{opacity:0}23.33%,94.17%{opacity:1}98.33%,100%{opacity:0}} .r2{animation:r2 24.0s linear infinite}
+@keyframes r3{0%,29.17%{opacity:0}31.67%,94.17%{opacity:1}98.33%,100%{opacity:0}} .r3{animation:r3 24.0s linear infinite}
+@keyframes r4{0%,37.50%{opacity:0}40.00%,94.17%{opacity:1}98.33%,100%{opacity:0}} .r4{animation:r4 24.0s linear infinite}
+@keyframes r5{0%,45.83%{opacity:0}48.33%,94.17%{opacity:1}98.33%,100%{opacity:0}} .r5{animation:r5 24.0s linear infinite}
+@keyframes r6{0%,54.17%{opacity:0}56.67%,94.17%{opacity:1}98.33%,100%{opacity:0}} .r6{animation:r6 24.0s linear infinite}
+@keyframes r7{0%,62.50%{opacity:0}65.00%,94.17%{opacity:1}98.33%,100%{opacity:0}} .r7{animation:r7 24.0s linear infinite}
+@keyframes r8{0%,70.83%{opacity:0}73.33%,94.17%{opacity:1}98.33%,100%{opacity:0}} .r8{animation:r8 24.0s linear infinite}
+@keyframes ln{0%,3.33%{transform:scaleY(0)}70.83%,94.17%{transform:scaleY(1)}98.33%,100%{transform:scaleY(0)}} .ln{animation:ln 24.0s linear infinite;transform-origin:142px 95px}
+}
+</style>
+<rect x="2" y="2" width="876" height="746" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
+<text x="40" y="60" class="b">The ideas came one at a time</text>
+<line x1="142" y1="95" x2="142" y2="720" class="axis ln"/>
+<g class="row r0"><rect x="24" y="100" width="832" height="60" rx="12" fill="#f3f7fb"/><text x="44" y="141" class="yr">2023</text><circle cx="142" cy="130" r="11" class="dot"/><text x="172" y="141"><tspan class="b">CAMEL:</tspan> two agents role-play a task</text></g>
+<g class="row r1"><rect x="24" y="170" width="832" height="60" rx="12" fill="#f3f7fb"/><text x="44" y="211" class="yr">2023</text><circle cx="142" cy="200" r="11" class="dot"/><text x="172" y="211"><tspan class="b">Generative Agents:</tspan> a simulated town</text></g>
+<g class="row r2"><rect x="24" y="240" width="832" height="60" rx="12" fill="#f3f7fb"/><text x="44" y="281" class="yr">2023</text><circle cx="142" cy="270" r="11" class="dot"/><text x="172" y="281"><tspan class="b">Multiagent debate:</tspan> models argue in rounds</text></g>
+<g class="row r3"><rect x="24" y="310" width="832" height="60" rx="12" fill="#f3f7fb"/><text x="44" y="351" class="yr">2023</text><circle cx="142" cy="340" r="11" class="dot"/><text x="172" y="351"><tspan class="b">ChatDev:</tspan> a chain of chats between roles</text></g>
+<g class="row r4"><rect x="24" y="380" width="832" height="60" rx="12" fill="#f3f7fb"/><text x="44" y="421" class="yr">2023</text><circle cx="142" cy="410" r="11" class="dot"/><text x="172" y="421"><tspan class="b">MetaGPT:</tspan> roles with written procedures</text></g>
+<g class="row r5"><rect x="24" y="450" width="832" height="60" rx="12" fill="#f3f7fb"/><text x="44" y="491" class="yr">2023</text><circle cx="142" cy="480" r="11" class="dot"/><text x="172" y="491"><tspan class="b">AutoGen:</tspan> agents that converse</text></g>
+<g class="row r6"><rect x="24" y="520" width="832" height="60" rx="12" fill="#f3f7fb"/><text x="44" y="561" class="yr">2025</text><circle cx="142" cy="550" r="11" class="dot"/><text x="172" y="561"><tspan class="b">Cemri et al.:</tspan> the failures, counted</text></g>
+<g class="row r7"><rect x="24" y="590" width="832" height="60" rx="12" fill="#f3f7fb"/><text x="44" y="631" class="yr">2025</text><circle cx="142" cy="620" r="11" class="dot"/><text x="172" y="631"><tspan class="b">Anthropic:</tspan> lead and workers, costs measured</text></g>
+<g class="row r8"><rect x="24" y="660" width="832" height="60" rx="12" fill="#f3f7fb"/><text x="44" y="701" class="yr">2025</text><circle cx="142" cy="690" r="11" class="dot"/><text x="172" y="701"><tspan class="b">Cognition:</tspan> the case against</text></g>
+</svg>

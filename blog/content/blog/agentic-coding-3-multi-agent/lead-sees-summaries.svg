@@ -23,8 +23,8 @@
   @keyframes down { 0%,4% { opacity:0; transform: translateY(0); } 5% { opacity:1; transform: translateY(0); } 20% { opacity:1; transform: translateY(160px); } 21%,100% { opacity:0; transform: translateY(160px); } }
   @keyframes up { 0%,43% { opacity:0; transform: translateY(0); } 44% { opacity:1; transform: translateY(0); } 60% { opacity:1; transform: translateY(-160px); } 61%,100% { opacity:0; transform: translateY(-160px); } }
   @keyframes read { 0%,22% { fill:#1a1a1a; } 26%,40% { fill:#c26a00; } 44%,100% { fill:#1a1a1a; } }
-  @keyframes show { 0%,61% { opacity:0; } 66%,96% { opacity:1; } 100% { opacity:0; } }
-  @keyframes tail { 0%,68% { opacity:0; } 74%,96% { opacity:1; } 100% { opacity:0; } }
+  @keyframes show { 0%,61% { opacity:0; } 66%,98.5% { opacity:1; } 100% { opacity:0; } }
+  @keyframes tail { 0%,68% { opacity:0; } 74%,98.5% { opacity:1; } 100% { opacity:0; } }
 </style>
 <defs>
   <marker id="m" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="16" refY="10" orient="auto"><path d="M0,1 L18,10 L0,19 z" fill="#1a1a1a"/></marker>
