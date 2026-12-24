@@ -1,7 +1,7 @@
 ---
 title: "A K210 camera in TinyGo: capture, serial frames, a web page"
-date: 2026-12-22T22:46:00+02:00
-draft: true
+date: 2026-12-25T00:05:00+02:00
+draft: false
 slug: unitv-k210-camera-tinygo
 description: "Getting a picture out of an M5Stack UnitV (K210, OV2640) with TinyGo: capture a frame, send it over a CRC-checked serial protocol, and draw it in one HTML file."
 thumbnail: "thumbnail.png"
@@ -19,9 +19,9 @@ tags:
  - Embedded
 ---
 
-Part of a three-post set: [ESP32-S3 camera](/blog/esp32-s3-camera-tinygo/) · **UnitV camera** · [K210 networks](/blog/k210-neural-networks-tinygo/)
+Part of a three-post set: [ESP32-S3 camera](/blog/esp32-s3-camera-tinygo/) · **UnitV camera** · K210 networks, coming soon
 
-The first picture my UnitV ever gave me was black: every pixel was zero. The camera was alive, the sensor answered on its bus, and the K210 said it had captured a frame, but the frame was all zeros. Everything after that fix was built so that I could look at a picture from a K210 running TinyGo: the capture, a small framed protocol that carries the image over a serial wire, and a web page in one HTML file that draws it. The code is in [EasyRobot](https://github.com/itohio/EasyRobot). The detector side is the [next post](/blog/k210-neural-networks-tinygo/).
+The first picture my UnitV ever gave me was black: every pixel was zero. The camera was alive, the sensor answered on its bus, and the K210 said it had captured a frame, but the frame was all zeros. Everything after that fix was built so that I could look at a picture from a K210 running TinyGo: the capture, a small framed protocol that carries the image over a serial wire, and a web page in one HTML file that draws it. The code is in [EasyRobot](https://github.com/itohio/EasyRobot). The detector side is the next post, coming soon.
 
 <div><a href="path.svg"><img src="path.svg" width="640" height="700" loading="lazy" title="Diagram: the path of one image." alt="Diagram of five stages: the OV2640 gives a 320 by 240 RGB565 image of 153,600 bytes, the K210 DVP captures it in 57.3 milliseconds, the encoder cuts it into 38 chunks, the serial port at 115200 baud takes 13.4 seconds for an image, and one HTML file checks every chunk and draws it"></a></div>
 
@@ -72,11 +72,9 @@ The viewer is `web/index.html` next to the example: one file, JavaScript and CSS
 
 ![The viewer page: the camera picture with the chair 55.1% box on the left; on the right the detection for that frame, the stage times of a test build (detect 80.6 ms), the link counters, the frame list and the device log.](unitv-viewer-page-1008.jpg "The viewer page replaying the same capture.")
 
-> Preview note, removed before publishing: slot 3, the frame list with one frame marked dropped.
-
 ## Does the board compute what the host computes?
 
-A neural network on a small chip can quietly compute different numbers from a laptop, so the firmware prints three hashes after every frame and I compare them with a host run. For still images and for camera frames they match; [the K210 networks post](/blog/k210-neural-networks-tinygo/) has the details and the SSD numbers.
+A neural network on a small chip can quietly compute different numbers from a laptop, so the firmware prints three hashes after every frame and I compare them with a host run. For still images and for camera frames they match; the K210 networks post, coming soon, has the details and the SSD numbers.
 
 ## Where it stands
 

@@ -19,7 +19,7 @@ tags:
  - Embedded
 ---
 
-Part of a three-post set: **ESP32-S3 camera** · UnitV camera, coming soon · K210 networks, coming soon
+Part of a three-post set: **ESP32-S3 camera** · [UnitV camera](/blog/unitv-k210-camera-tinygo/) · K210 networks, coming soon
 
 My first picture from the ESP32-S3 camera was a room: a window with white blinds, a wall, a cable, with some green smear on the wall where the colour was wrong. TinyGo had no driver for this camera and none for the memory it needs, so everything between the sensor and that picture is code I had to write.
 
@@ -45,7 +45,7 @@ TinyGo 0.43 builds for this chip, and it has the USB Serial/JTAG console, I2C, t
 
 ## A frame by DMA
 
-The ESP32-S3 captures a camera with LCD_CAM in its camera mode, which clocks bytes in from the data lines, and a GDMA channel that writes them into memory through a chain of descriptors. The CPU does nothing while a frame arrives. My first working version was a probe: 320 by 240 in YUV422, 153,600 bytes a frame, sent over the USB console in the same framed format my K210 camera uses, which I wrote about in the UnitV post, coming soon. The frames arrived with their CRCs intact, and one of them is the room from the top of this post.
+The ESP32-S3 captures a camera with LCD_CAM in its camera mode, which clocks bytes in from the data lines, and a GDMA channel that writes them into memory through a chain of descriptors. The CPU does nothing while a frame arrives. My first working version was a probe: 320 by 240 in YUV422, 153,600 bytes a frame, sent over the USB console in the same framed format my K210 camera uses, which I wrote about in [the UnitV post](/blog/unitv-k210-camera-tinygo/). The frames arrived with their CRCs intact, and one of them is the room from the top of this post.
 
 Then a ring of two buffers, so that a new frame is captured while the last is read. In my probe code every frame came through complete at 11.10 frames a second, which is the sensor's own rate at those settings.
 
@@ -118,4 +118,4 @@ With TinyGo 0.43.0 the `webcam`, `psramjpeg`, `camid`, `controls` and `frame` ex
 
 ## Related
 
-The K210 side of the same frame format is in the UnitV post, coming soon, and the neural-network side of that chip is in the K210 kernels post, coming soon.
+The K210 side of the same frame format is in [the UnitV post](/blog/unitv-k210-camera-tinygo/), and the neural-network side of that chip is in the K210 kernels post, coming soon.
