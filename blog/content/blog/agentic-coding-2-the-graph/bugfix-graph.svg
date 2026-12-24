@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560" role="img" aria-labelledby="t d">
+<title id="t">Animation: every cycle has an exit the code checks</title>
+<desc id="d">The bug-fix graph: plan, edit, test. A pass goes to review and done. A fail with fewer than three tries goes back to edit. A fail with three tries used leaves the cycle and stops to tell a human. In the animation a token walks the graph twice: first the tests pass on the second try, then they never pass, the counter reaches three and the token takes the exit. With reduced motion the graph shows still, with the rule written under it.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px; }
+  .b { fill: #e8f1f9; stroke: #0077b8; stroke-width: 4; }
+  .x { fill: #fdeedd; stroke: #c26a00; stroke-width: 4; }
+  .a { stroke: #1a1a1a; stroke-width: 5; fill: none; }
+  .r { stroke: #c26a00; stroke-width: 5; fill: none; }
+  .l { fill: #8a4a00; font-weight: 700; }
+  .p { fill: #0b5f8f; font-weight: 700; }
+  .h { font-weight: 700; }
+  .hl { fill: #ffd23f; fill-opacity: .6; stroke: #7a5200; stroke-width: 8; }
+  .tok { fill: #5b2a86; stroke: #fff; stroke-width: 4; }
+  .cnt { font-weight: 700; fill: #5b2a86; }
+  @media (prefers-reduced-motion: reduce) { .anim { display: none; } }
+</style>
+<defs>
+ <marker id="m" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="20" refY="12" orient="auto"><path d="M0,2 L22,12 L0,22 z" fill="#1a1a1a"/></marker>
+ <marker id="o" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="20" refY="12" orient="auto"><path d="M0,2 L22,12 L0,22 z" fill="#c26a00"/></marker>
+</defs>
+<rect x="2" y="2" width="876" height="556" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
+<rect x="260" y="30" width="240" height="70" rx="14" class="b"/>
+<rect x="260" y="150" width="240" height="70" rx="14" class="b"/>
+<rect x="260" y="270" width="240" height="70" rx="14" class="b"/>
+<rect x="600" y="270" width="260" height="70" rx="14" class="b"/>
+<rect x="640" y="420" width="220" height="70" rx="14" class="b"/>
+<rect x="190" y="420" width="380" height="70" rx="14" class="x"/>
+<g class="anim">
+<rect class="hl" x="260" y="30" width="240" height="70" rx="14" opacity="0"><animate attributeName="opacity" values="1;0;1;0" keyTimes="0;0.041;0.4539;0.4949" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></rect>
+<rect class="hl" x="260" y="150" width="240" height="70" rx="14" opacity="0"><animate attributeName="opacity" values="0;1;0;1;0;1;0;1;0;1;0" keyTimes="0;0.0614;0.0956;0.1945;0.2287;0.5154;0.5495;0.6485;0.6826;0.7816;0.8157" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></rect>
+<rect class="hl" x="260" y="270" width="240" height="70" rx="14" opacity="0"><animate attributeName="opacity" values="0;1;0;1;0;1;0;1;0;1;0" keyTimes="0;0.116;0.1502;0.2491;0.2833;0.57;0.6041;0.7031;0.7372;0.8362;0.8703" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></rect>
+<rect class="hl" x="600" y="270" width="260" height="70" rx="14" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3038;0.3379" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></rect>
+<rect class="hl" x="640" y="420" width="220" height="70" rx="14" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.3584;0.4334" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></rect>
+<rect class="hl" x="190" y="420" width="380" height="70" rx="14" opacity="0"><animate attributeName="opacity" values="0;1;0" keyTimes="0;0.8908;0.9795" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></rect>
+</g>
+<text x="340" y="77">plan</text>
+<text x="342" y="197">edit</text>
+<text x="342" y="317">test</text>
+<text x="650" y="317">review</text>
+<text x="690" y="467">done</text>
+<text x="215" y="467">stop: tell a human</text>
+<path d="M380 100 L380 148" class="a" marker-end="url(#m)"/>
+<path d="M380 220 L380 268" class="a" marker-end="url(#m)"/>
+<path d="M260 305 L170 305 L170 185 L258 185" class="r" marker-end="url(#o)"/>
+<text x="150" y="232" text-anchor="end" class="l">fail,</text>
+<text x="150" y="274" text-anchor="end" class="l">tries &lt; 3</text>
+<path d="M500 305 L598 305" class="a" marker-end="url(#m)"/>
+<text x="508" y="292" class="p">pass</text>
+<path d="M730 340 L730 418" class="a" marker-end="url(#m)"/>
+<path d="M380 340 L380 418" class="r" marker-end="url(#o)"/>
+<text x="398" y="392" class="l">fail, 3 tries used</text>
+<text x="30" y="538" class="h">edit adds 1 to tries; at 3, take the exit</text>
+<g class="anim">
+<text class="h" x="520" y="62" opacity="0">Run 1<animate attributeName="opacity" values="1;0" keyTimes="0;0.4334" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></text>
+<text x="520" y="102" opacity="0">tests pass on try 2<animate attributeName="opacity" values="1;0" keyTimes="0;0.4334" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></text>
+<text class="h" x="520" y="62" opacity="0">Run 2<animate attributeName="opacity" values="0;1;0" keyTimes="0;0.4539;0.9795" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></text>
+<text x="520" y="102" opacity="0">tests never pass<animate attributeName="opacity" values="0;1;0" keyTimes="0;0.4539;0.9795" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></text>
+ <text class="cnt" x="524" y="205" opacity="0">tries: 0<animate attributeName="opacity" values="1;0;1;0" keyTimes="0;0.0614;0.4539;0.5154" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></text>
+<text class="cnt" x="524" y="205" opacity="0">tries: 1<animate attributeName="opacity" values="0;1;0;1;0" keyTimes="0;0.0614;0.1945;0.5154;0.6485" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></text>
+<text class="cnt" x="524" y="205" opacity="0">tries: 2<animate attributeName="opacity" values="0;1;0;1;0" keyTimes="0;0.1945;0.4334;0.6485;0.7816" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></text>
+<text class="cnt" x="524" y="205" opacity="0">tries: 3<animate attributeName="opacity" values="0;1;0" keyTimes="0;0.7816;0.9795" dur="29.3s" repeatCount="indefinite" calcMode="discrete"/></text>
+ <circle class="tok" r="16" cx="380" cy="65" opacity="0"><animate attributeName="cx" values="380;380;380;380;380;380;380;380;380;260;260;170;170;258;258;380;380;380;380;500;500;598;598;730;730;730;730;380;380;380;380;380;380;380;380;260;260;170;170;258;258;380;380;380;380;260;260;170;170;258;258;380;380;380;380;380;380;380;380;380" keyTimes="0;0.0389;0.041;0.0614;0.0635;0.0935;0.0956;0.116;0.1181;0.1481;0.1502;0.1636;0.1814;0.1945;0.1966;0.2266;0.2287;0.2491;0.2512;0.2812;0.2833;0.3038;0.3058;0.3358;0.3379;0.3584;0.3604;0.4928;0.4949;0.5154;0.5174;0.5474;0.5495;0.57;0.572;0.602;0.6041;0.6175;0.6354;0.6485;0.6505;0.6805;0.6826;0.7031;0.7051;0.7352;0.7372;0.7506;0.7685;0.7816;0.7836;0.8137;0.8157;0.8362;0.8382;0.8683;0.8703;0.8908;0.8928;1" dur="29.3s" repeatCount="indefinite"/><animate attributeName="cy" values="65;100;100;148;148;220;220;268;268;305;305;305;185;185;185;220;220;268;268;305;305;305;305;340;340;418;418;100;100;148;148;220;220;268;268;305;305;305;185;185;185;220;220;268;268;305;305;305;185;185;185;220;220;268;268;340;340;418;418;65" keyTimes="0;0.0389;0.041;0.0614;0.0635;0.0935;0.0956;0.116;0.1181;0.1481;0.1502;0.1636;0.1814;0.1945;0.1966;0.2266;0.2287;0.2491;0.2512;0.2812;0.2833;0.3038;0.3058;0.3358;0.3379;0.3584;0.3604;0.4928;0.4949;0.5154;0.5174;0.5474;0.5495;0.57;0.572;0.602;0.6041;0.6175;0.6354;0.6485;0.6505;0.6805;0.6826;0.7031;0.7051;0.7352;0.7372;0.7506;0.7685;0.7816;0.7836;0.8137;0.8157;0.8362;0.8382;0.8683;0.8703;0.8908;0.8928;1" dur="29.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;0;1;1;0;0;1;1;0;0;1;1;1;1;0;0;1;1;0;0;1;1;0;0;1;1;0;0;1;1;0;0;1;1;0;0;1;1;1;1;0;0;1;1;0;0;1;1;1;1;0;0;1;1;0;0;1;1;0;0" keyTimes="0;0.0389;0.041;0.0614;0.0635;0.0935;0.0956;0.116;0.1181;0.1481;0.1502;0.1636;0.1814;0.1945;0.1966;0.2266;0.2287;0.2491;0.2512;0.2812;0.2833;0.3038;0.3058;0.3358;0.3379;0.3584;0.3604;0.4928;0.4949;0.5154;0.5174;0.5474;0.5495;0.57;0.572;0.602;0.6041;0.6175;0.6354;0.6485;0.6505;0.6805;0.6826;0.7031;0.7051;0.7352;0.7372;0.7506;0.7685;0.7816;0.7836;0.8137;0.8157;0.8362;0.8382;0.8683;0.8703;0.8908;0.8928;1" dur="29.3s" repeatCount="indefinite"/></circle></g>
+</svg>
