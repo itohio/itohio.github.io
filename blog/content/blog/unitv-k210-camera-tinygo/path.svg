@@ -3,16 +3,16 @@
 <desc id="d1">Five stages from top to bottom. The OV2640 sensor gives a 320 by 240 RGB565 image of 153,600 bytes. The K210 DVP captures it into a buffer in 57.3 milliseconds. The frame encoder cuts it into 38 chunks of 154,528 bytes on the wire. The serial port at 115200 baud takes 13.4 seconds for one image. A single HTML file checks every chunk and draws the image. A detection record can follow the last chunk.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
-  .t { font-size: 24px; font-weight: 700; }
-  .h { font-size: 24px; font-weight: 700; }
-  .s { font-size: 20px; }
-  .m { font-size: 20px; font-weight: 700; fill: #146c37; }
+  .t { font-size: 26px; font-weight: 700; }
+  .h { font-size: 25px; font-weight: 700; }
+  .s { font-size: 24px; }
+  .m { font-size: 24px; font-weight: 700; fill: #146c37; }
   .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 2.2; }
   .fw { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 2.2; }
   .pg { fill: #fff7ee; stroke: #c2650a; stroke-width: 2.2; }
   .ar { stroke: #1a1a1a; stroke-width: 3.4; fill: none; }
 </style>
-<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
 <rect x="1" y="1" width="638" height="698" rx="10" fill="#ffffff" stroke="#cfd6dc"/>
 <text x="24" y="38" class="t">Diagram: from sensor to page</text>
 
