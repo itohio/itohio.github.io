@@ -2,7 +2,7 @@
 <title id="t">Diagram: the lead agent sees only the summaries its workers send back</title>
 <desc id="d">A lead agent box at the top holds the question, the plan and three summaries. Three worker boxes below it each hold their own brief and what that worker read. An arrow labelled summary runs from each worker up to the lead. The full text each worker read never crosses the boundary, so a wrong summary reaches the lead unchecked.</desc>
 <style>
-  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 30px; }
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px; }
   .b { font-weight: 700; }
   .lead { fill: #e8f1f9; stroke: #0077b8; stroke-width: 4; }
   .wk { fill: #fdf6ea; stroke: #c26a00; stroke-width: 4; stroke-dasharray: 14 8; }
@@ -13,16 +13,16 @@
   <marker id="m" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#1a1a1a"/></marker>
 </defs>
 <rect x="2" y="2" width="876" height="636" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
-<rect x="190" y="26" width="500" height="150" rx="14" class="lead"/>
-<text x="220" y="76" class="b">Lead agent</text>
-<text x="220" y="118">holds: the question, the plan,</text>
-<text x="220" y="156">and three summaries</text>
+<rect x="150" y="26" width="580" height="150" rx="14" class="lead"/>
+<text x="180" y="76" class="b">Lead agent</text>
+<text x="180" y="118">holds: the question, the plan,</text>
+<text x="180" y="156">and three summaries</text>
 <path d="M140 340 L140 290 L330 290 L330 186" class="arr" marker-end="url(#m)"/>
 <path d="M440 340 L440 186" class="arr" marker-end="url(#m)"/>
 <path d="M740 340 L740 290 L550 290 L550 186" class="arr" marker-end="url(#m)"/>
 <text x="154" y="328">summary</text>
 <text x="454" y="328">summary</text>
-<text x="754" y="328">summary</text>
+<text x="728" y="328" text-anchor="end">summary</text>
 <rect x="20" y="350" width="260" height="190" rx="14" class="wk"/>
 <text x="40" y="398" class="b">Worker 1</text>
 <text x="40" y="444">its brief</text>

@@ -16,7 +16,7 @@ tags:
 
 One of my agents deleted 27 git branches that were never meant to be deleted. It had been given a cleanup instruction, and minutes later its lead agent reassigned the task with a different one. The reassignment arrived while the first agent was in the middle of its turn, and it did not stop. It ran the old instruction to the end.
 
-A message cannot reach an agent in the middle of its turn. The agent works through its turn and sees new messages only when the turn ends. So the lead had changed its mind and the worker had not been told. The branches were restored from their recorded tips. The lesson went into the cleanup tasks that came after: say what must never be deleted before you say what to remove.
+A message cannot reach an agent in the middle of its turn. The agent works through its turn and sees new messages only when the turn ends. So the lead had changed its mind and the worker had not been told. The lead's own lesson was to write a destructive step right the first time and, if anything about it is unsure, to put a gate before it: take an inventory first, and do the deleting only in a second task after the inventory has been read.
 
 That is the topic of this part: several agents working on one job, and what goes wrong between them. This is part 3 of a series for people who are new to agentic coding. It needs one idea from part 1: an **agent** is a model call in a loop. A model reads text, which is counted in **tokens**, pieces of words, and the amount it can read at once is its **context window**. The agent's **harness**, the program around the model, runs the tools it asks for and keeps the conversation. In this part, every agent in the picture is one of those loops.
 
@@ -91,7 +91,7 @@ This list is dense. Skip to the takeaways if you only want the practice.
 - **ChatDev** (Qian et al. 2023) is a chat-based software development framework in which "specialized agents driven by large language models (LLMs) are guided in what to communicate (via chat chain) and how to communicate (via communicative dehallucination)" ([arXiv 2307.07924](https://arxiv.org/abs/2307.07924)).
 - **Multiagent debate** (Du et al. 2023) is the debate shape, above. It reports that the approach "significantly enhances mathematical and strategic reasoning across a number of tasks" ([arXiv 2305.14325](https://arxiv.org/abs/2305.14325)).
 - **Generative Agents** (Park et al. 2023) puts "computational software agents that simulate believable human behavior" in a simulated town, and gives them memory and reflection ([arXiv 2304.03442](https://arxiv.org/abs/2304.03442)). It is a simulation, not a work tool.
-- **CrewAI** is an open-source "framework for orchestrating role-playing, autonomous AI agents", the team-of-roles shape ([repository](https://github.com/crewAIInc/crewAI), [documentation](https://docs.crewai.com)).
+- **CrewAI** is an open-source Python framework for the team-of-roles shape ([repository](https://github.com/crewAIInc/crewAI), [documentation](https://docs.crewai.com)).
 - **Anthropic's research system** (June 2025) is the orchestrator-and-workers shape, with its token costs measured and published ([post](https://www.anthropic.com/research/multi-agent-research-system)). Its figures are from Anthropic's own data.
 - **Cognition's "Don't Build Multi-Agents"** (June 2025) is the counter-argument ([post](https://cognition.com/blog/dont-build-multi-agents)).
 - **Cemri et al.** (2025) counted how these systems fail, above ([arXiv 2503.13657](https://arxiv.org/abs/2503.13657)).
