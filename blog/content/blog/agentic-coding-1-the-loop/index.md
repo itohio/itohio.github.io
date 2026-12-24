@@ -30,11 +30,11 @@ On its own it can only talk. It cannot run your tests or read a file. To act, it
 
 A **tool call** is how a model asks for an action. You give it a list of tools, each described by a name, a sentence about what it does, and a **JSON schema**, a description of the arguments the tool accepts. When it wants one, it does not run anything. It replies "call this tool with these arguments", and stops.
 
-Something else has to do the running. That program is the **harness**: the code that sends the messages, runs the tools and keeps the conversation. The coding assistants you may use in your editor or terminal are harnesses of this kind. And an **agent** is what you get when the harness does this in a loop:
+Something else has to do the running. That program is the **harness**: the code that sends the messages, runs the tools and keeps the conversation. The coding assistants you may use in your editor or terminal are harnesses of this kind. And an **agent** is what you get when the harness does this in a loop: send the conversation and the tool list to the model, run the tool it asks for, add the result, and send it all again, until the model answers instead.
 
-1. Send the conversation and the tool list to the model.
-2. If the model answers, you are done.
-3. If it asks for a tool, run it, add the result to the conversation, and go to step 1.
+<div><a href="loop-run.svg"><img src="loop-run.svg" width="880" height="660" loading="lazy" title="Animation: the loop runs and the conversation grows every round. Tap for full size." alt="An animation. A model box and a tool box with arrows between them, next to a list that grows one line at a time: the task, then the model asks to run the tests and the result is FAILED, it asks to read a file, edit the file and run the tests again, and the last result is 1 passed. The final line is the answer from the model, which ends the loop. The trace is an illustration, not a log."></a></div>
+
+The animation carries one claim: each round adds the model's request and the tool's result to the conversation, and the loop ends when the model answers instead of asking for a tool. This trace is an illustration, not a log.
 
 <div><a href="loop-exits.svg"><img src="loop-exits.svg" width="880" height="640" loading="lazy" title="Diagram: an agent is a loop with three exits. Tap for full size." alt="A loop of three steps: send messages and tools, the model answers or asks for a tool, run the tool and add the result. Three exits leave it, each where it is checked: the budget at the top of a round, the guard before a tool runs, the answer after the reply."></a></div>
 
@@ -89,23 +89,7 @@ def agent(client, task):
 
 The code was run against a stub, a stand-in client that returns scripted answers: three calls took exit 1, ten took exit 2, a refused tool took exit 3, and each returned its own label. It was not run against the real API. The three labels mean the caller always knows which exit it was.
 
-Here is how it reads on one job, fixing a failing test. This trace is an illustration, not a log:
-
-```
-step 1  model asks: run_tests("tests/test_cart.py")
-        result:     FAILED test_total: expected 30, got 33
-step 2  model asks: read_file("cart.py")
-        result:     (the file, 41 lines)
-step 3  model asks: edit_file("cart.py", ...)
-        result:     ok
-step 4  model asks: run_tests("tests/test_cart.py")
-        result:     1 passed
-step 5  model answers: "Fixed. The discount was applied twice."
-        stop_reason: end_turn
-        agent returns: ("answer", ...)
-```
-
-The same job when the test never passes goes the other way: steps 4 to 10 repeat an edit and a test run, and after step 10 the loop returns `("budget", ...)` without an answer.
+The same job when the test never passes goes the other way: after step 10 the loop returns `("budget", ...)` without an answer.
 
 The model chose every step. The harness only ran what it was told to and counted. That is the whole loop.
 
@@ -125,9 +109,9 @@ A model that is right 95 times in 100 finishes a 20-step job only about a third 
 
 **The context grows.** Every turn adds the model's request and the tool's result, and the next call sends all of it again. When the conversation no longer fits the window, the harness has to choose what goes.
 
-<div><a href="context-grows.svg"><img src="context-grows.svg" width="880" height="660" loading="lazy" title="Diagram: when the context is full, the harness chooses what goes. Tap for full size." alt="Three rows of bars against one shaded window. At turn 23 the task and turns 1 to 3 hang out of the window. Cutting the oldest turns fits the rest but loses the task. Summarising turns 1 to 15 keeps the task and fits, and a summary can drop details too."></a></div>
+<div><a href="context-fills.svg"><img src="context-fills.svg" width="880" height="660" loading="lazy" title="Animation: the context fills turn by turn, then the harness cuts or summarises. Tap for full size." alt="An animation. A bar of text grows turn by turn against a window that ends at the newest text. At turn 23 the task and turns 1 to 3 hang out of the window. Cutting the oldest turns fits the rest but loses the task. Summarising turns 1 to 15 keeps the task and fits, and a summary can drop details too."></a></div>
 
-The claim of the diagram is that when the context is full, the harness chooses what goes: cutting the oldest turns loses the task, and summarising them keeps a shorter copy. Anthropic calls summarising "compaction", "taking a conversation nearing the context window limit, summarizing its contents, and reinitiating a new context window with the summary" ([Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)). A summary can drop details too. If the harness does the cutting without a warning, nothing tells you the task is gone.
+The animation carries one claim: when the context is full, the harness chooses what goes, and cutting the oldest turns loses the task while summarising them keeps a shorter copy. Anthropic calls summarising "compaction", "taking a conversation nearing the context window limit, summarizing its contents, and reinitiating a new context window with the summary" ([Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)). If the harness does the cutting without a warning, nothing tells you the task is gone.
 
 Even without cutting, a long context is used unevenly. In tests on question answering over many documents, models did best when the relevant text was at the beginning or end, and performance "significantly degrades" when it sat in the middle ([Lost in the Middle, Liu et al. 2023](https://arxiv.org/abs/2307.03172)). A loop of 23 turns has a lot of middle.
 

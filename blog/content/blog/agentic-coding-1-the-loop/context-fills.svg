@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="660" viewBox="0 0 880 660" role="img" aria-labelledby="t d">
+<title id="t">Animation: the context fills turn by turn, then the harness cuts or summarises</title>
+<desc id="d">A bar of text grows turn by turn against a window that always ends at the newest text. At turn 23 the text is longer than the window, and the task and turns 1 to 3 hang out on the left. Two rows then show the choices. If the harness cuts the oldest turns, the text fits but the task is lost. If it summarises turns 1 to 15, the task is kept, a summary takes their place, and everything fits. A summary can drop details too. The sizes are an illustration. The animation restarts after eighteen seconds; with reduced motion the final picture shows at once.</desc>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px; }
+.h { paint-order: stroke; stroke: #fff; stroke-width: 10px; stroke-linejoin: round; }
+.cap { font-weight: 700; }
+.sm { font-size: 31px; }
+.red { fill: #b3261e; }
+.t { fill: #0b5f8f; stroke: #064b73; stroke-width: 3; }
+.n { fill: #bcd7ea; stroke: #0077b8; stroke-width: 3; }
+.s { fill: #f6d9a8; stroke: #c26a00; stroke-width: 3; }
+.gt { fill: #fff; stroke: #b3261e; stroke-width: 4; stroke-dasharray: 10 6; }
+.grow { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+ .grow { animation: kg 18.0s linear infinite; }
+ #win { animation: kw 18.0s linear infinite; }
+ .s1 { animation: s1 18.0s linear infinite; } .s2 { animation: s2 18.0s linear infinite; }
+ .s3 { animation: s3 18.0s linear infinite; } .s4 { animation: s4 18.0s linear infinite; }
+ .a1 { animation: ka1 18.0s linear infinite; }
+ .a2 { animation: ka2 18.0s linear infinite; }
+ .a3 { animation: ka3 18.0s linear infinite; }
+}
+@keyframes kg { 0%,1.67%{opacity:0} 3.33%,46.67%{opacity:1} 49.44%,100%{opacity:0} }
+@keyframes kw { 0%,28.89%{transform:translateX(-140px)} 40.0%,95.56%{transform:translateX(0)} 100%{transform:translateX(-140px)} }
+@keyframes ka1 { 0%,44.44%{opacity:0} 47.78%,92.22%{opacity:1} 95.56%,100%{opacity:0} }
+@keyframes ka2 { 0%,55.56%{opacity:0} 58.89%,92.22%{opacity:1} 95.56%,100%{opacity:0} }
+@keyframes ka3 { 0%,69.44%{opacity:0} 72.78%,92.22%{opacity:1} 95.56%,100%{opacity:0} }
+@keyframes s1{0%,4.44%{opacity:0}7.22%,92.22%{opacity:1}95.56%,100%{opacity:0}}
+@keyframes s2{0%,13.33%{opacity:0}16.11%,92.22%{opacity:1}95.56%,100%{opacity:0}}
+@keyframes s3{0%,22.22%{opacity:0}25.0%,92.22%{opacity:1}95.56%,100%{opacity:0}}
+@keyframes s4{0%,35.56%{opacity:0}38.33%,92.22%{opacity:1}95.56%,100%{opacity:0}}
+</style>
+<rect x="2" y="2" width="876" height="656" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
+<text x="40" y="46" class="sm">Illustration: bar length is the text sent to the model</text>
+<g id="win"><rect x="180" y="62" width="400" height="446" fill="#eef3f8"/>
+<path d="M180 62 L180 508 M580 62 L580 508" stroke="#1a1a1a" stroke-width="5" stroke-dasharray="14 8" fill="none"/>
+<text x="596" y="96" class="cap">window</text></g>
+
+<text x="40" y="104" class="cap h grow">It grows turn by turn</text>
+<text x="40" y="104" class="cap h a1">Turn 23: it does not fit</text>
+<g class="s1"><rect x="40" y="122" width="80" height="56" class="t"/><text x="48" y="162" style="fill:#fff">task</text></g>
+<g class="s2"><rect x="120" y="122" width="60" height="56" class="n"/></g>
+<g class="s3"><rect x="180" y="122" width="240" height="56" class="n"/><text x="196" y="162">turns 4 to 15</text></g>
+<g class="s4"><rect x="420" y="122" width="160" height="56" class="n"/><text x="432" y="162">16 to 23</text></g>
+<g class="a1"><rect x="40" y="122" width="140" height="56" fill="none" stroke="#b3261e" stroke-width="5" stroke-dasharray="10 6"/>
+<text x="110" y="214" text-anchor="middle" class="red sm h">does not fit</text></g>
+
+<g class="a2">
+<text x="40" y="262" class="cap h">Cut the oldest: fits, task lost</text>
+<rect x="40" y="278" width="80" height="56" class="gt"/><text x="48" y="318" class="red">task</text>
+<rect x="120" y="278" width="60" height="56" class="gt"/>
+<rect x="180" y="278" width="240" height="56" class="n"/><text x="196" y="318">turns 4 to 15</text>
+<rect x="420" y="278" width="160" height="56" class="n"/><text x="432" y="318">16 to 23</text>
+<text x="40" y="370" class="red sm h">cut: task, turns 1 to 3</text></g>
+
+<g class="a3">
+<text x="40" y="420" class="cap h">Summarise the oldest: fits, task kept</text>
+<rect x="180" y="436" width="80" height="56" class="t"/><text x="188" y="476" style="fill:#fff">task</text>
+<rect x="260" y="436" width="150" height="56" class="s"/><text x="270" y="476">summary</text>
+<rect x="410" y="436" width="160" height="56" class="n"/><text x="422" y="476">16 to 23</text>
+<text x="335" y="540" text-anchor="middle" class="sm h">summary of turns 1 to 15</text>
+<text x="180" y="580" class="sm h">a summary can drop details too</text></g>
+<text x="40" y="632" class="sm" style="fill:#444">Same scale in every row</text>
+</svg>
