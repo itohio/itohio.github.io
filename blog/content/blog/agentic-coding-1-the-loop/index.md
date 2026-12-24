@@ -91,7 +91,7 @@ def agent(client, task):
     return ("budget", messages)
 ```
 
-I tested the loop only against a stub client that returns scripted answers; I did not run it against the real API. Each exit returns its own label, so the caller knows which one it took.
+The loop was tested only against a stub client that returns scripted answers, not against the real API. Each exit returns its own label, so the caller knows which one it took.
 
 The model decides what to ask for. The harness decides the rest: which tools exist, how many turns are allowed, what stays in the conversation, and what happens when a tool fails. That is ordinary code you can read, test and change.
 
@@ -127,7 +127,7 @@ My opening scene was the same problem seen from outside: nothing the loop showed
 
 ## Who got here first
 
-<div><a href="who-first.svg"><img src="who-first.svg" width="880" height="640" loading="lazy" title="Animation: six ideas from 2022 and 2023, each added one piece to the agent loop. Tap for full size." alt="A timeline of six ideas. In 2022, chain-of-thought writes its steps first and ReAct alternates thought and action. In 2023, Toolformer chooses its own tool calls, Reflexion writes down why it failed, Self-Refine critiques and rewrites, and BabyAGI and AutoGPT run loops with no end."></a></div>
+<div><a href="who-first.svg"><img src="who-first.svg" width="880" height="640" loading="lazy" title="Animation: six ideas from 2022 and 2023, each added one piece to the agent loop." alt="A timeline of six ideas. In 2022, chain-of-thought writes its steps first and ReAct alternates thought and action. In 2023, Toolformer chooses its own tool calls, Reflexion writes down why it failed, Self-Refine critiques and rewrites, and BabyAGI and AutoGPT run loops with no end."></a></div>
 
 Over 2022 and 2023 the loop above gained its parts one at a time: written steps, actions between thoughts, a choice of tools, a memory of failure, a rewrite, and loops with no end. The sources:
 

@@ -9,13 +9,13 @@ text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px
 .axis { stroke: #0077b8; stroke-width: 6; }
 @media (prefers-reduced-motion: no-preference) {
 .row { opacity: 0; }
-@keyframes r0{0%,5.56%{opacity:0}8.89%,87.78%{opacity:1}92.22%,100%{opacity:0}} .r0{animation:r0 18.0s linear infinite}
-@keyframes r1{0%,16.67%{opacity:0}20.00%,87.78%{opacity:1}92.22%,100%{opacity:0}} .r1{animation:r1 18.0s linear infinite}
-@keyframes r2{0%,27.78%{opacity:0}31.11%,87.78%{opacity:1}92.22%,100%{opacity:0}} .r2{animation:r2 18.0s linear infinite}
-@keyframes r3{0%,38.89%{opacity:0}42.22%,87.78%{opacity:1}92.22%,100%{opacity:0}} .r3{animation:r3 18.0s linear infinite}
-@keyframes r4{0%,50.00%{opacity:0}53.33%,87.78%{opacity:1}92.22%,100%{opacity:0}} .r4{animation:r4 18.0s linear infinite}
-@keyframes r5{0%,61.11%{opacity:0}64.44%,87.78%{opacity:1}92.22%,100%{opacity:0}} .r5{animation:r5 18.0s linear infinite}
-@keyframes ln{0%,4.44%{transform:scaleY(0)}70.00%,87.78%{transform:scaleY(1)}92.22%,100%{transform:scaleY(0)}} .ln{animation:ln 18.0s linear infinite;transform-origin:142px 95px}
+@keyframes r0{0%,5.56%{opacity:0}8.89%,94.44%{opacity:1}98.89%,100%{opacity:0}} .r0{animation:r0 18.0s linear infinite}
+@keyframes r1{0%,16.67%{opacity:0}20.00%,94.44%{opacity:1}98.89%,100%{opacity:0}} .r1{animation:r1 18.0s linear infinite}
+@keyframes r2{0%,27.78%{opacity:0}31.11%,94.44%{opacity:1}98.89%,100%{opacity:0}} .r2{animation:r2 18.0s linear infinite}
+@keyframes r3{0%,38.89%{opacity:0}42.22%,94.44%{opacity:1}98.89%,100%{opacity:0}} .r3{animation:r3 18.0s linear infinite}
+@keyframes r4{0%,50.00%{opacity:0}53.33%,94.44%{opacity:1}98.89%,100%{opacity:0}} .r4{animation:r4 18.0s linear infinite}
+@keyframes r5{0%,61.11%{opacity:0}64.44%,94.44%{opacity:1}98.89%,100%{opacity:0}} .r5{animation:r5 18.0s linear infinite}
+@keyframes ln{0%,4.44%{transform:scaleY(0)}70.00%,94.44%{transform:scaleY(1)}98.89%,100%{transform:scaleY(0)}} .ln{animation:ln 18.0s linear infinite;transform-origin:142px 95px}
 }
 </style>
 <rect x="2" y="2" width="876" height="636" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
