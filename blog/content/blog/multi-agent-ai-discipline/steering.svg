@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="1180" viewBox="0 0 1100 1180" role="img" aria-labelledby="t2 d2">
+<title id="t2">Diagram: soft steering and hard structure</title>
+<desc id="d2">Diagram of two ways to steer an AI agent: prompts, skills and examples are soft and shape what the model wants, but it can walk around them; hooks, lints, static checks, permissions, task states and locks are a hard structure that decides what can reach the push, the merge and the verdict.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
+  .t { font-size: 44px; font-weight: 700; }
+  .h { font-size: 40px; font-weight: 700; }
+  .s { font-size: 34px; }
+  .n { font-size: 30px; fill: #444; }
+  .soft { fill: #fff7ee; stroke: #c2650a; stroke-width: 4; }
+  .hard { fill: #eef2ff; stroke: #1f4fcf; stroke-width: 4; }
+  .neu { fill: #f4f6f8; stroke: #5b6770; stroke-width: 4; }
+  .ver { fill: #eefaf0; stroke: #1f8a3b; stroke-width: 4; }
+  .ar { stroke: #1a1a1a; stroke-width: 6; fill: none; }
+  .da { stroke: #c2650a; stroke-width: 6; fill: none; stroke-dasharray: 18 12; }
+</style>
+<defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+<rect x="2" y="2" width="1096" height="1176" rx="18" fill="#ffffff" stroke="#cfd6dc" stroke-width="3"/>
+<text x="550" y="80" text-anchor="middle" class="t">Two ways to steer</text>
+<rect x="100" y="130" width="900" height="170" rx="14" class="soft"/>
+<text x="550.0" y="182" text-anchor="middle" class="h">Soft: prompts, skills, examples</text>
+<text x="550.0" y="230" text-anchor="middle" class="s">they shape what the model wants</text>
+<text x="550.0" y="272" text-anchor="middle" class="s">it can read them and walk around them</text>
+<line x1="550" y1="300" x2="550" y2="394" class="da" marker-end="url(#m)"/>
+<rect x="100" y="400" width="900" height="150" rx="14" class="neu"/>
+<text x="550.0" y="489.0" text-anchor="middle" class="h">The model</text>
+<line x1="550" y1="550" x2="550" y2="664" class="ar" marker-end="url(#m)"/>
+<rect x="100" y="670" width="900" height="230" rx="14" class="hard"/>
+<text x="550.0" y="722" text-anchor="middle" class="h">Hard: the structure</text>
+<text x="550.0" y="770" text-anchor="middle" class="s">hooks, lints, static checks, permissions,</text>
+<text x="550.0" y="812" text-anchor="middle" class="s">task states, locks: they decide what can happen</text>
+<line x1="550" y1="900" x2="550" y2="1004" class="ar" marker-end="url(#m)"/>
+<rect x="100" y="1010" width="900" height="130" rx="14" class="neu"/>
+<text x="550.0" y="1089.0" text-anchor="middle" class="h">The push, the merge, the verdict</text>
+
+</svg>
