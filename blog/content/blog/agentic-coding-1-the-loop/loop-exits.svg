@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="640" viewBox="0 0 880 640" role="img" aria-labelledby="t d">
+<title id="t">Diagram: an agent is a loop with three exits</title>
+<desc id="d">Three boxes form a loop: send the messages and the tools, the model answers or asks for a tool, run the tool and add the result, then round again. Each exit leaves from the place where it is checked. The budget is checked at the top of each round, after ten rounds are used. The guard is checked before a tool runs, and stops a tool that is not allowed. The answer exit leaves after the reply, when there is no tool call.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px; }
+  .a { fill: #0b5f8f; font-weight: 700; }
+  .box { fill: #e8f1f9; stroke: #0077b8; stroke-width: 4; }
+  .ex { fill: #fdeedd; stroke: #c26a00; stroke-width: 4; }
+  .arr { stroke: #1a1a1a; stroke-width: 5; fill: none; }
+  .out { stroke: #c26a00; stroke-width: 5; fill: none; }
+</style>
+<defs>
+  <marker id="m" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="20" refY="12" orient="auto"><path d="M0,2 L22,12 L0,22 z" fill="#1a1a1a"/></marker>
+  <marker id="o" markerUnits="userSpaceOnUse" markerWidth="24" markerHeight="24" refX="20" refY="12" orient="auto"><path d="M0,2 L22,12 L0,22 z" fill="#c26a00"/></marker>
+</defs>
+<rect x="2" y="2" width="876" height="636" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
+<rect x="100" y="30" width="380" height="120" rx="14" class="box"/>
+<text x="124" y="80">1. Send messages</text><text x="124" y="122">and tools</text>
+<rect x="100" y="230" width="380" height="120" rx="14" class="box"/>
+<text x="124" y="280">2. Model answers</text><text x="124" y="322">or asks for a tool</text>
+<rect x="100" y="470" width="380" height="120" rx="14" class="box"/>
+<text x="124" y="520">3. Run the tool,</text><text x="124" y="562">add the result</text>
+<path d="M290 150 L290 228" class="arr" marker-end="url(#m)"/>
+<path d="M290 350 L290 468" class="arr" marker-end="url(#m)"/>
+<text x="270" y="438" text-anchor="end" class="a">tool call</text>
+<path d="M100 530 L62 530 L62 90 L98 90" class="arr" marker-end="url(#m)"/>
+<text x="44" y="330" class="a" transform="rotate(-90 44 330)" text-anchor="middle">again</text>
+<rect x="540" y="30" width="320" height="120" rx="14" class="ex"/>
+<text x="560" y="80">Exit 2: budget</text><text x="560" y="122">10 rounds used</text>
+<rect x="540" y="230" width="320" height="120" rx="14" class="ex"/>
+<text x="560" y="280">Exit 1: answer</text><text x="560" y="322">no tool call</text>
+<rect x="540" y="380" width="320" height="120" rx="14" class="ex"/>
+<text x="560" y="430">Exit 3: guard</text><text x="560" y="472">tool not allowed</text>
+<path d="M480 90 L538 90" class="out" marker-end="url(#o)"/>
+<path d="M480 290 L538 290" class="out" marker-end="url(#o)"/>
+<path d="M290 410 L538 410" class="out" marker-end="url(#o)"/>
+</svg>

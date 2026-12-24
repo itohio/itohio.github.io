@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="640" viewBox="0 0 880 640" role="img" aria-labelledby="t d">
+<title id="t">Animation: six ideas, 2022 to 2023, each added one piece to the agent loop</title>
+<desc id="d">A timeline of six rows. 2022, chain-of-thought: the model writes its steps first. 2022, ReAct: thought and action in turns. 2023, Toolformer: the model chooses its own tool calls. 2023, Reflexion: the agent writes down why it failed. 2023, Self-Refine: the model critiques its output, then rewrites it. 2023, BabyAGI and AutoGPT: loops with no end. The rows appear one after another and the loop repeats every eighteen seconds; with reduced motion all six rows show at once.</desc>
+<style>
+text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px; }
+.b { font-weight: 700; fill: #0b5f8f; }
+.yr { font-weight: 700; }
+.dot { fill: #0077b8; stroke: #fff; stroke-width: 4; }
+.axis { stroke: #0077b8; stroke-width: 6; }
+@media (prefers-reduced-motion: no-preference) {
+.row { opacity: 0; }
+@keyframes r0{0%,5.56%{opacity:0}8.89%,94.44%{opacity:1}98.89%,100%{opacity:0}} .r0{animation:r0 18.0s linear infinite}
+@keyframes r1{0%,16.67%{opacity:0}20.00%,94.44%{opacity:1}98.89%,100%{opacity:0}} .r1{animation:r1 18.0s linear infinite}
+@keyframes r2{0%,27.78%{opacity:0}31.11%,94.44%{opacity:1}98.89%,100%{opacity:0}} .r2{animation:r2 18.0s linear infinite}
+@keyframes r3{0%,38.89%{opacity:0}42.22%,94.44%{opacity:1}98.89%,100%{opacity:0}} .r3{animation:r3 18.0s linear infinite}
+@keyframes r4{0%,50.00%{opacity:0}53.33%,94.44%{opacity:1}98.89%,100%{opacity:0}} .r4{animation:r4 18.0s linear infinite}
+@keyframes r5{0%,61.11%{opacity:0}64.44%,94.44%{opacity:1}98.89%,100%{opacity:0}} .r5{animation:r5 18.0s linear infinite}
+@keyframes ln{0%,4.44%{transform:scaleY(0)}70.00%,94.44%{transform:scaleY(1)}98.89%,100%{transform:scaleY(0)}} .ln{animation:ln 18.0s linear infinite;transform-origin:142px 95px}
+}
+</style>
+<rect x="2" y="2" width="876" height="636" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
+<text x="40" y="60" class="b">Each one added a piece to the loop</text>
+<line x1="142" y1="95" x2="142" y2="580" class="axis ln"/>
+<g class="row r0"><rect x="24" y="96" width="832" height="68" rx="12" fill="#f3f7fb"/><text x="44" y="141" class="yr">2022</text><circle cx="142" cy="130" r="11" class="dot"/><text x="172" y="141"><tspan class="b">Chain-of-thought:</tspan> writes its steps first</text></g>
+<g class="row r1"><rect x="24" y="180" width="832" height="68" rx="12" fill="#f3f7fb"/><text x="44" y="225" class="yr">2022</text><circle cx="142" cy="214" r="11" class="dot"/><text x="172" y="225"><tspan class="b">ReAct:</tspan> thought and action, in turns</text></g>
+<g class="row r2"><rect x="24" y="264" width="832" height="68" rx="12" fill="#f3f7fb"/><text x="44" y="309" class="yr">2023</text><circle cx="142" cy="298" r="11" class="dot"/><text x="172" y="309"><tspan class="b">Toolformer:</tspan> chooses its own tool calls</text></g>
+<g class="row r3"><rect x="24" y="348" width="832" height="68" rx="12" fill="#f3f7fb"/><text x="44" y="393" class="yr">2023</text><circle cx="142" cy="382" r="11" class="dot"/><text x="172" y="393"><tspan class="b">Reflexion:</tspan> writes down why it failed</text></g>
+<g class="row r4"><rect x="24" y="432" width="832" height="68" rx="12" fill="#f3f7fb"/><text x="44" y="477" class="yr">2023</text><circle cx="142" cy="466" r="11" class="dot"/><text x="172" y="477"><tspan class="b">Self-Refine:</tspan> critiques, then rewrites</text></g>
+<g class="row r5"><rect x="24" y="516" width="832" height="68" rx="12" fill="#f3f7fb"/><text x="44" y="561" class="yr">2023</text><circle cx="142" cy="550" r="11" class="dot"/><text x="172" y="561"><tspan class="b">BabyAGI, AutoGPT:</tspan> loops with no end</text></g>
+</svg>
