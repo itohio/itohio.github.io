@@ -32,7 +32,7 @@ A **multi-agent system** is several of those loops, each with its own context an
 
 **What it costs.** Mostly tokens. In Anthropic's data, "agents typically use about 4× more tokens than chat interactions, and multi-agent systems use about 15× more tokens than chats". The same post says what kind of work pays for it: "For economic viability, multi-agent systems require tasks where the value of the task is high enough to pay for the increased performance." And on coding specifically: "most coding tasks involve fewer truly parallelizable tasks than research, and LLM agents are not yet great at coordinating and delegating to other agents in real time." (LLM: large language model.)
 
-<div><a href="token-cost-bars.svg"><img src="token-cost-bars.svg" width="880" height="440" loading="lazy" title="Animation: tokens used by a chat, one agent and a team of agents. Tap for full size." alt="Animation of three bars, in tokens used. A chat is 1 times, one agent about 4 times and a team of agents about 15 times, by Anthropic's own figures. The bars grow one after the other."></a></div>
+<div><a href="token-cost-bars.svg"><img src="token-cost-bars.svg" width="880" height="440" loading="lazy" title="Animation: tokens used by a chat, one agent and a team of agents." alt="Animation of three bars, in tokens used. A chat is 1 times, one agent about 4 times and a team of agents about 15 times, by Anthropic's own figures. The bars grow one after the other."></a></div>
 
 *A team of agents costs about 15 times the tokens of a chat, a single agent about 4 times (Anthropic's figures).*
 
@@ -42,7 +42,7 @@ The other costs are the ones that give this part its title. Context is lost betw
 
 Here is the usual shape, as an illustration (it is not a log of a real run). The question: *what do three papers on multi-agent debate conclude about when debate helps?*
 
-<div><a href="lead-sees-summaries.svg"><img src="lead-sees-summaries.svg" width="880" height="720" loading="lazy" title="Animation: the lead agent sees only the summaries its workers send back. Tap for full size." alt="Animation of a lead agent and three workers. The lead holds the question, the plan and three summaries and never sees the papers. Each worker holds its own brief and its own paper, and not the plan. All four boxes are dashed, each one agent's own context. Briefs run down to the workers, the workers read, and three summaries run back up. The second summary is wrong, shown in red, and the lead takes it in unchecked."></a></div>
+<div><a href="lead-sees-summaries.svg"><img src="lead-sees-summaries.svg" width="880" height="720" loading="lazy" title="Animation: the lead agent sees only the summaries its workers send back." alt="Animation of a lead agent and three workers. The lead holds the question, the plan and three summaries and never sees the papers. Each worker holds its own brief and its own paper, and not the plan. All four boxes are dashed, each one agent's own context. Briefs run down to the workers, the workers read, and three summaries run back up. The second summary is wrong, shown in red, and the lead takes it in unchecked."></a></div>
 
 *The lead sees only what its workers send back, so one wrong summary reaches it unchecked.*
 
@@ -58,7 +58,7 @@ Most advice about multi-agent systems is anecdote. One paper counted. Cemri and 
 
 The shares below are from Figure 1 of that version, which reports the prevalence of each mode "in our analysis of 1642 MAS execution traces". The category names changed between versions (the first version said "specification and system design failures"), and a later figure over a smaller set of 210 traces gives slightly different shares, so name the version and the base when you quote it. The mode shares are parts of the category share, on the same base: in Figure 1 the five modes of the first category add up to its 44.2%.
 
-<div><a href="failure-shares.svg"><img src="failure-shares.svg" width="880" height="620" loading="lazy" title="Animation: the share of multi-agent failures in each of three categories. Tap for full size." alt="Animation of three bars, the share of labelled failures in each category over 1,642 traces. System design issues 44.2 percent, inter-agent misalignment 32.3 percent, task verification 23.5 percent. A darker part of each bar is one mode inside it: step repetition 15.7 percent, reasoning-action mismatch 13.2 percent, incorrect verification 9.1 percent."></a></div>
+<div><a href="failure-shares.svg"><img src="failure-shares.svg" width="880" height="620" loading="lazy" title="Animation: the share of multi-agent failures in each of three categories." alt="Animation of three bars, the share of labelled failures in each category over 1,642 traces. System design issues 44.2 percent, inter-agent misalignment 32.3 percent, task verification 23.5 percent. A darker part of each bar is one mode inside it: step repetition 15.7 percent, reasoning-action mismatch 13.2 percent, incorrect verification 9.1 percent."></a></div>
 
 *In 1,642 traces, most failures sit in how the team is set up and how its agents talk. The darker part of each bar is one mode inside the category.*
 
