@@ -3,10 +3,10 @@
 <desc id="d1">Frames a second of the webcam example by image size, with a JPEG of quality 30: 2048 by 1536 gives 2.8 with about 77 kilobytes an image, 1600 by 1200 gives 4.7 with 44 kilobytes, and 1024 by 768, 800 by 600 and 640 by 480 each give 9.3 with 19, 12 and 8 kilobytes.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
-  .t { font-size: 24px; font-weight: 700; }
-  .h { font-size: 22px; font-weight: 700; }
-  .s { font-size: 20px; }
-  .n { font-size: 20px; font-weight: 700; }
+  .t { font-size: 26px; font-weight: 700; }
+  .h { font-size: 25px; font-weight: 700; }
+  .s { font-size: 24px; }
+  .n { font-size: 24px; font-weight: 700; }
   .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 2.2; }
   .fw { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 2.2; }
   .pg { fill: #fff7ee; stroke: #c2650a; stroke-width: 2.2; }

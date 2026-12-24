@@ -3,40 +3,40 @@
 <desc id="d1">Five stages from top to bottom. The OV3660 sensor sends pixels or JPEG on eight data lines. The LCD_CAM peripheral and a GDMA channel write them into a buffer in internal RAM or in the 8 megabyte PSRAM. The firmware cuts the image into frame format v1 chunks. The USB serial port carries them to the host. A host tool checks every chunk and shows the picture.</desc>
 <style>
   text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
-  .t { font-size: 24px; font-weight: 700; }
-  .h { font-size: 22px; font-weight: 700; }
-  .s { font-size: 20px; }
-  .n { font-size: 20px; font-weight: 700; }
+  .t { font-size: 26px; font-weight: 700; }
+  .h { font-size: 25px; font-weight: 700; }
+  .s { font-size: 24px; }
+  .n { font-size: 24px; font-weight: 700; }
   .hw { fill: #eef6fc; stroke: #0077b8; stroke-width: 2.2; }
   .fw { fill: #f1f4ff; stroke: #1f4fcf; stroke-width: 2.2; }
   .pg { fill: #fff7ee; stroke: #c2650a; stroke-width: 2.2; }
   .ar { stroke: #1a1a1a; stroke-width: 3.4; fill: none; }
   .bk { fill: #1f4fcf; }
 </style>
-<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
 <rect x="1" y="1" width="638" height="848" rx="10" fill="#ffffff" stroke="#cfd6dc"/>
 <text x="24" y="38" class="t">Diagram: from sensor to host</text>
-<rect x="30" y="70" width="420" height="84" rx="8" class="hw"/>
+<rect x="30" y="70" width="560" height="84" rx="8" class="hw"/>
 <text x="46" y="104" class="h">OV3660 sensor</text>
 <text x="46" y="134" class="s">8 data lines, 20 MHz clock</text>
-<path d="M240 154 L240 204" class="ar" marker-end="url(#m)"/>
-<rect x="30" y="204" width="420" height="84" rx="8" class="hw"/>
+<path d="M310 154 L310 204" class="ar" marker-end="url(#m)"/>
+<rect x="30" y="204" width="560" height="84" rx="8" class="hw"/>
 <text x="46" y="238" class="h">LCD_CAM + GDMA</text>
 <text x="46" y="268" class="s">pixels land in a buffer, no CPU</text>
-<path d="M240 288 L240 338" class="ar" marker-end="url(#m)"/>
-<rect x="30" y="338" width="420" height="84" rx="8" class="pg"/>
+<path d="M310 288 L310 338" class="ar" marker-end="url(#m)"/>
+<rect x="30" y="338" width="560" height="84" rx="8" class="pg"/>
 <text x="46" y="372" class="h">Internal RAM or PSRAM</text>
 <text x="46" y="402" class="s">JPEG up to 2048 × 1536</text>
-<path d="M240 422 L240 472" class="ar" marker-end="url(#m)"/>
-<rect x="30" y="472" width="420" height="84" rx="8" class="fw"/>
+<path d="M310 422 L310 472" class="ar" marker-end="url(#m)"/>
+<rect x="30" y="472" width="560" height="84" rx="8" class="fw"/>
 <text x="46" y="506" class="h">Frame format v1</text>
 <text x="46" y="536" class="s">chunks with a CRC-32 each</text>
-<path d="M240 556 L240 606" class="ar" marker-end="url(#m)"/>
-<rect x="30" y="606" width="420" height="84" rx="8" class="fw"/>
+<path d="M310 556 L310 606" class="ar" marker-end="url(#m)"/>
+<rect x="30" y="606" width="560" height="84" rx="8" class="fw"/>
 <text x="46" y="640" class="h">USB serial</text>
 <text x="46" y="670" class="s">one image on request, or a stream</text>
-<path d="M240 690 L240 740" class="ar" marker-end="url(#m)"/>
-<rect x="30" y="740" width="420" height="84" rx="8" class="pg"/>
+<path d="M310 690 L310 740" class="ar" marker-end="url(#m)"/>
+<rect x="30" y="740" width="560" height="84" rx="8" class="pg"/>
 <text x="46" y="774" class="h">Host tool</text>
 <text x="46" y="804" class="s">checks every chunk, shows the picture</text>
 </svg>

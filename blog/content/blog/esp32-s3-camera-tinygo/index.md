@@ -1,7 +1,7 @@
 ---
 title: "An ESP32-S3 camera in TinyGo: OV3660, PSRAM, USB frames"
 date: 2026-12-22T22:45:00+02:00
-draft: false
+draft: true
 slug: esp32-s3-camera-tinygo
 description: "A camera driver, an 8 MB PSRAM driver and a USB webcam for the XIAO ESP32-S3 Sense, in TinyGo with no ESP-IDF, with frame rates and timings from my board."
 thumbnail: "thumbnail.png"
@@ -19,7 +19,9 @@ tags:
  - Embedded
 ---
 
-My first picture from the ESP32-S3 camera was a room: a window with white blinds, a wall, a cable, with some green smear on the wall where the colour was wrong. TinyGo had no driver for this camera and none for the memory it needs, so everything between the sensor and that picture is code I had to write. This post is that story, with the numbers from my board.
+Part of a three-post set: **ESP32-S3 camera** · [UnitV camera](/blog/unitv-k210-camera-tinygo/) · [K210 networks](/blog/k210-neural-networks-tinygo/)
+
+My first picture from the ESP32-S3 camera was a room: a window with white blinds, a wall, a cable, with some green smear on the wall where the colour was wrong. TinyGo had no driver for this camera and none for the memory it needs, so everything between the sensor and that picture is code I had to write.
 
 The code is in [EasyRobot](https://github.com/itohio/EasyRobot): the camera driver is in [`x/devices/camera/esp32s3cam`](https://github.com/itohio/EasyRobot/tree/fedcc2a2bce906fc8a7e9f4073da5623d88db20d/x/devices/camera/esp32s3cam), the OV3660 driver in [`x/devices/camera/sensor/ov3660`](https://github.com/itohio/EasyRobot/tree/fedcc2a2bce906fc8a7e9f4073da5623d88db20d/x/devices/camera/sensor/ov3660), the PSRAM driver in [`x/devices/esp32s3/psram`](https://github.com/itohio/EasyRobot/tree/fedcc2a2bce906fc8a7e9f4073da5623d88db20d/x/devices/esp32s3/psram), the GDMA channel allocator in [`x/devices/esp32s3/gdma`](https://github.com/itohio/EasyRobot/tree/fedcc2a2bce906fc8a7e9f4073da5623d88db20d/x/devices/esp32s3/gdma), and the board and examples in [`drivers/esp32s3/xiaosense`](https://github.com/itohio/EasyRobot/tree/fedcc2a2bce906fc8a7e9f4073da5623d88db20d/drivers/esp32s3/xiaosense).
 
@@ -49,11 +51,11 @@ Then a ring of two buffers, so that a new frame is captured while the last is re
 
 ## Eight megabytes with no ESP-IDF
 
-The chip's internal RAM holds about 300 KB of a JPEG. A 2048 by 1536 picture needs more, and the chip has 8 MB of octal PSRAM that TinyGo cannot use. I wrote a driver for it. It maps 8 MB at 0x3D800000 and passes an address-line test and a full-size pattern test with no errors, also after a reset. The first run found a mistake of mine, which I fixed on the board.
+The chip's internal RAM holds about 300 KB of a JPEG. A 2048 by 1536 picture needs more, and the chip has 8 MB of octal PSRAM that TinyGo cannot use. I wrote a driver for it. It maps 8 MB at 0x3D800000 and passes an address-line test and a full-size pattern test with no errors, also after a reset. The first run failed because the pins that carry the octal memory had not been routed to the chip's SPI before the driver talked to it; with that fixed, it passed.
 
 Capturing into PSRAM is where the cache bites. The CPU reads PSRAM through a cache, and the DMA writes behind its back, so the driver writes back and invalidates the buffer's cache lines before the DMA, and invalidates the part that arrived after it. That is the PSRAM path of `Capture` in `x/devices/camera/esp32s3cam/camera.go`.
 
-The cache maintenance is needed. With it, the `psramjpeg` example captures 2048 by 1536 JPEGs from the OV3660 straight into a PSRAM buffer, and a capture takes about a quarter of a second. The program brings up the PSRAM, claims a GDMA channel, and hands both to the camera. The setup, from `drivers/esp32s3/xiaosense/examples/psramjpeg/main.go`, lines 35 to 36, 43 to 44, 53, 60 and 67 to 71, with a cut between each:
+Without that, a stale cache line would hide what the DMA wrote; with it, the `psramjpeg` example captures 2048 by 1536 JPEGs from the OV3660 straight into a PSRAM buffer, and a capture takes about a quarter of a second. The program brings up the PSRAM, claims a GDMA channel, and hands both to the camera. Trimmed from `drivers/esp32s3/xiaosense/examples/psramjpeg/main.go`:
 
 ```go
 	mem := psram.New()
@@ -81,21 +83,17 @@ A webcam needs a wire. The example `webcam` sends the pictures over the USB seri
 
 ## A webcam
 
-With the pieces in place the `webcam` example is a small webcam on a USB wire: it sends one picture when asked, or pictures back to back. The commands are text lines: a picture, start and stop a stream, size, quality, exposure, gain, white balance and mirror. There is no radio in it. This is how fast it goes, in JPEG at quality 30:
+With the pieces in place the `webcam` example is a small webcam on a USB wire: it sends one picture when asked, or pictures back to back. The commands are text lines: a picture, start and stop a stream, size, quality, exposure, gain, white balance and mirror. It has no Wi-Fi, so no streaming over the air, and no neural network on this chip. This is how fast it goes, in JPEG at quality 30:
 
 <div><a href="fps.svg"><img src="fps.svg" width="640" height="490" loading="lazy" title="Chart: frames a second by image size." alt="Bar chart of the webcam example by image size at JPEG quality 30: 2048 by 1536 gives 2.8 frames a second, 1600 by 1200 gives 4.7, and 1024 by 768, 800 by 600 and 640 by 480 each give 9.3"></a></div>
 
 The biggest size is limited by the sensor's JPEG timing and about 1 MB a second over USB. The 9.3 frames a second looks like the rate of the sensor's binned mode. A browser using Web Serial read 513 KB a second from it.
 
-Exposure and gain read back what I set: 40,000 µs reads 39,905 µs, and doubling the exposure raises the brightness of a flat patch by a factor of 1.93. The view of this camera looks narrow. The scaled mode already covers the sensor's whole 2048 by 1536 array, and a window is 6.4 times narrower, so I think what I see is the lens on a small sensor, not a setting.
+Exposure and gain read back what I set: 40,000 µs reads 39,905 µs, and doubling the exposure raises the brightness of a flat patch by a factor of 1.93. The view of this camera looks narrow. The scaled mode already uses the whole sensor, so I think the narrow view is the lens, not a setting.
 
 ![The same room in the scaled mode, 320 by 240 pixels: the whole field of view, with the window behind white blinds on the left and the wall with its round fixture on the right](view-scaled.png "The scaled mode: the whole sensor array")
 
 ![The same room through a window in the centre of the sensor, 320 by 240 pixels: a close view of the blinds, magnified, 6.4 times narrower than the scaled mode](view-window.png "A window in the centre, 6.4 times narrower")
-
-## What it does not have
-
-It has no Wi-Fi, so no streaming over the air, and no neural network on this chip.
 
 ## Try it
 
