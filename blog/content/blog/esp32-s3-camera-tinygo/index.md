@@ -23,7 +23,7 @@ My first picture from the ESP32-S3 camera was a room: a window with white blinds
 
 The code is in [EasyRobot](https://github.com/itohio/EasyRobot): the camera driver is in [`x/devices/camera/esp32s3cam`](https://github.com/itohio/EasyRobot/tree/fedcc2a2bce906fc8a7e9f4073da5623d88db20d/x/devices/camera/esp32s3cam), the OV3660 driver in [`x/devices/camera/sensor/ov3660`](https://github.com/itohio/EasyRobot/tree/fedcc2a2bce906fc8a7e9f4073da5623d88db20d/x/devices/camera/sensor/ov3660), the PSRAM driver in [`x/devices/esp32s3/psram`](https://github.com/itohio/EasyRobot/tree/fedcc2a2bce906fc8a7e9f4073da5623d88db20d/x/devices/esp32s3/psram), the GDMA channel allocator in [`x/devices/esp32s3/gdma`](https://github.com/itohio/EasyRobot/tree/fedcc2a2bce906fc8a7e9f4073da5623d88db20d/x/devices/esp32s3/gdma), and the board and examples in [`drivers/esp32s3/xiaosense`](https://github.com/itohio/EasyRobot/tree/fedcc2a2bce906fc8a7e9f4073da5623d88db20d/drivers/esp32s3/xiaosense).
 
-<div><a href="path.svg"><img src="path.svg" width="640" height="850" loading="lazy" title="Diagram: the path of one image. Tap for full size." alt="Diagram of the path from sensor to host: the OV3660 sends pixels on eight data lines, LCD_CAM and a GDMA channel write them into RAM or PSRAM, the firmware cuts the image into chunks with a CRC-32 each, USB serial carries them, and a host tool checks every chunk and shows the picture"></a></div>
+<div><a href="path.svg"><img src="path.svg" width="640" height="850" loading="lazy" title="Diagram: the path of one image." alt="Diagram of the path from sensor to host: the OV3660 sends pixels on eight data lines, LCD_CAM and a GDMA channel write them into RAM or PSRAM, the firmware cuts the image into chunks with a CRC-32 each, USB serial carries them, and a host tool checks every chunk and shows the picture"></a></div>
 
 ![Frame from the ESP32-S3 camera, 320 by 240 pixels: a room with a window behind white blinds on the left, a wall on the right with a small round fixture, and a green smear of wrong colour on the wall](first-frame.png "The first frame: the window with white blinds, the wall, and the green smear")
 
@@ -83,7 +83,7 @@ A webcam needs a wire. The example `webcam` sends the pictures over the USB seri
 
 With the pieces in place the `webcam` example is a small webcam on a USB wire: it sends one picture when asked, or pictures back to back. The commands are text lines: a picture, start and stop a stream, size, quality, exposure, gain, white balance and mirror. There is no radio in it. This is how fast it goes, in JPEG at quality 30:
 
-<div><a href="fps.svg"><img src="fps.svg" width="640" height="490" loading="lazy" title="Chart: frames a second by image size. Tap for full size." alt="Bar chart of the webcam example by image size at JPEG quality 30: 2048 by 1536 gives 2.8 frames a second, 1600 by 1200 gives 4.7, and 1024 by 768, 800 by 600 and 640 by 480 each give 9.3"></a></div>
+<div><a href="fps.svg"><img src="fps.svg" width="640" height="490" loading="lazy" title="Chart: frames a second by image size." alt="Bar chart of the webcam example by image size at JPEG quality 30: 2048 by 1536 gives 2.8 frames a second, 1600 by 1200 gives 4.7, and 1024 by 768, 800 by 600 and 640 by 480 each give 9.3"></a></div>
 
 The biggest size is limited by the sensor's JPEG timing and about 1 MB a second over USB. The 9.3 frames a second looks like the rate of the sensor's binned mode. A browser using Web Serial read 513 KB a second from it.
 
