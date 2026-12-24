@@ -25,7 +25,7 @@ I will also say where it stops. The YOLOX detector that was meant to draw boxes 
 
 <div><a href="path.svg"><img src="path.svg" width="640" height="700" loading="lazy" title="Diagram: the path of one image. Tap for full size." alt="Diagram of five stages: the OV2640 gives a 320 by 240 RGB565 image of 153,600 bytes, the K210 DVP captures it in 57.3 milliseconds, the encoder cuts it into 38 chunks, the serial port at 115200 baud takes 13.4 seconds for an image, and one HTML file checks every chunk and draws it"></a></div>
 
-> Preview note, removed before publishing: image comes from the live stream: a frame the board captured, drawn by the page, at full size. Slot 1.
+![A dark, grainy camera picture from the UnitV with a green box labelled chair 55.1% over its right half. A line under the picture says the boxes are from frame 125 and the picture is frame 101, 24 frames older.](unitv-detector-frame-664.jpg "One detector frame from a capture of the UnitV, replayed in my viewer page. The box is the detector's output for frame 125, drawn over the picture of frame 101. The run is still being tuned.")
 
 ## The board and its camera
 
@@ -72,7 +72,7 @@ After the record come log lines: the time of each stage, one line per detection,
 
 The viewer is `web/index.html` next to the example: one file, JavaScript and CSS inline. It makes no network request and loads no external script. It has two inputs. "Connect board" opens the board's serial port with Web Serial at 115200. "Open replay" reads a capture file. The parser finds chunks and records by their magic, checks every CRC, assembles the image, and draws the boxes with class names, scores and the stage times. A frame with a bad chunk is listed as dropped and never drawn with another frame's boxes.
 
-> Preview note, removed before publishing: image comes from the live stream: the page with a board frame, its boxes, class names and stage times. Slot 2.
+![The viewer page: the camera picture with the chair 55.1% box on the left; on the right the frame's detection, the stage times measured on the device (detect 80.6 ms), the link counters, the frame list and the device log.](unitv-viewer-page-1008.jpg "The viewer page replaying the same capture: the picture and its box, the stage times from the device, the link counters, the frame list and the device log.")
 
 > Preview note, removed before publishing: image comes from the live stream: the frame list with one frame marked dropped. Slot 3.
 
