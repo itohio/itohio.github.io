@@ -24,7 +24,7 @@
 <rect x="180" y="122" width="240" height="56" class="n"/><text x="196" y="162">turns 4 to 15</text>
 <rect x="420" y="122" width="160" height="56" class="n"/><text x="432" y="162">16 to 23</text>
 <rect x="40" y="122" width="140" height="56" fill="none" stroke="#b3261e" stroke-width="5" stroke-dasharray="10 6"/>
-<text x="40" y="214" class="red sm h">does not fit</text>
+<text x="110" y="214" text-anchor="middle" class="red sm h">does not fit</text>
 
 <text x="40" y="262" class="cap h">Cut the oldest: fits, task lost</text>
 <rect x="40" y="278" width="80" height="56" class="gt"/><text x="48" y="318" class="red">task</text>
@@ -37,7 +37,7 @@
 <rect x="180" y="436" width="80" height="56" class="t"/><text x="188" y="476" style="fill:#fff">task</text>
 <rect x="260" y="436" width="150" height="56" class="s"/><text x="270" y="476">summary</text>
 <rect x="410" y="436" width="160" height="56" class="n"/><text x="422" y="476">16 to 23</text>
-<text x="260" y="540" class="sm h">summary of turns 1 to 15</text>
+<text x="335" y="540" text-anchor="middle" class="sm h">summary of turns 1 to 15</text>
 <text x="180" y="580" class="sm h">a summary can drop details too</text>
 <text x="40" y="632" class="sm" style="fill:#444">Same scale in every row</text>
 <path d="M180 114 L180 186 M580 114 L580 186" stroke="#1a1a1a" stroke-width="5" stroke-dasharray="14 8" fill="none"/><path d="M180 270 L180 342 M580 270 L580 342" stroke="#1a1a1a" stroke-width="5" stroke-dasharray="14 8" fill="none"/><path d="M180 428 L180 500 M580 428 L580 500" stroke="#1a1a1a" stroke-width="5" stroke-dasharray="14 8" fill="none"/>

@@ -121,7 +121,7 @@ Notice what the harness owns. The model decides what to ask for. The harness dec
 | 95% | 77% | 36% | 8% |
 | 90% | 59% | 12% | 0.5% |
 
-A model that is right 95 times in 100 finishes a 20-step job only about a third of the time (0.95^20 = 0.36). Reasoning without actions has the same trouble: the ReAct authors say their method "overcomes prevalent issues of hallucination and error propagation in chain-of-thought reasoning by interacting with a simple Wikipedia API" ([ReAct, Yao et al. 2022](https://arxiv.org/abs/2210.03629)). One wrong step becomes the input of the next.
+A model that is right 95 times in 100 finishes a 20-step job only about a third of the time (0.95^20 = 0.36). Reasoning without actions has the same trouble: the ReAct authors say their method "overcomes issues of hallucination and error propagation prevalent in chain-of-thought reasoning by interacting with a simple Wikipedia API" ([ReAct, Yao et al. 2022](https://arxiv.org/abs/2210.03629)). One wrong step becomes the input of the next.
 
 **The context grows.** Every turn adds the model's request and the tool's result, and the next call sends all of it again. When the conversation no longer fits the window, the harness has to choose what goes.
 
