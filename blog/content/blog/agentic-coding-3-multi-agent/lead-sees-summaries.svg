@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="720" viewBox="0 0 880 720" role="img" aria-labelledby="t d">
+<title id="t">Animation: the lead agent sees only the summaries its workers send back</title>
+<desc id="d">A lead agent box at the top holds the question, the plan and three summaries, and never sees the papers. Three worker boxes below it each hold their own brief and the paper that worker read, and not the plan. All four boxes are dashed: each is one agent's own context. An arrow labelled brief runs down from the lead to each worker, and an arrow labelled summary runs up from each worker to the lead. In the animation the briefs go down, the workers read, and the three summaries come back. The second summary is wrong, in red, and the lead takes it in unchecked. With reduced motion, the final frame is shown.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px; }
+  .b { font-weight: 700; }
+  .red { fill: #b3261e; font-weight: 700; }
+  .lead { fill: #e8f1f9; stroke: #0077b8; stroke-width: 4; stroke-dasharray: 14 8; }
+  .wk { fill: #fdf6ea; stroke: #c26a00; stroke-width: 4; stroke-dasharray: 14 8; }
+  .arr { stroke: #1a1a1a; stroke-width: 5; fill: none; }
+  .card { fill: #fff; stroke: #0077b8; stroke-width: 4; }
+  .bad { fill: #f9d6d3; stroke: #b3261e; stroke-width: 4; }
+  .pk { fill: #1a1a1a; opacity: 0; }
+  .ps { fill: #0077b8; opacity: 0; }
+  .pw { fill: #b3261e; opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pk { animation: down 12s linear infinite; }
+    .ps, .pw { animation: up 12s linear infinite; }
+    .paper { animation: read 12s linear infinite; }
+    .cd { animation: show 12s linear infinite; }
+    .tail { animation: tail 12s linear infinite; }
+  }
+  @keyframes down { 0%,4% { opacity:0; transform: translateY(0); } 5% { opacity:1; transform: translateY(0); } 20% { opacity:1; transform: translateY(160px); } 21%,100% { opacity:0; transform: translateY(160px); } }
+  @keyframes up { 0%,43% { opacity:0; transform: translateY(0); } 44% { opacity:1; transform: translateY(0); } 60% { opacity:1; transform: translateY(-160px); } 61%,100% { opacity:0; transform: translateY(-160px); } }
+  @keyframes read { 0%,22% { fill:#1a1a1a; } 26%,40% { fill:#c26a00; } 44%,100% { fill:#1a1a1a; } }
+  @keyframes show { 0%,61% { opacity:0; } 66%,98.5% { opacity:1; } 100% { opacity:0; } }
+  @keyframes tail { 0%,68% { opacity:0; } 74%,98.5% { opacity:1; } 100% { opacity:0; } }
+</style>
+<defs>
+  <marker id="m" markerUnits="userSpaceOnUse" markerWidth="20" markerHeight="20" refX="16" refY="10" orient="auto"><path d="M0,1 L18,10 L0,19 z" fill="#1a1a1a"/></marker>
+</defs>
+<rect x="2" y="2" width="876" height="716" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
+<rect x="20" y="22" width="840" height="206" rx="14" class="lead"/>
+<text x="50" y="72" class="b">Lead agent</text>
+<text x="50" y="114">holds: the question, the plan,</text>
+<text x="50" y="152">three summaries</text>
+<text x="50" y="200">never sees: the papers</text>
+<g class="cd"><rect x="590" y="96" width="64" height="64" rx="8" class="card"/><text x="622" y="141" text-anchor="middle" class="b">1</text></g>
+<g class="cd"><rect x="670" y="96" width="64" height="64" rx="8" class="bad"/><text x="702" y="141" text-anchor="middle" class="red">2</text></g>
+<g class="cd"><rect x="750" y="96" width="64" height="64" rx="8" class="card"/><text x="782" y="141" text-anchor="middle" class="b">3</text></g>
+<path d="M90 234 L90 400" class="arr" marker-end="url(#m)"/>
+<path d="M150 400 L150 236" class="arr" marker-end="url(#m)"/>
+<text x="78" y="290" text-anchor="end">brief</text>
+<text x="162" y="350">summary</text>
+<circle class="pk" cx="90" cy="240" r="13"/>
+<circle class="ps" cx="150" cy="396" r="13"/>
+<rect x="20" y="404" width="260" height="200" rx="14" class="wk"/>
+<text x="40" y="452" class="b">Worker 1</text>
+<text x="40" y="500">its brief</text>
+<text x="40" y="540" class="paper">its paper</text>
+<text x="40" y="580">not the plan</text>
+<path d="M380 234 L380 400" class="arr" marker-end="url(#m)"/>
+<path d="M440 400 L440 236" class="arr" marker-end="url(#m)"/>
+<text x="368" y="290" text-anchor="end">brief</text>
+<text x="452" y="350">summary</text>
+<circle class="pk" cx="380" cy="240" r="13"/>
+<circle class="pw" cx="440" cy="396" r="13"/>
+<rect x="310" y="404" width="260" height="200" rx="14" class="wk"/>
+<text x="330" y="452" class="b">Worker 2</text>
+<text x="330" y="500">its brief</text>
+<text x="330" y="540" class="paper">its paper</text>
+<text x="330" y="580">not the plan</text>
+<path d="M670 234 L670 400" class="arr" marker-end="url(#m)"/>
+<path d="M730 400 L730 236" class="arr" marker-end="url(#m)"/>
+<text x="658" y="290" text-anchor="end">brief</text>
+<text x="742" y="350">summary</text>
+<circle class="pk" cx="670" cy="240" r="13"/>
+<circle class="ps" cx="730" cy="396" r="13"/>
+<rect x="600" y="404" width="260" height="200" rx="14" class="wk"/>
+<text x="620" y="452" class="b">Worker 3</text>
+<text x="620" y="500">its brief</text>
+<text x="620" y="540" class="paper">its paper</text>
+<text x="620" y="580">not the plan</text>
+<text x="40" y="650" class="b">Each dashed box is one agent's own context.</text>
+<text x="40" y="698" class="red tail">A wrong summary reaches the lead unchecked.</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="440" viewBox="0 0 880 440" role="img" aria-labelledby="t d">
+<title id="t">Animation: tokens used by a chat, an agent and a team of agents</title>
+<desc id="d">Three horizontal bars, in tokens used. A chat is the baseline, 1 times. An agent uses about 4 times as many tokens, and a team of several agents about 15 times as many. These are Anthropic's own figures. The labels show from the start and the animation grows the three bars in turn; with reduced motion the full bars are shown.</desc>
+<style>
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px; }
+  .b { font-weight: 700; }
+  .red { fill: #b3261e; font-weight: 700; }
+  .bar { fill: #0077b8; }
+  .bar4 { fill: #c26a00; }
+  .bar15 { fill: #b3261e; }
+  .bx { transform-box: fill-box; transform-origin: 0 50%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .g1 { animation: g1 10s ease-out infinite; }
+    .g2 { animation: g2 10s ease-out infinite; }
+    .g3 { animation: g3 10s ease-out infinite; }
+  }
+  @keyframes g1 { 0%,4% { transform: scaleX(0); } 12%,92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+  @keyframes g2 { 0%,16% { transform: scaleX(0); } 32%,92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+  @keyframes g3 { 0%,36% { transform: scaleX(0); } 72%,92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+</style>
+<rect x="2" y="2" width="876" height="436" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
+<text x="40" y="60" class="b">a chat</text>
+<rect x="40" y="74" width="40" height="40" rx="6" class="bar bx g1"/>
+<text x="94" y="106" class="b">1×</text>
+<text x="40" y="160" class="b">one agent</text>
+<rect x="40" y="174" width="160" height="40" rx="6" class="bar4 bx g2"/>
+<text x="214" y="206" class="b">about 4×</text>
+<text x="40" y="260" class="b">a team of agents</text>
+<rect x="40" y="274" width="600" height="40" rx="6" class="bar15 bx g3"/>
+<text x="654" y="306" class="b">about 15×</text>
+<text x="40" y="392" >Tokens used, as Anthropic measured it.</text>
+</svg>
