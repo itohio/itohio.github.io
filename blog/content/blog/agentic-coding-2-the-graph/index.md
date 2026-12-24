@@ -1,7 +1,7 @@
 ---
 title: "What an agent graph is: the code picks the next step"
-date: 2026-12-24T09:02:00+02:00
-draft: true
+date: 2026-12-25T09:02:00+02:00
+draft: false
 slug: agentic-coding-2-the-graph
 description: "A graph moves the choice of what happens next from the model into code. What it is, the five common patterns, a bug fix drawn as a graph with working code, and when it breaks."
 author: admin

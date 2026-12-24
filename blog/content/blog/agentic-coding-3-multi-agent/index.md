@@ -1,7 +1,7 @@
 ---
 title: "Several AI agents on one job: what a team of agents costs, and where it breaks"
-date: 2026-12-24T09:03:00+02:00
-draft: true
+date: 2026-12-25T09:03:00+02:00
+draft: false
 slug: agentic-coding-3-multi-agent
 description: "A multi-agent system is several model loops that pass messages. What each agent sees, what it costs in tokens, how published systems fail, and who built them first, from someone who runs a team of agents."
 author: admin
@@ -14,7 +14,7 @@ tags:
  - Agentic Coding
 ---
 
-[← Part 2](/blog/agentic-coding-2-the-graph/) · Part 3 of 7 · [Part 4 →](/blog/agentic-coding-4-harness-and-files/)
+[← Part 2](/blog/agentic-coding-2-the-graph/) · Part 3 of 7 · Part 4, coming soon
 
 One of my agents deleted 27 git branches that were never meant to be deleted. (A branch is a separate line of work in a project's version history.) It had been given a cleanup instruction, and minutes later its lead agent reassigned the task with a different one. The reassignment arrived while the first agent was in the middle of its turn, and it did not stop. It ran the old instruction to the end.
 
@@ -98,4 +98,4 @@ These ideas came one at a time, from role-playing pairs in 2023 to a count of th
 - Give someone ownership of checking. Have workers return quotes with locations, or add a checker whose only job is to compare the summaries with the sources.
 - When a team of agents goes wrong, look first at the setup and at what passes between agents; in one count, 44.2% of failures were in system design and 32.3% between agents, over 1,642 traces.
 
-[← Part 2](/blog/agentic-coding-2-the-graph/) · Part 3 of 7 · [Part 4 →](/blog/agentic-coding-4-harness-and-files/)
+[← Part 2](/blog/agentic-coding-2-the-graph/) · Part 3 of 7 · Part 4, coming soon
