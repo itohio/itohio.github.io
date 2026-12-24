@@ -1,6 +1,6 @@
 ---
 title: "An ESP32-S3 camera in TinyGo: OV3660, PSRAM, USB frames"
-date: 2026-12-25T09:04:00+02:00
+date: 2026-12-25T00:04:00+02:00
 draft: false
 slug: esp32-s3-camera-tinygo
 description: "A camera driver, an 8 MB PSRAM driver and a USB webcam for the XIAO ESP32-S3 Sense, in TinyGo with no ESP-IDF, with frame rates and timings from my board."

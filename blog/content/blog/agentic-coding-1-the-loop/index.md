@@ -1,6 +1,6 @@
 ---
 title: "What an AI agent is: one model call in a loop"
-date: 2026-12-25T09:01:00+02:00
+date: 2026-12-25T00:01:00+02:00
 draft: false
 slug: agentic-coding-1-the-loop
 description: "An AI agent is a model call put inside a loop. How the loop works, the code for it, why it breaks, and who described it first, from someone who runs a team of agents."
