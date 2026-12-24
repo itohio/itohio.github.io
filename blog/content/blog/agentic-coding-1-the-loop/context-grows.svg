@@ -1,30 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="840" viewBox="0 0 1100 840" role="img" aria-labelledby="t d">
-<title id="t">Diagram: each turn adds to the context until it passes the window</title>
-<desc id="d">Four bars show the context at turn 1, 5, 10 and 20. Each bar starts with the task, then grows with every tool call and result. At turn 20 the bar passes the window line, so something has to be cut, and a harness that cuts the oldest text cuts the task first. The sizes are an illustration, not a measurement.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="580" viewBox="0 0 880 580" role="img" aria-labelledby="t d">
+<title id="t">Diagram: when the context is full, the harness chooses what goes</title>
+<desc id="d">Three rows of bars on one scale. At turn 23 the context does not fit the window. If the harness cuts the oldest turns, the text fits but the task is gone. If it summarises the oldest turns, the task is kept, turns 1 to 15 become one short summary, and the text fits. A summary can drop details too. The sizes are an illustration.</desc>
 <style>
-  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; }
-  .h { font-size: 38px; font-weight: 700; }
-  .l { font-size: 34px; }
-  .s { font-size: 30px; fill: #333; }
-  .task { fill: #0077b8; }
-  .turn { fill: #bcd7ea; stroke: #0077b8; stroke-width: 2; }
-  .cut { fill: #f4c7c3; stroke: #b3261e; stroke-width: 3; }
+  text { font-family: Helvetica, Arial, sans-serif; fill: #1a1a1a; font-size: 32px; }
+  .t { fill: #0b5f8f; stroke: #064b73; stroke-width: 3; }
+  .n { fill: #bcd7ea; stroke: #0077b8; stroke-width: 3; }
+  .s { fill: #f6d9a8; stroke: #c26a00; stroke-width: 3; }
+  .g { fill: #fff; stroke: #888; stroke-width: 3; stroke-dasharray: 10 6; }
+  .r { fill: #fff; stroke: #b3261e; stroke-width: 4; stroke-dasharray: 10 6; }
+  .w { fill: #fff; stroke: #1a1a1a; stroke-width: 3; }
+  .cap { font-weight: 700; }
 </style>
-<rect x="2" y="2" width="1096" height="836" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
-<text x="40" y="66" class="h">The context grows every turn</text>
-<text x="40" y="112" class="s">Illustration: bar length is the text sent to the model</text>
-<text x="40" y="248" class="l">Turn 1</text>
-<rect x="260" y="212" width="90" height="50" class="task"/>
-<text x="40" y="358" class="l">Turn 5</text>
-<rect x="260" y="322" width="90" height="50" class="task"/><rect x="350" y="322" width="150" height="50" class="turn"/>
-<text x="40" y="468" class="l">Turn 10</text>
-<rect x="260" y="432" width="90" height="50" class="task"/><rect x="350" y="432" width="320" height="50" class="turn"/>
-<text x="40" y="578" class="l">Turn 20</text>
-<rect x="260" y="542" width="90" height="50" class="task" stroke="#b3261e" stroke-width="6" stroke-dasharray="12 8"/><rect x="350" y="542" width="470" height="50" class="turn"/><rect x="820" y="542" width="200" height="50" class="cut"/>
-<path d="M820 150 L820 625" stroke="#b3261e" stroke-width="6" stroke-dasharray="14 10"/>
-<text x="840" y="190" class="l" style="fill:#b3261e">window</text>
-<text x="40" y="668" class="s">At turn 20 the task is the oldest text,</text><text x="40" y="706" class="s">so a harness that trims the oldest drops it first.</text>
-<rect x="40" y="745" width="38" height="38" class="task"/><text x="92" y="776" class="s">the task</text>
-<rect x="250" y="745" width="38" height="38" class="turn"/><text x="302" y="776" class="s">tool calls, results</text>
-<rect x="640" y="745" width="38" height="38" class="cut"/><text x="692" y="776" class="s">does not fit</text>
+<rect x="2" y="2" width="876" height="576" rx="18" fill="#fff" stroke="#c9d1d9" stroke-width="4"/>
+<text x="40" y="46" style="font-size:31px">Illustration: bar length is the text sent to the model</text>
+<rect x="180" y="114" width="400" height="72" fill="none" stroke="#1a1a1a" stroke-width="4" stroke-dasharray="14 8"/>
+<rect x="180" y="234" width="400" height="72" fill="none" stroke="#1a1a1a" stroke-width="4" stroke-dasharray="14 8"/>
+<rect x="180" y="354" width="400" height="72" fill="none" stroke="#1a1a1a" stroke-width="4" stroke-dasharray="14 8"/>
+<text x="596" y="162">window</text>
+<text x="40" y="106" class="cap">Turn 23: it does not fit</text>
+<rect x="40" y="122" width="80" height="56" class="t"/><text x="48" y="162" style="fill:#fff">task</text>
+<rect x="120" y="122" width="300" height="56" class="n"/><text x="136" y="162">turns 1 to 15</text>
+<rect x="420" y="122" width="160" height="56" class="n"/><text x="432" y="162">16 to 23</text>
+<rect x="40" y="122" width="140" height="56" fill="none" stroke="#b3261e" stroke-width="5" stroke-dasharray="10 6"/>
+<text x="40" y="226" class="cap">Cut the oldest: fits, task lost</text>
+<rect x="40" y="242" width="80" height="56" class="r"/><text x="48" y="282" style="fill:#b3261e">task</text>
+<rect x="120" y="242" width="60" height="56" class="g"/>
+<rect x="180" y="242" width="400" height="56" class="n"/><text x="196" y="282">turns 4 to 23</text>
+<text x="40" y="346" class="cap">Summarise the oldest: fits, task kept</text>
+<rect x="180" y="362" width="80" height="56" class="t"/><text x="188" y="402" style="fill:#fff">task</text>
+<rect x="260" y="362" width="150" height="56" class="s"/><text x="270" y="402">summary</text>
+<rect x="410" y="362" width="160" height="56" class="n"/><text x="422" y="402">16 to 23</text>
+<text x="180" y="462">a summary can drop details too</text>
+<text x="40" y="540" style="font-size:30px;fill:#444">Same scale in every row</text>
 </svg>
