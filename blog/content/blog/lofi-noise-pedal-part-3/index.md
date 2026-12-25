@@ -19,7 +19,7 @@ tags:
  - Lofi
 ---
 
-*[← Part 2: How the noise is made to The low-pass filter](/blog/lofi-noise-pedal-part-2/) · Part 3 of 4 · [Part 4: The screen and the controls to What is next →](/blog/lofi-noise-pedal-part-4/)*
+*[← Part 2](/blog/lofi-noise-pedal-part-2/) · Part 3 of 4 · [Part 4 →](/blog/lofi-noise-pedal-part-4/)*
 
 This is part 3 of the lofi pedal post; part 2 covers the noise and the low-pass filter.
 
@@ -53,4 +53,4 @@ The warp above moves the noise. Wow and flutter move your own signal, and only w
 
 Part 4 is the screen, the controls and the build.
 
-*[← Part 2: How the noise is made to The low-pass filter](/blog/lofi-noise-pedal-part-2/) · Part 3 of 4 · [Part 4: The screen and the controls to What is next →](/blog/lofi-noise-pedal-part-4/)*
+*[← Part 2](/blog/lofi-noise-pedal-part-2/) · Part 3 of 4 · [Part 4 →](/blog/lofi-noise-pedal-part-4/)*

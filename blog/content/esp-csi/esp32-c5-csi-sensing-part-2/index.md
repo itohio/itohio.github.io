@@ -21,7 +21,7 @@ tags:
 keywords: ["ESP32 CSI", "WiFi CSI breathing detection", "ESP32-C5 CSI", "WiFi sensing TinyGo", "life signs detection with WiFi"]
 ---
 
-[← Part 1](/esp-csi/esp32-c5-csi-sensing/) · Part 2 of 2
+*[← Part 1](/esp-csi/esp32-c5-csi-sensing/) · Part 2 of 2*
 
 This is part 2 of the ESP32 CSI breathing post. [Part 1](/esp-csi/esp32-c5-csi-sensing/) covers why radio can show life signs and how CSI works on the ESP32.
 
@@ -67,4 +67,4 @@ Some of the next CSI experiments have a lot to do with FPV.
 
 That is where the CSI work stands.
 
-[← Part 1](/esp-csi/esp32-c5-csi-sensing/) · Part 2 of 2
+*[← Part 1](/esp-csi/esp32-c5-csi-sensing/) · Part 2 of 2*

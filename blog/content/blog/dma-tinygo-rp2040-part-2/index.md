@@ -20,7 +20,7 @@ tags:
  - Embedded
 ---
 
-*[← Part 1: What DMA is and the RP2040 device](/blog/dma-tinygo-rp2040/) · Part 2 of 3 · [Part 3: the ESP32 family, the pedal and building it →](/blog/dma-tinygo-rp2040-part-3/)*
+*[← Part 1](/blog/dma-tinygo-rp2040/) · Part 2 of 3 · [Part 3 →](/blog/dma-tinygo-rp2040-part-3/)*
 
 This is part 2 of the DMA post; part 1 explains what DMA is and the RP2040 device.
 
@@ -81,4 +81,4 @@ The Tufty badge's display uses the same device. At start-up it claims one channe
 
 Part 3 moves to the ESP32 family and the lofi pedal.
 
-*[← Part 1: What DMA is and the RP2040 device](/blog/dma-tinygo-rp2040/) · Part 2 of 3 · [Part 3: the ESP32 family, the pedal and building it →](/blog/dma-tinygo-rp2040-part-3/)*
+*[← Part 1](/blog/dma-tinygo-rp2040/) · Part 2 of 3 · [Part 3 →](/blog/dma-tinygo-rp2040-part-3/)*

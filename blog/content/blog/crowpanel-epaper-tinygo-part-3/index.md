@@ -20,7 +20,7 @@ tags:
  - EasyRobot
 ---
 
-*[← Part 2: cleaning, the fast refresh and the code](/blog/crowpanel-epaper-tinygo-part-2/) · Part 3 of 3*
+*[← Part 2](/blog/crowpanel-epaper-tinygo-part-2/) · Part 3 of 3*
 
 This is part 3 of the e-paper post; parts 1 and 2 cover the theory, the cleaning and the TinyGo code.
 
@@ -102,4 +102,4 @@ The code is in [EasyRobot](https://github.com/itohio/EasyRobot).
 
 This panel is the desk display of my AI agent team. abugaga runs agents on my projects, and the panel shows what each of them is doing. Fast refresh is what lets it redraw as they work. How the agents get their work done is a post of its own.
 
-*[← Part 2: cleaning, the fast refresh and the code](/blog/crowpanel-epaper-tinygo-part-2/) · Part 3 of 3*
+*[← Part 2](/blog/crowpanel-epaper-tinygo-part-2/) · Part 3 of 3*

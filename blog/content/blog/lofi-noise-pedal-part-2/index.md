@@ -19,7 +19,7 @@ tags:
  - Lofi
 ---
 
-*[← Part 1: Why I built a lofi noise pedal to How long a block takes](/blog/lofi-noise-pedal/) · Part 2 of 4 · [Part 3: Wow and flutter →](/blog/lofi-noise-pedal-part-3/)*
+*[← Part 1](/blog/lofi-noise-pedal/) · Part 2 of 4 · [Part 3 →](/blog/lofi-noise-pedal-part-3/)*
 
 This is part 2 of the lofi pedal post; part 1 covers the pedal, its hardware, I2S and the block timing.
 
@@ -66,4 +66,4 @@ The input gain comes before the INPUT filter.
 
 Part 3 adds wow and flutter.
 
-*[← Part 1: Why I built a lofi noise pedal to How long a block takes](/blog/lofi-noise-pedal/) · Part 2 of 4 · [Part 3: Wow and flutter →](/blog/lofi-noise-pedal-part-3/)*
+*[← Part 1](/blog/lofi-noise-pedal/) · Part 2 of 4 · [Part 3 →](/blog/lofi-noise-pedal-part-3/)*

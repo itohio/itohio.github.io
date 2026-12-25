@@ -19,7 +19,7 @@ tags:
  - Lofi
 ---
 
-*[← Part 3: Wow and flutter](/blog/lofi-noise-pedal-part-3/) · Part 4 of 4*
+*[← Part 3](/blog/lofi-noise-pedal-part-3/) · Part 4 of 4*
 
 This is part 4 of the lofi pedal post; parts 1 to 3 cover the hardware, the noise and the wow and flutter.
 
@@ -57,4 +57,4 @@ The pedal is TinyGo firmware for the RP2040-Zero (TinyGo 0.43.0), on top of Easy
 
 From the same bench: I also built a few small tools for making music, in my ITOHI Tools toolbox. [Sketch Builder](https://itohio.sintra.site/sketch-builder/index) composes, rehearses and performs ambient/lofi/post-rock sketches in the browser, with a steel drum, Plinky and Koala among its instruments, and tabs and notation; it runs client-side and saves in your browser. [Rhythm & Melody Generator](https://itohio.sintra.site/rhythm-melody/index) generates rhythms and melodies from music-theory constraints, lets you rate them, and exports MIDI. [Retrieval Trainer](https://itohio.sintra.site/retrieval-trainer/index) trains memory retrieval with rhythm and pitch.
 
-*[← Part 3: Wow and flutter](/blog/lofi-noise-pedal-part-3/) · Part 4 of 4*
+*[← Part 3](/blog/lofi-noise-pedal-part-3/) · Part 4 of 4*

@@ -20,7 +20,7 @@ tags:
  - EasyRobot
 ---
 
-*Part 1 of 3 · [Part 2: cleaning, the fast refresh and the code →](/blog/crowpanel-epaper-tinygo-part-2/)*
+*Part 1 of 3 · [Part 2 →](/blog/crowpanel-epaper-tinygo-part-2/)*
 
 
 A full refresh of my e-paper panel keeps the BUSY line low for about 1.15 seconds and drives every pixel through black and white on the way to the picture. A short step update on the same panel keeps it low for about a tenth of a second, and it can leave faint traces of whatever was there before. I wanted to know why those two behave so differently, then to make the fast one fast enough to be useful, and the slow one give me four greys instead of two. This post is how I got there, and the TinyGo code that does it.
@@ -69,4 +69,4 @@ In the cold the fluid thickens, so the same pulse moves the particles less far. 
 
 Part 2 covers why the screen needs cleaning, the fast refresh and the TinyGo code.
 
-*Part 1 of 3 · [Part 2: cleaning, the fast refresh and the code →](/blog/crowpanel-epaper-tinygo-part-2/)*
+*Part 1 of 3 · [Part 2 →](/blog/crowpanel-epaper-tinygo-part-2/)*

@@ -20,7 +20,7 @@ tags:
  - EasyRobot
 ---
 
-*[← Part 1: how e-paper works](/blog/crowpanel-epaper-tinygo/) · Part 2 of 3 · [Part 3: measuring, fast modes and four greys →](/blog/crowpanel-epaper-tinygo-part-3/)*
+*[← Part 1](/blog/crowpanel-epaper-tinygo/) · Part 2 of 3 · [Part 3 →](/blog/crowpanel-epaper-tinygo-part-3/)*
 
 This is part 2 of the e-paper post; part 1 explains how e-paper pixels, waveforms and greys work.
 
@@ -69,4 +69,4 @@ The panel is 400 by 300, so a row is 50 bytes and one plane is 15,000 bytes. The
 
 Part 3 measures the refresh, covers fast modes and four greys, and builds it.
 
-*[← Part 1: how e-paper works](/blog/crowpanel-epaper-tinygo/) · Part 2 of 3 · [Part 3: measuring, fast modes and four greys →](/blog/crowpanel-epaper-tinygo-part-3/)*
+*[← Part 1](/blog/crowpanel-epaper-tinygo/) · Part 2 of 3 · [Part 3 →](/blog/crowpanel-epaper-tinygo-part-3/)*

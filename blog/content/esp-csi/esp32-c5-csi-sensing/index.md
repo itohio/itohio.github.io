@@ -21,7 +21,7 @@ tags:
 keywords: ["ESP32 CSI", "WiFi CSI breathing detection", "ESP32-C5 CSI", "WiFi sensing TinyGo", "life signs detection with WiFi"]
 ---
 
-Part 1 of 2 · Next: [Part 2 →](/esp-csi/esp32-c5-csi-sensing-part-2/)
+*Part 1 of 2 · [Part 2 →](/esp-csi/esp32-c5-csi-sensing-part-2/)*
 
 "Life signs detected." That line runs through popular and not-so-popular science fiction, and it fascinates me. In Star Trek the [tricorder](https://en.wikipedia.org/wiki/Tricorder) is the best-known case: a hand-held device that makes detailed examinations of living things, and a medical version that collects bodily information about a patient. Someone points it at a room, and it knows who is in there and whether they are breathing.
 
@@ -73,4 +73,4 @@ A breath is slow. My firmware looks for breathing between [0.12 and 0.70 Hz](htt
 
 The next part is my ESP-IDF code, the TinyGo path and the two-antenna idea.
 
-Part 1 of 2 · Next: [Part 2 →](/esp-csi/esp32-c5-csi-sensing-part-2/)
+*Part 1 of 2 · [Part 2 →](/esp-csi/esp32-c5-csi-sensing-part-2/)*

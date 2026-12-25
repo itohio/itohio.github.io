@@ -19,7 +19,7 @@ tags:
  - Lofi
 ---
 
-*Part 1 of 4 · [Part 2: How the noise is made to The low-pass filter →](/blog/lofi-noise-pedal-part-2/)*
+*Part 1 of 4 · [Part 2 →](/blog/lofi-noise-pedal-part-2/)*
 
 
 ![The lofi noise pedal as a breadboard build, modules and jumper wires on a small perfboard: the OLED lit in the middle, the rotary encoder on the left, the converter boards below and a USB-C cable on the right](pedal-hero.jpg "The pedal as a breadboard build, not in an enclosure.")
@@ -109,4 +109,4 @@ In the diagram, the two blue bars are measured, and 100 percent is one 1.33 ms p
 
 Part 2 makes the noise and filters it.
 
-*Part 1 of 4 · [Part 2: How the noise is made to The low-pass filter →](/blog/lofi-noise-pedal-part-2/)*
+*Part 1 of 4 · [Part 2 →](/blog/lofi-noise-pedal-part-2/)*

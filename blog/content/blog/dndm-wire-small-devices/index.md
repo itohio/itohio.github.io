@@ -21,7 +21,7 @@ tags:
  - Pub/Sub
 ---
 
-Part 1 of 2 · Next: [Part 2 →](/blog/dndm-wire-small-devices-part-2/)
+*Part 1 of 2 · [Part 2 →](/blog/dndm-wire-small-devices-part-2/)*
 
 A Go program on my laptop and a TinyGo board at the other end of a serial cable have to agree, byte for byte, on what a packet means. A binary format does not complain when they disagree: it can decode a wrong number without an error. I wanted to write down once what a packet is, and let the tools do the rest. This post is about how DNDM does that with protobuf, and about the bytes that come out.
 
@@ -130,4 +130,4 @@ The frame has no checksum. Neither `codec` nor `network/stream` has a CRC or a c
 
 The next part puts this frame on a small device and measures what it costs.
 
-Part 1 of 2 · Next: [Part 2 →](/blog/dndm-wire-small-devices-part-2/)
+*Part 1 of 2 · [Part 2 →](/blog/dndm-wire-small-devices-part-2/)*

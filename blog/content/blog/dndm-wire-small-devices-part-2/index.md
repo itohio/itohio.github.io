@@ -21,7 +21,7 @@ tags:
  - Pub/Sub
 ---
 
-[← Part 1](/blog/dndm-wire-small-devices/) · Part 2 of 2
+*[← Part 1](/blog/dndm-wire-small-devices/) · Part 2 of 2*
 
 This is part 2 of the DNDM wire post. [Part 1](/blog/dndm-wire-small-devices/) covers why protobuf, the one `.proto`, and one frame byte by byte.
 
@@ -147,4 +147,4 @@ There is no TypeScript client for dndm itself (the example covers payloads, not 
 
 That is the wire. [What DNDM is and why I built it](/blog/dndm-what-and-why/) tells where the idea came from.
 
-[← Part 1](/blog/dndm-wire-small-devices/) · Part 2 of 2
+*[← Part 1](/blog/dndm-wire-small-devices/) · Part 2 of 2*

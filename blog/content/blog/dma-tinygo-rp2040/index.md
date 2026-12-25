@@ -20,7 +20,7 @@ tags:
  - Embedded
 ---
 
-*Part 1 of 3 · [Part 2: driving a channel, the pitfalls, the device and the badge →](/blog/dma-tinygo-rp2040-part-2/)*
+*Part 1 of 3 · [Part 2 →](/blog/dma-tinygo-rp2040-part-2/)*
 
 
 My lofi pedal plays audio at 48,046.875 samples a second, in blocks of 64 frames, and the processor that mixes the noise into it is busy for about 60 percent of each block with every effect on. For the rest of the time it does not move a single sample. Something else does that, and it is the DMA. I wanted to know how that something works, on the RP2040 in the pedal and on the ESP32 chips I use elsewhere, and I wanted to drive it from TinyGo, which has no public DMA API for the RP2040. This post is that journey: what DMA is, how the RP2040's works and what I built on it, how the ESP32 family does the same job in another way, and then the pedal's audio pipeline, where all of it is used at once.
@@ -65,4 +65,4 @@ The rule behind its shape is mine: DMA owns every DMA register, including the ch
 
 Part 2 drives a channel by hand and covers the pitfalls.
 
-*Part 1 of 3 · [Part 2: driving a channel, the pitfalls, the device and the badge →](/blog/dma-tinygo-rp2040-part-2/)*
+*Part 1 of 3 · [Part 2 →](/blog/dma-tinygo-rp2040-part-2/)*

@@ -20,7 +20,7 @@ tags:
  - Embedded
 ---
 
-*[← Part 2: driving a channel, the pitfalls, the device and the badge](/blog/dma-tinygo-rp2040-part-2/) · Part 3 of 3*
+*[← Part 2](/blog/dma-tinygo-rp2040-part-2/) · Part 3 of 3*
 
 This is part 3 of the DMA post; parts 1 and 2 cover the RP2040.
 
@@ -71,4 +71,4 @@ tinygo build \
   ./drivers/i2spass
 ```
 
-*[← Part 2: driving a channel, the pitfalls, the device and the badge](/blog/dma-tinygo-rp2040-part-2/) · Part 3 of 3*
+*[← Part 2](/blog/dma-tinygo-rp2040-part-2/) · Part 3 of 3*
