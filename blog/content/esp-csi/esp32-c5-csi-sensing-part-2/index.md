@@ -1,5 +1,5 @@
 ---
-title: "Life Signs Detected, part 2: ESP-IDF code, TinyGo and two antennas"
+title: "Life Signs Detected: Breathing from ESP32 WiFi CSI, part 2: CSI in C++ on ESP-IDF"
 date: 2026-12-25T18:40:00+02:00
 description: "My ESP-IDF C++ code for two ESP32-C5 boards, the TinyGo path for CSI, a two-antenna idea for breathing, and where things stand."
 draft: false

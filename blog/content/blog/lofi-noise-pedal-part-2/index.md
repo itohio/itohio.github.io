@@ -1,5 +1,5 @@
 ---
-title: "Lofi noise pedal in TinyGo, part 2: How the noise is made to The low-pass filter"
+title: "Lofi noise pedal in TinyGo: vinyl noise on an RP2040, part 2: How the noise is made"
 date: 2026-12-25T18:02:00+02:00
 draft: false
 slug: lofi-noise-pedal-part-2
