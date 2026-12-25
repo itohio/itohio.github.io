@@ -12,6 +12,29 @@
 - /esp-motion, /esp-reflow, /esp-weather — open hardware projects
 - /about/me — full background
 
+## TinyGo and embedded
+- /blog/dma-tinygo-rp2040/ — DMA on the RP2040 in TinyGo
+- /blog/i2s-in-tinygo-rp2040-pcm1802/ — I2S in with TinyGo: reading a PCM1802 on an RP2040
+- /blog/i2s-out-tinygo-rp2040-pcm5102a/ — I2S out with TinyGo: a PCM5102A on an RP2040
+- /blog/lofi-noise-pedal/ — lofi noise pedal in TinyGo on an RP2040
+- /blog/crowpanel-epaper-tinygo/ — fast 4-colour e-paper in TinyGo
+- /blog/tinygui-tufty-badge/ — tinygui on a Tufty 2040 badge
+- /blog/tinygui-small-screen-demos/ — tinygui demos for small screens
+- /blog/esp32-s3-camera-tinygo/ — an ESP32-S3 camera in TinyGo
+- /blog/unitv-k210-camera-tinygo/ — a K210 camera in TinyGo
+
+## DNDM
+- /blog/dndm-what-and-why/ — what DNDM is and what inspired it
+- /blog/dndm-wire-small-devices/ — the DNDM wire format and small devices
+
+## WiFi sensing
+- /esp-csi/esp32-c5-csi-sensing/ — breathing detection from ESP32 WiFi CSI
+
+## AI agents series
+- /blog/agentic-coding-1-the-loop/ — what an AI agent is: one model call in a loop
+- /blog/agentic-coding-2-the-graph/ — what an agent graph is
+- /blog/agentic-coding-3-multi-agent/ — several AI agents on one job: cost and failure
+
 ## Contact
 - https://linkedin.com/in/andriusmikonis
 - https://github.com/itohio
