@@ -24,3 +24,14 @@ series = "series"
 
 [outputs]
 home = ["HTML", "RSS", "JSON"]
+
+[related]
+  includeNewer = true
+  threshold = 20
+  toLower = true
+  [[related.indices]]
+    name = "series"
+    weight = 100
+  [[related.indices]]
+    name = "tags"
+    weight = 80
