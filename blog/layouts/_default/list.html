@@ -1,0 +1,8 @@
+{{ define "main" }}
+  {{- if and .IsSection (eq .Section "blog") (eq .Kind "section") }}
+    {{- with .Site.GetPage "/blog/tinygo-on-rp2040-and-esp32" }}
+  <p class="hub_link"><a href="{{ .Permalink }}">{{ .Title }}</a>: every TinyGo post on this site in one place.</p>
+    {{- end }}
+  {{- end }}
+  {{- partial "archive" . }}
+{{ end }}
