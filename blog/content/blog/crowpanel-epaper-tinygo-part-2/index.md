@@ -1,5 +1,5 @@
 ---
-title: "How e-paper works, and how I drive it from TinyGo, part 2: Why the screen needs cleaning"
+title: "How e-paper works, part 2: Why the screen needs cleaning"
 date: 2026-12-25T18:02:00+02:00
 draft: false
 slug: crowpanel-epaper-tinygo-part-2

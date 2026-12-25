@@ -1,5 +1,5 @@
 ---
-title: "DNDM wire: one .proto, typed packets, small devices, part 2: A small device on the wire: edge"
+title: "DNDM wire, part 2: A small device on the wire: edge"
 date: 2026-12-25T18:10:00+02:00
 draft: false
 slug: dndm-wire-small-devices-part-2

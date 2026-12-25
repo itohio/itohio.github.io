@@ -1,5 +1,5 @@
 ---
-title: "DMA in TinyGo: theory, RP2040, ESP32 and the lofi pedal, part 3: DMA on the ESP32 family"
+title: "DMA in TinyGo, part 3: DMA on the ESP32 family"
 date: 2026-12-25T18:01:00+02:00
 draft: false
 slug: dma-tinygo-rp2040-part-3

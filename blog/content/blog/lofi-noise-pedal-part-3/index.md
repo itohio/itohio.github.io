@@ -1,5 +1,5 @@
 ---
-title: "Lofi noise pedal in TinyGo: vinyl noise on an RP2040, part 3: Wow and flutter"
+title: "Lofi noise pedal in TinyGo, part 3: Wow and flutter"
 date: 2026-12-25T18:03:00+02:00
 draft: false
 slug: lofi-noise-pedal-part-3

@@ -1,5 +1,5 @@
 ---
-title: "Lofi noise pedal in TinyGo: vinyl noise on an RP2040, part 4: The screen and the controls"
+title: "Lofi noise pedal in TinyGo, part 4"
 date: 2026-12-25T18:04:00+02:00
 draft: false
 slug: lofi-noise-pedal-part-4
