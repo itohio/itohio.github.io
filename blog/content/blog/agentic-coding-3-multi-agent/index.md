@@ -3,7 +3,9 @@ title: "Several AI agents on one job: what a team of agents costs, and where it 
 date: 2026-12-25T00:03:00+02:00
 draft: false
 slug: agentic-coding-3-multi-agent
-description: "A multi-agent system is several model loops that pass messages. What each agent sees, what it costs in tokens, how published systems fail, and who built them first, from someone who runs a team of agents."
+description: "What a multi-agent AI system is, what each agent sees, what it costs in tokens, how published systems fail, and who built them."
+seoTitle: "Multi-Agent AI Systems: Cost and Failure Modes"
+images: ["og.png"]
 summary: "One of my agents deleted 27 git branches that were never meant to be deleted."
 author: admin
 categories:
