@@ -1,0 +1,30 @@
+{{- /* The page's share image as an absolute URL.
+     Order: images[0] (bundle-relative or absolute), shareImage, thumbnail, featureImage,
+     then the site default (fallBackOgImage). Used by og:image, twitter:image and JSON-LD. */ -}}
+{{- $page := . }}
+{{- $s := .Site.Params }}
+{{- $found := "" }}
+{{- $candidates := slice }}
+{{- with .Params.images }}{{ with index . 0 }}{{ $candidates = $candidates | append . }}{{ end }}{{ end }}
+{{- with .Params.shareImage }}{{ $candidates = $candidates | append . }}{{ end }}
+{{- with .Params.thumbnail }}{{ $candidates = $candidates | append . }}{{ end }}
+{{- with .Params.featureImage }}{{ $candidates = $candidates | append . }}{{ end }}
+{{- range $candidates }}
+  {{- if eq $found "" }}
+    {{- $res := "" }}
+    {{- if not (or (hasPrefix . "http://") (hasPrefix . "https://")) }}{{ $res = $page.Resources.GetMatch . }}{{ end }}
+    {{- if or (hasPrefix . "http://") (hasPrefix . "https://") }}
+      {{- $found = . }}
+    {{- else if $res }}
+      {{- $found = $res.Permalink }}
+    {{- else if hasPrefix . "/" }}
+      {{- $found = absURL . }}
+    {{- else if and (or $s.usePageBundles $page.Params.usePageBundles) (ne $page.Params.usePageBundles false) }}
+      {{- $found = absURL (add $page.RelPermalink .) }}
+    {{- else }}
+      {{- $found = absURL . }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- if eq $found "" }}{{ $found = absURL $s.fallBackOgImage }}{{ end }}
+{{- return $found -}}

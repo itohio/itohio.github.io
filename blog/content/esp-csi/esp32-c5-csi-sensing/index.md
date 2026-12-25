@@ -3,6 +3,8 @@ title: "Life Signs Detected: Breathing from ESP32 WiFi CSI"
 date: 2026-12-23T23:55:00+02:00
 description: "Star Trek's tricorder reads life signs. An ESP32 can read breathing from WiFi CSI. Why it works, my ESP-IDF code, the TinyGo path and a two-antenna idea."
 draft: false
+seoTitle: "ESP32 WiFi CSI Breathing Detection (ESP32-C5)"
+images: ["og.png"]
 toc: true
 categories:
   - Hardware
