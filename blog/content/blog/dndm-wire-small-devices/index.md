@@ -3,7 +3,7 @@ title: "DNDM wire: one .proto, typed packets, small devices"
 date: 2026-12-23T10:55:00+02:00
 draft: false
 slug: dndm-wire-small-devices
-description: "Why I chose protobuf for DNDM, how one .proto gives host and TinyGo device the same typed packets, one frame byte by byte, and what it costs on an RP2040."
+description: "Why I chose protobuf for DNDM, how one .proto gives host and TinyGo device the same typed packets, and one frame byte by byte."
 thumbnail: "thumbnail.png"
 codeMaxLines: 25
 author: admin
